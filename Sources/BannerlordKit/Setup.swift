@@ -34,6 +34,15 @@ public struct SetupState: Equatable, Sendable {
         return last?.contains("[Logged On") ?? false
     }
 
+    /// 0...1 while Steam updates itself, which it does before the first sign-in. Its log is localized; the numbers are not.
+    public static func steamUpdate(_ paths: Paths) -> Double? {
+        guard let data = try? Data(contentsOf: paths.steam.appending(path: "logs/bootstrap_log.txt")) else { return nil }
+        let text = String(decoding: data.suffix(2_000), as: UTF8.self)
+        guard let line = text.split(whereSeparator: \.isNewline).last, let m = line.firstMatch(of: #/\(([\d.,\s]+)/([\d.,\s]+)KB\)/#) else { return nil }
+        guard let done = Double(m.1.filter(\.isNumber)), let all = Double(m.2.filter(\.isNumber)), all > 0 else { return nil }
+        return min(1, done / all)
+    }
+
     /// Bytes really on disk: Steam reserves full-size files first, so file sizes would show 100 % at once.
     static func allocatedSize(_ folder: URL) -> Int {
         guard let walk = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: [.totalFileAllocatedSizeKey]) else { return 0 }

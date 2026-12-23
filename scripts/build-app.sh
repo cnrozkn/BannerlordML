@@ -5,7 +5,7 @@ cd "${0:A:h}/.."
 swift build -c release --arch arm64
 app=dist/Bannerlord.app; rm -rf "$app"; mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$(swift build -c release --arch arm64 --show-bin-path)/BannerlordApp" "$app/Contents/MacOS/Bannerlord"
-cp Resources/engine.sh "$app/Contents/Resources/"
+cp Resources/*.sh "$app/Contents/Resources/"
 ico="$HOME/Library/Application Support/Highball/bottles/Bannerlord/drive_c/Program Files (x86)/Steam/steamapps/common/Mount & Blade II Bannerlord/Icons/bannerlord_icon.ico"
 if [ -f "$ico" ]; then
   t=$(mktemp -d); mkdir "$t/i.iconset"; sips -s format png "$ico" --out "$t/a.png" >/dev/null 2>&1 || true

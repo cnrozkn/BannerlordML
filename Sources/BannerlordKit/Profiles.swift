@@ -21,7 +21,8 @@ public struct ProfileStore: Codable, Sendable {
     public static func load(_ paths: Paths, defaultName: String) -> ProfileStore {
         if let data = try? Data(contentsOf: paths.profilesFile),
            let store = try? JSONDecoder().decode(ProfileStore.self, from: data), !store.profiles.isEmpty { return store }
-        return ProfileStore(first: Profile(name: defaultName, enabled: legacyList(paths)))
+        let old = legacyList(paths), installed = Set(Library.scan(paths).mods.map(\.id))
+        return ProfileStore(first: Profile(name: defaultName, enabled: old.isEmpty ? ModInfo.libraries.filter(installed.contains) : old))
     }
 
     /// The hand-kept list from before there was an app.

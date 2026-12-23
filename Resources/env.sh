@@ -16,3 +16,6 @@ server_running() { pgrep -f "$RUNTIME/.*bin/wineserver" >/dev/null 2>&1; }
 steam_running()  { server_running && wine tasklist 2>/dev/null | LC_ALL=C grep -qiE 'steam\.exe +[0-9]'; }
 game_running()   { pgrep -f 'Win64_Shipping_Client.(Bannerlord(\.BLSE\.[A-Za-z]+)?|TaleWorlds\.MountAndBlade\.Launcher)\.exe' >/dev/null 2>&1; }
 stop_wine()      { server_running || return 0; wineserver -k 2>/dev/null || true; for i in {1..20}; do server_running || return 0; sleep 0.5; done; return 1; }
+
+# A Wine program only joins a running server that uses the same sync mode, so follow the one Steam was started with.
+if server_running && [ "$(cat "$RUN/steam-mode" 2>/dev/null)" = game ]; then export WINEMSYNC=1; else export WINEMSYNC=0; fi

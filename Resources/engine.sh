@@ -69,6 +69,12 @@ case "${1:-}" in
     set_config safely_exited 1                       # or a half-finished quit asks about safe mode
     set_config enable_dynamic_resolution_scale 0     # DXMT never finishes its GPU timers: Load Game hangs
     set_config keep_shader_cache_on_module_change 1  # or every mod change stops at a message box
+    if [ -f "$CFG" ] && [ ! -f "$APP_HOME/.defaults-set" ]; then  # once, so later choices in the game stay
+      set_config antialiasing_technique 2            # SMAA; the default, SMAA x2, makes a still picture shake
+      set_config postfx_motion_blur 0
+      set_config max_framerate 60
+      touch "$APP_HOME/.defaults-set"
+    fi
     game_mode on; trap 'game_mode auto' EXIT; trap 'exit 130' INT TERM
     echo "@game-start"
     cd "$BIN"; wine "$BIN_WIN\\$exe" "$@" ;;

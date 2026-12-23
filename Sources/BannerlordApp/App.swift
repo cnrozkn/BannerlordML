@@ -12,7 +12,8 @@ struct BannerlordApp: App {
     @State private var model = AppModel()
     var body: some Scene {
         Window("Bannerlord", id: "main") {
-            MainView().environment(model).tint(.bronze).frame(minWidth: 820, minHeight: 520)
+            Group { if model.setup.isReady { MainView() } else { SetupView(setup: model.setup) } }
+                .environment(model).tint(.bronze).frame(minWidth: 820, minHeight: 520)
                 .task { await model.watch() }
                 .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in model.reload() }
         }

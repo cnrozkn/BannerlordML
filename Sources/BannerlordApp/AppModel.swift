@@ -20,6 +20,7 @@ final class AppModel {
     var page: Page? { didSet { if case let .profile(id) = page, id != store.activeID { store.activeID = id; changed() } } }
     var showStats = UserDefaults.standard.bool(forKey: "showStats") { didSet { UserDefaults.standard.set(showStats, forKey: "showStats") } }
 
+    let setup: SetupModel
     @ObservationIgnored private let engine: Engine
     @ObservationIgnored private var process: Process?
     @ObservationIgnored private var sawGame = false
@@ -30,10 +31,14 @@ final class AppModel {
         let script = Bundle.main.url(forResource: "engine", withExtension: "sh")
             ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appending(path: "Resources/engine.sh")
         engine = Engine(paths: paths, script: script)
+        setup = SetupModel(paths: paths, engine: engine, script: script.deletingLastPathComponent().appending(path: "setup.sh"))
         store = ProfileStore.load(paths, defaultName: T("Ana sefer", "Main campaign"))
         page = .profile(store.activeID)
         switch UserDefaults.standard.string(forKey: "startPage") { case "saves": page = .saves; case "settings": page = .settings; default: break }  // for screenshots: --args -startPage saves
         reload()
+        setup.finished = { [unowned self] in
+            store = ProfileStore.load(paths, defaultName: T("Ana sefer", "Main campaign")); page = .profile(store.activeID); reload()
+        }
     }
 
     // MARK: Mods
@@ -166,7 +171,7 @@ final class AppModel {
     func watch() async {
         var tick = 0
         // `open -a Bannerlord --args -play mods` starts the game straight away.
-        if let how = UserDefaults.standard.string(forKey: "play"), !Engine.isGameRunning() { launch(withMods: how != "plain") }
+        if setup.isReady, let how = UserDefaults.standard.string(forKey: "play"), !Engine.isGameRunning() { launch(withMods: how != "plain") }
         while !Task.isCancelled {
             let running = await Task.detached { Engine.isGameRunning() }.value
             if running { sawGame = true }

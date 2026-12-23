@@ -157,6 +157,16 @@ import Testing
         try write("\t\"StateFlags\"\t\t\"4\"", s.paths.manifest); #expect(!SetupState.read(s.paths).game)  // the program must exist too
         try write("", s.paths.gameBin.appending(path: "Bannerlord.exe")); #expect(SetupState.read(s.paths).game)
     }
+    @Test func steamUpdateReadsAnyLanguage() throws {
+        let s = Sandbox(), log = s.paths.steam.appending(path: "logs/bootstrap_log.txt"); #expect(SetupState.steamUpdate(s.paths) == nil)
+        try write("[2026-12-24 02:35:09] Güncelleme indiriliyor (94,079 / 188,158 KB)...\n", log); #expect(SetupState.steamUpdate(s.paths) == 0.5)
+        try write("x\n[1] Downloading update (1.000 of?) \n", log); #expect(SetupState.steamUpdate(s.paths) == nil)
+        try write("[2026-12-24 02:36:58] Verification complete\n", log); #expect(SetupState.steamUpdate(s.paths) == nil)
+    }
+    @Test func newProfileStartsWithTheLibraries() {
+        let s = Sandbox(); for id in ModInfo.libraries { s.module(id, in: s.paths.modules) }; s.module("Extra", in: s.paths.modules)
+        #expect(ProfileStore.load(s.paths, defaultName: "Main").active.enabled == ModInfo.libraries)
+    }
     @Test func signInFollowsTheLastLine() throws {
         let s = Sandbox(), log = s.paths.steam.appending(path: "logs/connection_log.txt")
         try write("[1] [Logging On, 4, 3] x\n[2] [Logged On, 4, 3] ok\n[3] CClientJob: cached\n", log); #expect(SetupState.read(s.paths).signedIn)
