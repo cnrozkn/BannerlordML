@@ -12,6 +12,7 @@ export WINEDEBUG="${WINEDEBUG:--all}" WINEDLLOVERRIDES="winemenubuilder.exe=d;wi
 
 server_running() { pgrep -f "$RUNTIME/.*bin/wineserver" >/dev/null 2>&1; }
 # Other Wine setups show the same C:\ paths in ps, so ask our own prefix.
-steam_running()  { server_running && wine tasklist 2>/dev/null | tr -d '\r' | grep -qi '^steam\.exe'; }
+# Not anchored to the line start: in some languages (Turkish) the heading runs into the first row.
+steam_running()  { server_running && wine tasklist 2>/dev/null | LC_ALL=C grep -qiE 'steam\.exe +[0-9]'; }
 game_running()   { pgrep -f 'Win64_Shipping_Client.(Bannerlord(\.BLSE\.[A-Za-z]+)?|TaleWorlds\.MountAndBlade\.Launcher)\.exe' >/dev/null 2>&1; }
 stop_wine()      { server_running || return 0; wineserver -k 2>/dev/null || true; for i in {1..20}; do server_running || return 0; sleep 0.5; done; return 1; }
