@@ -27,7 +27,8 @@ start_steam() {  # start_steam window|game [ARG]. Wine fixes the sync mode when 
   if steam_running; then [ $# -gt 0 ] && ( cd "$STEAM" && wine steam.exe "$@" >/dev/null 2>&1 ); return 0; fi
   echo "@steam-start"; print -r -- "$want" > "$RUN/steam-mode"
   local flags=(-no-cef-sandbox); [ "$want" = game ] && flags+=(-silent)
-  ( cd "$STEAM" && nohup wine steam.exe $flags "$@" >"$LOGS/steam.log" 2>&1 </dev/null & )
+  # Not nohup: macOS strips DYLD_* from system programs, Wine then loses FreeType and Steam draws no text at all.
+  ( trap '' HUP; cd "$STEAM"; exec wine steam.exe $flags "$@" >"$LOGS/steam.log" 2>&1 </dev/null ) &!
 }
 
 signed_in() { tail -n +$(( ${1:-0} + 1 )) "$LOGIN_LOG" 2>/dev/null | grep -E '\[(Logged On|Logged Off|Logging On)' | tail -1 | grep -q '\[Logged On'; }
