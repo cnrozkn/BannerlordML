@@ -1,0 +1,113 @@
+#!/bin/zsh
+# Builds the environment the game runs in. Every step can be repeated: finished ones are skipped.
+#   setup.sh check | rosetta | runtime | prefix | steam | all     then, once the game is installed:  mods
+# Output for the app: "@step NAME", "@progress PERCENT", "@skip NAME", "@done". Exit codes: SetupFailure in Setup.swift.
+set -eu
+HERE="${0:A:h}"; . "$HERE/env.sh"; . "$HERE/components.sh"
+mkdir -p "$CACHE" "$RUN" "$LOGS"
+NEED_GB=85   # the game is about 65 GB; Steam needs room to unpack it
+
+fetch() {  # fetch URL FILE [SHA256]; resumes, reports progress, refuses a wrong file
+  local url="$1" file="$2" sum="${3:-}" total size pid
+  if [ -f "$file" ] && [ -n "$sum" ] && echo "$sum  $file" | shasum -a 256 -c - >/dev/null 2>&1; then return 0; fi
+  if [ -n "${CACHE_FROM:-}" ] && [ -f "$CACHE_FROM/${file:t}" ]; then cp -c "$CACHE_FROM/${file:t}" "$file.part"   # tests: use a local copy
+  else
+    total=$(curl -fsSIL --max-time 30 "$url" | tr -d '\r' | awk 'tolower($1)=="content-length:"{l=$2} END{print l+0}') || return 20
+    curl -fsSL --retry 5 --retry-delay 2 -C - -o "$file.part" "$url" & pid=$!
+    while kill -0 $pid 2>/dev/null; do
+      size=$(stat -f %z "$file.part" 2>/dev/null || echo 0); [ "$total" -gt 0 ] && echo "@progress $(( size * 100 / total ))"; sleep 1
+    done
+    wait $pid || return 20
+  fi
+  if [ -n "$sum" ] && ! echo "$sum  $file.part" | shasum -a 256 -c - >/dev/null 2>&1; then rm -f "$file.part"; return 21; fi
+  mv -f "$file.part" "$file"
+}
+
+do_check() {
+  echo "@step check"
+  [ "$(uname -m)" = arm64 ] || [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = 1 ] || exit 30
+  [ "$(sw_vers -productVersion | cut -d. -f1)" -ge 14 ] || exit 31
+  if [ ! -d "$GAME/bin" ]; then
+    local free=$(( $(df -k "$APP_HOME" | tail -1 | awk '{print $4}') / 1048576 ))
+    [ "$free" -ge "${MIN_FREE_GB:-$NEED_GB}" ] || { echo "@free $free"; exit 32; }
+  fi
+  arch -x86_64 /usr/bin/true 2>/dev/null || exit 33
+}
+
+do_rosetta() {  # only after the person agreed to Apple's licence in the app
+  echo "@step rosetta"; arch -x86_64 /usr/bin/true 2>/dev/null || softwareupdate --install-rosetta --agree-to-license >/dev/null 2>&1 || exit 34
+}
+
+do_runtime() {
+  local want="$RUNTIME_VERSION+dxmt-$DXMT_VERSION" stage="$APP_HOME/runtime.new" dx
+  [ "$(cat "$RUNTIME/.version" 2>/dev/null)" = "$want" ] && { echo "@skip runtime"; return 0; }
+  echo "@step runtime"
+  fetch "$RUNTIME_URL" "$CACHE/${RUNTIME_URL:t}" "$RUNTIME_SHA256" || exit $?
+  fetch "$DXMT_URL" "$CACHE/${DXMT_URL:t}" "$DXMT_SHA256" || exit $?
+  echo "@step unpack"
+  rm -rf "$stage" "$stage.dx"; mkdir -p "$stage" "$stage.dx"
+  tar -xJf "$CACHE/${RUNTIME_URL:t}" -C "$stage" || exit 22
+  tar -xzf "$CACHE/${DXMT_URL:t}" -C "$stage.dx" || exit 22
+  dx=$(print -r -- "$stage.dx"/*/x86_64-windows(N[1])); dx="${dx:h}"
+  [ -x "$stage/wine/bin/wine" ] && [ -f "$dx/x86_64-unix/winemetal.so" ] || exit 22
+  for a in x86_64-windows i386-windows x86_64-unix; do cp -f "$dx/$a/"* "$stage/wine/lib/wine/$a/"; done
+  xattr -dr com.apple.quarantine "$stage/wine" 2>/dev/null || true
+  print -r -- "$want" > "$stage/wine/.version"
+  stop_wine || exit 23
+  rm -rf "$RUNTIME"; mv "$stage/wine" "$RUNTIME"; rm -rf "$stage" "$stage.dx"
+}
+
+prefix_ready() { [ -f "$WINEPREFIX/system.reg" ] && [ -f "$WINEPREFIX/drive_c/windows/syswow64/kernel32.dll" ] && cmp -s "$RUNTIME/lib/wine/x86_64-windows/d3d11.dll" "$WINEPREFIX/drive_c/windows/system32/d3d11.dll"; }
+
+do_prefix() {
+  if ! prefix_ready; then
+    echo "@step prefix"
+    rm -f "$WINEPREFIX/.update-timestamp"      # or an interrupted run counts as finished
+    wine wineboot -u >"$LOGS/prefix.log" 2>&1 || true; wineserver -w || true
+    prefix_ready || exit 40
+    wine winecfg /v win10 >>"$LOGS/prefix.log" 2>&1 || true; wineserver -w || true
+  else echo "@skip prefix"; fi
+  # Wine points Documents and friends at the Mac's own folders. Real folders keep saves here, and need no permission.
+  local u="$DOCS:h" d; u="${DOCS:h}"
+  for d in Desktop Documents Downloads Music Pictures Videos; do [ -L "$u/$d" ] && { rm "$u/$d"; mkdir -p "$u/$d"; }; done; return 0
+}
+
+do_steam() {
+  [ -f "$STEAM/steam.exe" ] && { echo "@skip steam"; return 0; }
+  echo "@step steam"
+  fetch "$STEAM_URL" "$CACHE/SteamSetup.exe" || exit $?
+  wine "$CACHE/SteamSetup.exe" /S >"$LOGS/steam-setup.log" 2>&1 || true
+  for i in {1..60}; do [ -f "$STEAM/steam.exe" ] && break; sleep 1; done
+  stop_wine || true
+  [ -f "$STEAM/steam.exe" ] || exit 41
+}
+
+has_module() { grep -lqs "<Id[[:space:]]*value[[:space:]]*=[[:space:]]*\"$1\"" "$GAME/Modules/"*/SubModule.xml(N) "$STEAM/steamapps/workshop/content/$APPID/"*/SubModule.xml(N) /dev/null; }
+
+do_mods() {  # BLSE next to the game's own programs, libraries as ordinary modules. Never replaces a file.
+  [ -f "$GAME/bin/Win64_Shipping_Client/Bannerlord.exe" ] || exit 42
+  local url sum id file t="$APP_HOME/mods.new"
+  echo "@step mods"
+  if [ ! -f "$GAME/bin/Win64_Shipping_Client/Bannerlord.BLSE.Standalone.exe" ]; then
+    IFS='|' read -r url sum <<< "$MOD_LOADER"; fetch "$url" "$CACHE/${url:t}" "$sum" || exit $?
+    rm -rf "$t"; mkdir -p "$t"; bsdtar -xf "$CACHE/${url:t}" -C "$t" || exit 22
+    cp -n "$t/bin/Win64_Shipping_Client/"* "$GAME/bin/Win64_Shipping_Client/" || true
+    [ -f "$GAME/bin/Win64_Shipping_Client/Bannerlord.BLSE.Standalone.exe" ] || exit 43
+  fi
+  for line in "${MOD_LIBRARIES[@]}"; do
+    IFS='|' read -r id url sum <<< "$line"
+    has_module "$id" && continue
+    fetch "$url" "$CACHE/${url:t}" "$sum" || exit $?
+    rm -rf "$t"; mkdir -p "$t"; bsdtar -xf "$CACHE/${url:t}" -C "$t" || exit 22
+    file=$(find "$t" -name SubModule.xml -maxdepth 4 | head -1); [ -n "$file" ] || exit 43
+    [ -e "$GAME/Modules/$id" ] || mv "${file:h}" "$GAME/Modules/$id"
+  done
+  rm -rf "$t"
+}
+
+case "${1:-all}" in
+  check) do_check ;; rosetta) do_rosetta ;; runtime) do_runtime ;; prefix) do_prefix ;; steam) do_steam ;; mods) do_mods ;;
+  all) do_check; do_runtime; do_prefix; do_steam ;;
+  *) sed -n '2,5p' "$0"; exit 2 ;;
+esac
+echo "@done"

@@ -3,7 +3,7 @@ import Foundation
 /// Runs engine.sh. The script is the part that knows Wine; this only starts it and reads its progress.
 public struct Engine: Sendable {
     public enum Failure: Int32, Error, Sendable {
-        case gameRunning = 10, skyrimRunning = 11, graphicsMissing = 12, blseMissing = 13, steamOffline = 14, highballMissing = 15, unknown = -1
+        case gameRunning = 10, skyrimRunning = 11, blseMissing = 13, steamOffline = 14, notSetUp = 15, unknown = -1
     }
     public enum Step: String, Sendable { case prepare, steamSwitch = "steam-switch", steamStart = "steam-start", gameStart = "game-start" }
 
@@ -16,7 +16,7 @@ public struct Engine: Sendable {
 
     public func environment(library: Library, showStats: Bool) -> [String: String] {
         var env = ProcessInfo.processInfo.environment
-        env["DXMT"] = paths.dxmt.path; env["CFG"] = paths.engineConfig.path
+        env["APP_HOME"] = paths.home.path
         if let harmony = library.mods.first(where: { $0.id == "Bannerlord.Harmony" }) {
             env["HARMONY_BIN"] = paths.windowsPath(harmony.folder.appending(path: "bin/Win64_Shipping_Client"))
         }
@@ -30,8 +30,13 @@ public struct Engine: Sendable {
         try start(arguments(plan: plan, withMods: withMods), environment: environment(library: library, showStats: showStats))
     }
 
-    public func showSteam(item: String? = nil) throws -> Process {
-        try start(["steam"] + (item.map { [$0] } ?? []), environment: ProcessInfo.processInfo.environment, log: false)
+    /// Opens Steam's window, on a Workshop page if `item` is given.
+    public func showSteam(item: String? = nil) throws -> Process { try plain(["steam"] + (item.map { ["steam://url/CommunityFilePage/\($0)"] } ?? [])) }
+    public func installGame() throws -> Process { try plain(["install"]) }
+
+    private func plain(_ arguments: [String]) throws -> Process {
+        var env = ProcessInfo.processInfo.environment; env["APP_HOME"] = paths.home.path
+        return try start(arguments, environment: env, log: false)
     }
 
     private func start(_ arguments: [String], environment: [String: String], log: Bool = true) throws -> Process {

@@ -1,0 +1,17 @@
+# Shared by setup.sh and engine.sh. APP_HOME holds everything this app creates; nothing is installed system-wide.
+APP_HOME="${APP_HOME:?set APP_HOME}"
+RUNTIME="$APP_HOME/runtime"; CACHE="$APP_HOME/cache"; RUN="$APP_HOME/run"; LOGS="$APP_HOME/logs"
+export WINEPREFIX="$APP_HOME/prefix"
+STEAM="$WINEPREFIX/drive_c/Program Files (x86)/Steam"
+GAME="$STEAM/steamapps/common/Mount & Blade II Bannerlord"
+DOCS="$WINEPREFIX/drive_c/users/$(id -un)/Documents"
+APPID=261550
+export PATH="$RUNTIME/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+export DYLD_FALLBACK_LIBRARY_PATH="$RUNTIME/lib:/usr/lib"
+export WINEDEBUG="${WINEDEBUG:--all}" WINEDLLOVERRIDES="winemenubuilder.exe=d;winedbg.exe=d" MVK_CONFIG_LOG_LEVEL=0
+
+server_running() { pgrep -f "$RUNTIME/.*bin/wineserver" >/dev/null 2>&1; }
+# Other Wine setups show the same C:\ paths in ps, so ask our own prefix.
+steam_running()  { server_running && wine tasklist 2>/dev/null | tr -d '\r' | grep -qi '^steam\.exe'; }
+game_running()   { pgrep -f 'Win64_Shipping_Client.(Bannerlord(\.BLSE\.[A-Za-z]+)?|TaleWorlds\.MountAndBlade\.Launcher)\.exe' >/dev/null 2>&1; }
+stop_wine()      { server_running || return 0; wineserver -k 2>/dev/null || true; for i in {1..20}; do server_running || return 0; sleep 0.5; done; return 1; }

@@ -31,7 +31,7 @@ public struct ProfileStore: Codable, Sendable {
     }
 
     public func save(_ paths: Paths) throws {
-        try FileManager.default.createDirectory(at: paths.data, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: paths.home, withIntermediateDirectories: true)
         let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         try encoder.encode(self).write(to: paths.profilesFile, options: .atomic)
     }

@@ -62,7 +62,7 @@ import Testing
 
 @Suite struct ProfilesTests {
     @Test func importsOldListOnceThenPersists() throws {
-        let s = Sandbox(); try FileManager.default.createDirectory(at: s.paths.data, withIntermediateDirectories: true)
+        let s = Sandbox(); try FileManager.default.createDirectory(at: s.paths.home, withIntermediateDirectories: true)
         try "# note\nAlpha\nBeta  # why\n# Off\n\n".write(to: s.paths.legacyModList, atomically: true, encoding: .utf8)
         var store = ProfileStore.load(s.paths, defaultName: "Main"); #expect(store.active.enabled == ["Alpha", "Beta"])
         store.add(name: "Trial", copying: true); store.active.enabled.removeAll { $0 == "Beta" }; try store.save(s.paths)
@@ -144,6 +144,34 @@ import Testing
         let junk = s.root.appending(path: "j.zip"); try "no".write(to: junk, atomically: true, encoding: .utf8); #expect(throws: ModInstaller.Failure.unreadableArchive) { try i.install(junk) }
         #expect(throws: ModInstaller.Failure.notRemovable) { try i.remove(Library.scan(s.paths).official[0]) }
         #expect(Library.scan(s.paths).official.count == 6)
+    }
+}
+
+@Suite struct SettingUp {
+    func write(_ text: String, _ url: URL) throws { try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true); try text.write(to: url, atomically: true, encoding: .utf8) }
+    @Test func progressThenInstalled() throws {
+        let s = Sandbox(); #expect(SetupState.read(s.paths) == SetupState())
+        try write("\"AppState\"\n{\n\t\"StateFlags\"\t\t\"1026\"\n\t\"BytesToStage\"\t\t\"1000000\"\n\t\t\"BytesToStage\"\t\t\"5\"\n}", s.paths.manifest)
+        try write(String(repeating: "x", count: 500_000), s.paths.downloading.appending(path: "a.bin"))
+        let p = try #require(SetupState.read(s.paths).gameProgress); #expect((0.45...0.6).contains(p)); #expect(!SetupState.read(s.paths).game)
+        try write("\t\"StateFlags\"\t\t\"4\"", s.paths.manifest); #expect(!SetupState.read(s.paths).game)  // the program must exist too
+        try write("", s.paths.gameBin.appending(path: "Bannerlord.exe")); #expect(SetupState.read(s.paths).game)
+    }
+    @Test func signInFollowsTheLastLine() throws {
+        let s = Sandbox(), log = s.paths.steam.appending(path: "logs/connection_log.txt")
+        try write("[1] [Logging On, 4, 3] x\n[2] [Logged On, 4, 3] ok\n[3] CClientJob: cached\n", log); #expect(SetupState.read(s.paths).signedIn)
+        try write("[2] [Logged On, 4, 3] ok\n[4] [Logged Off, 4, 0] 'Session Replaced'\n", log); #expect(!SetupState.read(s.paths).signedIn)
+    }
+    @Test func modSupportNeedsLoaderAndEveryLibrary() throws {
+        let s = Sandbox(); try write("", s.paths.blse); for id in ModInfo.libraries.dropLast() { s.module(id, in: s.paths.modules) }
+        #expect(!SetupState.read(s.paths).modSupport); s.module(ModInfo.libraries.last!, in: s.paths.workshop, folder: "9"); #expect(SetupState.read(s.paths).modSupport)
+    }
+    @Test func runnerReportsEventsAndFailures() async throws {
+        let s = Sandbox(), script = s.root.appending(path: "s.sh")
+        try write("echo '@step runtime'; echo '@progress 40'; echo noise; echo \"@free 12\"; [ \"$1\" = bad ] && exit 21; echo '@done'", script)
+        var seen: [SetupRunner.Event] = []; for try await e in SetupRunner(paths: s.paths, script: script).run("ok") { seen.append(e) }
+        #expect(seen == [.step("runtime"), .progress(0.4), .freeSpace(12)])
+        await #expect(throws: SetupFailure.wrongFile) { for try await _ in SetupRunner(paths: s.paths, script: script).run("bad") {} }
     }
 }
 

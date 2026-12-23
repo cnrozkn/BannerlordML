@@ -194,10 +194,9 @@ final class AppModel {
         switch f {
         case .gameRunning: Notice(title: T("Oyun zaten açık", "The game is already running"), text: "")
         case .skyrimRunning: Notice(title: T("Önce Skyrim'i kapat", "Quit Skyrim first"), text: T("Aynı Steam hesabı iki oyunda birden bağlı kalamaz.", "One Steam account cannot stay online in two places."))
-        case .graphicsMissing: Notice(title: T("Grafik katmanı eksik", "The graphics layer is missing"), text: paths.dxmt.path)
         case .blseMissing: Notice(title: T("BLSE kurulu değil", "BLSE is not installed"), text: T("Modlar BLSE olmadan açılamaz.", "Mods need BLSE to load."))
         case .steamOffline: Notice(title: T("Steam bağlanamadı", "Steam did not connect"), text: T("Yeniden giriş yapman gerekebilir. Steam penceresini aç, giriş yap, sonra tekrar dene.", "You may need to sign in again. Open Steam's window, sign in, then try again."), steam: true)
-        case .highballMissing: Notice(title: T("Highball bulunamadı", "Highball was not found"), text: T("Oyun, Highball'un altyapısıyla çalışıyor. Highball'u Uygulamalar klasörüne kur.", "The game runs on Highball's engine. Install Highball in Applications."))
+        case .notSetUp: Notice(title: T("Kurulum eksik", "Setup is not finished"), text: T("Oyun ortamı eksik. Kurulumu tamamla.", "The game environment is incomplete. Finish the setup."))
         case .unknown: Notice(title: T("Oyun açılamadı", "The game did not start"), text: T("Ayrıntı için Ayarlar > Günlüğü göster.", "See Settings > Show log."))
         }
     }
