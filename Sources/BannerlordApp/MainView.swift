@@ -3,110 +3,119 @@ import BannerlordKit
 
 struct MainView: View {
     @Environment(AppModel.self) private var model
-    @State private var naming: Naming?
+    @State private var editor: ProfileEditor.Target?
     @State private var dropping = false
-
-    struct Naming: Identifiable { var id = UUID(); var profile: UUID?; var text: String }
 
     var body: some View {
         @Bindable var model = model
-        NavigationSplitView {
-            List(selection: $model.page) {
-                Section(T("Profiller", "Profiles")) {
-                    ForEach(model.store.profiles) { p in
-                        Label(p.name, systemImage: "shield.lefthalf.filled").badge(p.enabled.count).tag(AppModel.Page.profile(p.id))
-                            .contextMenu {
-                                Button(T("Yeniden adlandır…", "Rename…")) { naming = Naming(profile: p.id, text: p.name) }
-                                Button(T("Sil", "Delete"), role: .destructive) { model.deleteProfile(p.id) }.disabled(model.store.profiles.count < 2)
-                            }
-                    }
-                    Button { naming = Naming(profile: nil, text: "") } label: { Label(T("Yeni profil…", "New profile…"), systemImage: "plus") }
-                        .buttonStyle(.plain).foregroundStyle(.secondary)
-                }
-                Section(T("Oyun", "Game")) {
-                    Label(T("Kayıtlar", "Saves"), systemImage: "bookmark").tag(AppModel.Page.saves)
-                    Label(T("Ayarlar", "Settings"), systemImage: "gearshape").tag(AppModel.Page.settings)
-                }
-            }
-            .navigationSplitViewColumnWidth(min: 180, ideal: 200, max: 260)
-        } detail: {
+        HStack(spacing: 0) {
+            sidebar.frame(width: 212).background(Color.panel).overlay(alignment: .trailing) { Color.line.frame(width: 1) }
             Group {
                 switch model.page {
+                case .home: HomeView()
+                case .mods: ModsView()
                 case .saves: SavesView()
+                case .performance: PerformanceView()
+                case .help: HelpView()
                 case .settings: SettingsView()
-                default: ModsView()
                 }
-            }
-            .safeAreaInset(edge: .bottom, spacing: 0) { PlayBar() }
+            }.frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .background(Color.ink).ignoresSafeArea(edges: .top)
         .dropDestination(for: URL.self) { urls, _ in model.install(urls); return true } isTargeted: { dropping = $0 }
         .overlay {
             if dropping {
-                RoundedRectangle(cornerRadius: 12).strokeBorder(Color.bronze, style: StrokeStyle(lineWidth: 3, dash: [10, 6]))
-                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
-                    .overlay { Label(T("Kurmak için bırak", "Drop to install"), systemImage: "square.and.arrow.down").font(.title2.weight(.semibold)) }
-                    .padding(12).allowsHitTesting(false)
+                ZStack { Color.ink.opacity(0.82); Label(L("Drop to install the mod"), systemImage: "square.and.arrow.down").font(.title2.weight(.semibold)) }
+                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.brass, lineWidth: 2).padding(14)).allowsHitTesting(false)
             }
         }
+        .sheet(item: $editor) { ProfileEditor(target: $0) }
         .alert(model.notice?.title ?? "", isPresented: Binding(get: { model.notice != nil }, set: { if !$0 { model.notice = nil } }), presenting: model.notice) { n in
-            if n.steam { Button(T("Steam'i aç", "Open Steam")) { model.openSteam() } }
-            Button(T("Tamam", "OK"), role: .cancel) {}
-        } message: { Text($0.text) }
-        .alert(naming?.profile == nil ? T("Yeni profil", "New profile") : T("Profili adlandır", "Rename profile"), isPresented: Binding(get: { naming != nil }, set: { if !$0 { naming = nil } })) {
-            TextField(T("Ad", "Name"), text: Binding(get: { naming?.text ?? "" }, set: { naming?.text = $0 }))
-            if let n = naming {
-                let name = n.text.trimmingCharacters(in: .whitespaces)
-                if let id = n.profile { Button(T("Kaydet", "Save")) { if !name.isEmpty { model.rename(id, name) } } }
-                else {
-                    Button(T("Şu anki modlarla oluştur", "Create with the current mods")) { model.addProfile(name.isEmpty ? T("Yeni profil", "New profile") : name, copying: true) }
-                    Button(T("Boş oluştur", "Create empty")) { model.addProfile(name.isEmpty ? T("Yeni profil", "New profile") : name, copying: false) }
-                }
+            switch n.fix {
+            case .steam: Button(L("Open Steam")) { model.openSteam() }
+            case .downloads: Button(L("Show downloads in Steam")) { model.openDownloads() }
+            case .report: Button(L("Copy report")) { model.copyReport() }
+            case .quitSteamForMac: Button(L("Quit Steam and play")) { SteamForMac.quit(); model.launch(withMods: true, steamAsked: true) }; Button(L("Play anyway")) { model.launch(withMods: true, steamAsked: true) }
+            case nil: EmptyView()
             }
-            Button(T("Vazgeç", "Cancel"), role: .cancel) {}
-        }
+            Button(n.fix == nil ? L("OK") : L("Cancel"), role: .cancel) {}
+        } message: { Text($0.text) }
+    }
+
+    private var sidebar: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Menu {
+                ForEach(model.store.profiles) { p in Button { model.select(p.id) } label: { if p.id == model.store.activeID { Label(p.name, systemImage: "checkmark") } else { Text(p.name) } } }
+                Divider()
+                Button(L("Edit banner and name…")) { editor = .init(new: false, name: model.store.active.name, banner: model.store.active.banner) }
+                Button(L("New profile…")) { editor = .init(new: true, name: "", banner: .next(after: model.store.profiles.map(\.banner))) }
+                Button(L("Delete this profile"), role: .destructive) { model.deleteActiveProfile() }.disabled(model.store.profiles.count < 2)
+            } label: {
+                HStack(spacing: 11) {
+                    BannerIcon(banner: model.store.active.banner, size: 34)
+                    VStack(alignment: .leading, spacing: 1) { Text(model.store.active.name).font(.body.weight(.semibold)).lineLimit(1); Text(L("Profile")).font(.caption).foregroundStyle(Color.muted) }
+                    Spacer(minLength: 0); Image(systemName: "chevron.up.chevron.down").font(.caption).foregroundStyle(Color.muted)
+                }.padding(10).contentShape(Rectangle())
+            }.menuStyle(.button).buttonStyle(.plain).background(Color.raised, in: RoundedRectangle(cornerRadius: 9)).padding(.bottom, 14)
+            ForEach(AppModel.Page.allCases, id: \.self) { p in if p == .help { Spacer() }; NavItem(page: p) }
+        }.padding(.horizontal, 12).padding(.top, 48).padding(.bottom, 14)
     }
 }
 
-struct PlayBar: View {
+private struct NavItem: View {
     @Environment(AppModel.self) private var model
+    let page: AppModel.Page
+    @State private var hover = false
     var body: some View {
-        HStack(spacing: 14) {
-            Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 40, height: 40).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.headline)
-                Text(subtitle).font(.callout).foregroundStyle(model.blockers > 0 && model.phase == .idle ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary)).lineLimit(1)
-            }
-            Spacer()
-            if case .starting = model.phase { ProgressView().controlSize(.small) }
-            if model.phase == .idle {
-                Button(T("Modsuz", "Without mods")) { model.launch(withMods: false) }.controlSize(.large)
-                    .help(T("Modları kapatmadan, yalnız bu açılışı modsuz yap", "Leaves your list as it is; only this launch is plain"))
-                Button { model.launch(withMods: true) } label: { Label(T("Oyna", "Play"), systemImage: "play.fill").padding(.horizontal, 14) }
-                    .buttonStyle(.borderedProminent).controlSize(.extraLarge)
-            }
-        }
-        .padding(.horizontal, 18).padding(.vertical, 12).background(.bar).overlay(alignment: .top) { Divider() }
+        let on = model.page == page
+        Button { model.page = page } label: {
+            HStack(spacing: 10) {
+                Image(systemName: icon).frame(width: 20).foregroundStyle(on ? Color.brass : .muted)
+                Text(name).lineLimit(1).minimumScaleFactor(0.8).foregroundStyle(on ? Color.cream : .muted); Spacer(minLength: 4)
+                if page == .mods, model.blockers > 0 { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Color.alarm).font(.caption).accessibilityLabel(L("Mods with a problem: %lld", model.blockers)) }
+                else if page == .mods { Text("\(model.active.count)").font(.callout.monospacedDigit()).foregroundStyle(Color.muted) }
+            }.padding(.horizontal, 10).frame(height: 34).background(on ? Color.raised : hover ? Color.raised.opacity(0.55) : .clear, in: RoundedRectangle(cornerRadius: 7)).contentShape(Rectangle())
+        }.buttonStyle(.plain).onHover { hover = $0 }.accessibilityAddTraits(on ? .isSelected : [])
     }
-    private var title: String {
-        switch model.phase {
-        case .idle: model.store.active.name
-        case .starting: T("Açılıyor", "Starting")
-        case .running: T("Oyun açık", "The game is running")
-        }
-    }
-    private var subtitle: String {
-        switch model.phase {
-        case .idle:
-            model.blockers > 0 ? T("\(model.blockers) modun sorunu var", "\(model.blockers) mods have a problem")
-                : model.active.isEmpty ? T("Mod açık değil", "No mods on") : T("\(model.active.count) mod açık", "\(model.active.count) mods on")
-        case let .starting(step):
-            switch step {
-            case .steamSwitch: T("Steam oyun için yeniden başlatılıyor", "Restarting Steam for the game")
-            case .steamStart: T("Steam'e bağlanılıyor", "Connecting to Steam")
-            case .gameStart: T("Oyun yükleniyor, 1 dakika kadar sürebilir", "Loading the game, this can take a minute")
-            case .prepare, nil: T("Hazırlanıyor", "Preparing")
-            }
-        case .running: T("Mod değişiklikleri bir sonraki açılışta geçerli olur", "Mod changes apply the next time you play")
-        }
+    private var name: String { switch page { case .home: L("Home"); case .mods: L("Mods"); case .saves: L("Saves"); case .performance: L("Performance"); case .help: L("Help"); case .settings: L("Settings") } }
+    private var icon: String { switch page { case .home: "flag"; case .mods: "shippingbox"; case .saves: "bookmark"; case .performance: "gauge.with.dots.needle.67percent"; case .help: "lifepreserver"; case .settings: "gearshape" } }
+}
+
+struct ProfileEditor: View {
+    struct Target: Identifiable { let id = UUID(); var new: Bool; var name: String; var banner: Banner }
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @State var target: Target
+    @State private var copying = true
+    var body: some View {
+        HStack(alignment: .top, spacing: 30) {
+            BannerIcon(banner: target.banner, size: 190).padding(.top, 6)
+            VStack(alignment: .leading, spacing: 18) {
+                Text(target.new ? L("New profile") : L("Edit profile")).font(.title(22))
+                TextField(L("Name"), text: $target.name, prompt: Text(L("Second campaign"))).textFieldStyle(.roundedBorder)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(L("Color")).font(.callout).foregroundStyle(Color.muted)
+                    HStack(spacing: 9) { ForEach(Banner.Field.allCases, id: \.self) { f in
+                        Button { target.banner.field = f } label: { RoundedRectangle(cornerRadius: 6).fill(f.color).frame(width: 30, height: 30).overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(target.banner.field == f ? Color.cream : .line, lineWidth: target.banner.field == f ? 2 : 1)) }
+                            .buttonStyle(.plain).accessibilityLabel(f.name).accessibilityAddTraits(target.banner.field == f ? .isSelected : [])
+                    } }
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(L("Sign")).font(.callout).foregroundStyle(Color.muted)
+                    HStack(spacing: 9) { ForEach(Banner.Charge.allCases, id: \.self) { c in
+                        Button { target.banner.charge = c } label: { BannerIcon(banner: Banner(field: target.banner.field, charge: c), size: 38).padding(6).overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(target.banner.charge == c ? Color.cream : .line, lineWidth: target.banner.charge == c ? 2 : 1)) }
+                            .buttonStyle(.plain).accessibilityLabel(c.name).accessibilityAddTraits(target.banner.charge == c ? .isSelected : [])
+                    } }
+                }
+                if target.new { Toggle(L("Start with the mods that are on now"), isOn: $copying) }
+                HStack { Spacer(); Button(L("Cancel"), role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
+                    Button(target.new ? L("Create") : L("Save")) {
+                        let name = target.name.trimmingCharacters(in: .whitespaces)
+                        if target.new { model.addProfile(name.isEmpty ? L("New profile") : name, banner: target.banner, copying: copying) } else { model.edit(name.isEmpty ? model.store.active.name : name, banner: target.banner) }
+                        dismiss()
+                    }.keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent)
+                }
+            }.frame(width: 340)
+        }.padding(28).background(Color.panel).foregroundStyle(Color.cream).tint(.brass).preferredColorScheme(.dark)
     }
 }

@@ -1,0 +1,119 @@
+import Foundation
+import IOKit
+
+/// What decides how well the game runs: the chip, its graphics cores, memory and the main display.
+public struct MacInfo: Equatable, Sendable {
+    public var chip: String          // "Apple M4 Pro"
+    public var gpuCores: Int
+    public var performanceCores: Int
+    public var memoryGB: Int
+    /// The size Wine reports to the game: points, not Retina pixels.
+    public var displayWidth: Int
+    public var displayHeight: Int
+    public var refreshRate: Int
+
+    public init(chip: String, gpuCores: Int, performanceCores: Int, memoryGB: Int, displayWidth: Int, displayHeight: Int, refreshRate: Int = 60) {
+        self.chip = chip; self.gpuCores = gpuCores; self.performanceCores = performanceCores; self.memoryGB = memoryGB
+        self.displayWidth = displayWidth; self.displayHeight = displayHeight; self.refreshRate = refreshRate
+    }
+
+    public static func current(displayWidth: Int, displayHeight: Int, refreshRate: Int) -> MacInfo {
+        MacInfo(chip: sysctl("machdep.cpu.brand_string") ?? "Apple Silicon", gpuCores: gpuCoreCount() ?? 8, performanceCores: sysctlInt("hw.perflevel0.physicalcpu") ?? 4,
+                memoryGB: Int((Double(ProcessInfo.processInfo.physicalMemory) / 1_073_741_824).rounded()), displayWidth: displayWidth, displayHeight: displayHeight, refreshRate: refreshRate)
+    }
+
+    /// Chip generation: 4 for "Apple M4 Max". Unknown chips count as the newest we know.
+    public var generation: Int { chip.firstMatch(of: #/M(\d+)/#).flatMap { Int($0.1) } ?? 5 }
+    /// Graphics power, in M4 graphics cores.
+    var graphicsPower: Double { Double(gpuCores) * ([1: 0.6, 2: 0.75, 3: 0.9, 4: 1.0][generation] ?? 1.15) }
+    var megapixels: Double { max(0.5, Double(displayWidth * displayHeight) / 1_000_000) }
+
+    private static func sysctl(_ name: String) -> String? {
+        var size = 0; guard sysctlbyname(name, nil, &size, nil, 0) == 0, size > 1 else { return nil }
+        var buffer = [CChar](repeating: 0, count: size); guard sysctlbyname(name, &buffer, &size, nil, 0) == 0 else { return nil }
+        return String(cString: buffer)
+    }
+    private static func sysctlInt(_ name: String) -> Int? {
+        var value: Int32 = 0, size = MemoryLayout<Int32>.size
+        return sysctlbyname(name, &value, &size, nil, 0) == 0 && value > 0 ? Int(value) : nil
+    }
+    private static func gpuCoreCount() -> Int? {
+        var iterator: io_iterator_t = 0
+        guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching("AGXAccelerator"), &iterator) == KERN_SUCCESS else { return nil }
+        defer { IOObjectRelease(iterator) }
+        while case let service = IOIteratorNext(iterator), service != 0 {
+            defer { IOObjectRelease(service) }
+            if let n = IORegistryEntryCreateCFProperty(service, "gpu-core-count" as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue() as? Int, n > 0 { return n }
+        }
+        return nil
+    }
+}
+
+/// The game settings that matter on a Mac. Read from and written to the game's own files, while it is closed.
+public struct GameSettings: Equatable, Sendable {
+    public enum Preset: String, CaseIterable, Sendable { case smooth, balanced, sharp }
+
+    public var resolutionScale: Int      // percent
+    public var frameCap: Int
+    public var battleSize: Int           // index into battleSizes
+    public var foliage: Int, shadows: Int, characters: Int, environment: Int, textures: Int
+    public var ambientOcclusion: Bool
+
+    public static let battleSizes = [200, 300, 400, 500, 600, 800, 1000]
+    public static let frameCaps = [30, 60, 90, 120]
+
+    /// Based on what we measured: an M4 with 10 graphics cores renders about 1.6 megapixels at 60 FPS on the map.
+    public static func recommended(_ preset: Preset, for mac: MacInfo) -> GameSettings {
+        let factor = [Preset.smooth: 0.72, .balanced: 1, .sharp: 1.45][preset]!, power = mac.graphicsPower * factor
+        let scale = (power * 0.16 / mac.megapixels).squareRoot() * 100
+        let tier = power < 7 ? 0 : power < 14 ? 1 : power < 26 ? 2 : 3
+        let crowd = mac.performanceCores <= 4 ? 1 : mac.performanceCores <= 6 ? 2 : 4   // battles are limited by the processor
+        return GameSettings(resolutionScale: min(100, max(50, Int(scale / 5) * 5)), frameCap: 60,
+                            battleSize: max(0, crowd + (preset == .smooth ? -1 : preset == .sharp ? 1 : 0)),
+                            foliage: [0, 1, 3, 4][tier], shadows: [0, 1, 2, 3][tier], characters: [1, 2, 3, 4][tier], environment: [1, 2, 3, 4][tier],
+                            textures: mac.memoryGB <= 8 ? 0 : mac.memoryGB < 24 ? 1 : 2, ambientOcclusion: tier >= 2)
+    }
+
+    private var engineValues: [(String, String)] {
+        [("resolution_scale", String(format: "%.4f", locale: Locale(identifier: "en_US_POSIX"), Double(resolutionScale))), ("max_framerate", "\(frameCap)"), ("foliage_quality", "\(foliage)"),
+         ("shadowmap_resolution", "\(shadows)"), ("character_detail", "\(characters)"), ("environment_detail", "\(environment)"), ("texture_quality", "\(textures)"), ("occlusion_technique", ambientOcclusion ? "1" : "0")]
+    }
+    /// Not a matter of taste on a Mac: SMAA x2 shakes, dynamic resolution hangs, motion blur hides low frame rates badly.
+    static let fixed = [("antialiasing_technique", "2"), ("enable_dynamic_resolution_scale", "0"), ("postfx_motion_blur", "0")]
+
+    public static func read(_ paths: Paths) -> GameSettings? {
+        guard let engine = ConfigFile(paths.engineConfig, separator: " = "), let game = ConfigFile(paths.gameConfig, separator: "=") else { return nil }
+        func n(_ key: String, _ fallback: Int) -> Int { engine[key].flatMap { Double($0) }.map { Int($0) } ?? fallback }
+        return GameSettings(resolutionScale: n("resolution_scale", 100), frameCap: n("max_framerate", 60), battleSize: game["BattleSize"].flatMap { Int($0) } ?? 2, foliage: n("foliage_quality", 2),
+                            shadows: n("shadowmap_resolution", 1), characters: n("character_detail", 2), environment: n("environment_detail", 2), textures: n("texture_quality", 1), ambientOcclusion: n("occlusion_technique", 1) != 0)
+    }
+
+    /// Returns false when the game has not created its files yet: that happens on its first start.
+    @discardableResult
+    public func write(_ paths: Paths) throws -> Bool {
+        guard var engine = ConfigFile(paths.engineConfig, separator: " = "), var game = ConfigFile(paths.gameConfig, separator: "=") else { return false }
+        for (k, v) in engineValues + Self.fixed { engine[k] = v }
+        game["BattleSize"] = "\(battleSize)"
+        try engine.save(); try game.save(); return true
+    }
+}
+
+/// `key = value` lines, kept byte for byte except the values that change. The game writes CRLF and repeats some keys.
+struct ConfigFile {
+    private let url: URL, separator: String
+    private var lines: [String]
+    init?(_ url: URL, separator: String) {
+        guard let data = try? Data(contentsOf: url) else { return nil }
+        self.url = url; self.separator = separator; lines = String(decoding: data, as: UTF8.self).components(separatedBy: "\r\n")
+        if lines.count == 1 { lines = lines[0].components(separatedBy: "\n") }
+    }
+    subscript(_ key: String) -> String? {
+        get { lines.first { $0.trimmingPrefix("\u{FEFF}").hasPrefix(key + separator) }.map { String($0.trimmingPrefix("\u{FEFF}").dropFirst(key.count + separator.count)) } }
+        set {
+            guard let newValue else { return }; var found = false
+            for i in lines.indices where lines[i].hasPrefix(key + separator) { lines[i] = key + separator + newValue; found = true }
+            if !found { lines.insert(key + separator + newValue, at: lines.last == "" ? lines.count - 1 : lines.count) }
+        }
+    }
+    func save() throws { try Data(lines.joined(separator: "\r\n").utf8).write(to: url, options: .atomic) }
+}

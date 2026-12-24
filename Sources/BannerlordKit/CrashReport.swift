@@ -10,11 +10,11 @@ public struct CrashReport: Identifiable, Hashable, Sendable {
     public var duringStartup: Bool
 
     /// Reads the last session. Returns nil when it ended normally.
-    public static func latest(_ paths: Paths, enabled: [ModInfo]) -> CrashReport? {
+    public static func latest(_ paths: Paths, enabled: [ModInfo], since: Date = .distantPast) -> CrashReport? {
         let logs = ((try? FileManager.default.contentsOfDirectory(at: paths.gameLogs, includingPropertiesForKeys: [.contentModificationDateKey])) ?? [])
             .filter { $0.lastPathComponent.range(of: #"^rgl_log_\d+\.txt$"#, options: .regularExpression) != nil }
         func date(_ u: URL) -> Date { (try? u.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast }
-        let log = logs.max { date($0) < date($1) }
+        let log = logs.filter { date($0) >= since }.max { date($0) < date($1) }   // an older session's crash is old news
         let game = log.flatMap { try? String(decoding: Data(contentsOf: $0), as: UTF8.self) } ?? ""
         let app = (try? String(decoding: Data(contentsOf: paths.logFile), as: UTF8.self)) ?? ""
         return analyze(gameLog: game, appLog: app, enabled: enabled, date: log.map(date) ?? date(paths.logFile))

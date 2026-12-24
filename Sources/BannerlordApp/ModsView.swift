@@ -5,51 +5,57 @@ struct ModsView: View {
     @Environment(AppModel.self) private var model
     @State private var search = ""
     @State private var selection = UserDefaults.standard.string(forKey: "startMod")
-    @State private var details = true
     @AppStorage("showLibraries") private var showLibraries = false
 
     private func matches(_ m: ModInfo) -> Bool { search.isEmpty || m.name.localizedCaseInsensitiveContains(search) || m.id.localizedCaseInsensitiveContains(search) }
 
     var body: some View {
         let on = model.active.filter { !$0.isLibrary && matches($0) }, libs = model.active.filter { $0.isLibrary && matches($0) }, off = model.inactive.filter(matches)
-        List(selection: $selection) {
-            if let crash = model.crash { CrashBanner(crash: crash).listRowSeparator(.hidden) }
-            if !libs.isEmpty {
-                Section {
-                    DisclosureGroup(isExpanded: $showLibraries) { ForEach(libs) { ModRow(mod: $0).tag($0.id) } } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(T("Altyapı", "Libraries"))
-                            Text(libs.map(\.name).joined(separator: ", ")).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                        }.padding(.vertical, 2)
-                    }
+        HStack(spacing: 0) {
+            VStack(spacing: 0) {
+                header
+                if model.library.mods.allSatisfy(\.isLibrary) { empty }
+                else {
+                    List(selection: $selection) {
+                        Section(L("On, in load order")) {
+                            if on.isEmpty { Text(search.isEmpty ? L("No mods are on in this profile.") : L("No mod matches your search.")).foregroundStyle(Color.muted) }
+                            ForEach(on) { ModRow(mod: $0).tag($0.id) }.onMove(perform: search.isEmpty ? { model.move($0, $1, in: on) } : nil)
+                        }
+                        if !model.gone.isEmpty, search.isEmpty {
+                            Section(L("No longer installed")) { ForEach(model.gone, id: \.self) { id in HStack { Text(id).foregroundStyle(Color.muted); Spacer(); Button(L("Remove from profile")) { model.forget(id) } } } }
+                        }
+                        if !off.isEmpty { Section(L("Off")) { ForEach(off) { ModRow(mod: $0).tag($0.id) } } }
+                        if !libs.isEmpty {
+                            Section { DisclosureGroup(isExpanded: $showLibraries) { ForEach(libs) { ModRow(mod: $0).tag($0.id) } } label: {
+                                VStack(alignment: .leading, spacing: 2) { Text(L("Libraries")); Text(L("Other mods are built on these. Leave them on.")).font(.callout).foregroundStyle(Color.muted) }.padding(.vertical, 3)
+                            } }
+                        }
+                    }.listStyle(.inset).scrollContentBackground(.hidden)
                 }
+            }.frame(maxWidth: .infinity)
+            if let id = selection, let mod = model.library.mods.first(where: { $0.id == id }) {
+                ModDetails(mod: mod) { selection = nil }.frame(width: 290).background(Color.panel).overlay(alignment: .leading) { Color.line.frame(width: 1) }
             }
-            Section(T("Açık", "On") + "  \(on.count)") {
-                if on.isEmpty { Text(search.isEmpty ? T("Bu profilde açık mod yok.", "No mods are on in this profile.") : T("Eşleşen yok.", "No match.")).foregroundStyle(.secondary) }
-                ForEach(on) { ModRow(mod: $0).tag($0.id) }.onMove(perform: search.isEmpty ? { model.move($0, $1, in: on) } : nil)
-            }
-            if !model.gone.isEmpty, search.isEmpty {
-                Section(T("Artık yüklü değil", "No longer installed")) {
-                    ForEach(model.gone, id: \.self) { id in
-                        HStack { Text(id).foregroundStyle(.secondary); Spacer(); Button(T("Profilden çıkar", "Remove from profile")) { model.forget(id) } }
-                    }
-                }
-            }
-            if !off.isEmpty { Section(T("Kapalı", "Off") + "  \(off.count)") { ForEach(off) { ModRow(mod: $0).tag($0.id) } } }
-        }
-        .listStyle(.inset).searchable(text: $search, prompt: T("Mod ara", "Search mods"))
-        .navigationTitle(model.store.active.name)
-        .toolbar {
-            ToolbarItem { Button { model.chooseArchive() } label: { Label(T("Mod kur", "Install mod"), systemImage: "plus") }.help(T("Nexus'tan indirdiğin dosyayı kur. Pencereye de sürükleyebilirsin.", "Install a downloaded archive. You can also drop it on the window.")) }
-            ToolbarItem { Button { model.openSteam() } label: { Label(T("Atölye", "Workshop"), systemImage: "bag") }.help(T("Steam'i aç", "Open Steam")) }
-            ToolbarItem { Button { details.toggle() } label: { Label(T("Ayrıntılar", "Details"), systemImage: "sidebar.right") } }
-        }
-        .inspector(isPresented: $details) {
-            Group {
-                if let id = selection, let mod = model.library.mods.first(where: { $0.id == id }) { ModDetails(mod: mod) }
-                else { ContentUnavailableView(T("Mod seç", "Select a mod"), systemImage: "shippingbox", description: Text(T("Gereksinimlerini ve uyarılarını burada görürsün.", "Its requirements and warnings show here."))) }
-            }.inspectorColumnWidth(min: 230, ideal: 270, max: 360)
-        }
+        }.background(Color.ink)
+    }
+
+    private var header: some View {
+        VStack(spacing: 14) { HStack(spacing: 12) {
+            Text(L("Mods")).font(.title(28)).accessibilityAddTraits(.isHeader)
+            Spacer()
+            if let file = model.installing { ProgressView().controlSize(.small); Text(L("Installing %@", file)).foregroundStyle(Color.muted).lineLimit(1) }
+            Button { model.openSteam() } label: { Label(L("Workshop"), systemImage: "bag") }.help(L("Opens Steam, where you can subscribe to mods"))
+            Button { model.chooseArchive() } label: { Label(L("Install…"), systemImage: "plus") }.help(L("Install a file you downloaded. You can also drop it on the window."))
+        }.fixedSize(horizontal: false, vertical: true); SearchField(text: $search) }.padding(.horizontal, 24).padding(.top, 30).padding(.bottom, 14)
+    }
+
+    private var empty: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(L("Two ways to add mods")).font(.title(22))
+            Text(L("Subscribe on the Steam Workshop. Steam downloads the mod and it appears here.")).foregroundStyle(Color.muted)
+            Text(L("Or download a mod from Nexus Mods and drop the file on this window.")).foregroundStyle(Color.muted)
+            HStack { Button(L("Open the Workshop in Steam")) { model.openSteam() }.buttonStyle(.borderedProminent); Link(L("Open Nexus Mods"), destination: URL(string: "https://www.nexusmods.com/mountandblade2bannerlord")!).foregroundStyle(Color.brass) }.controlSize(.large).padding(.top, 4)
+        }.frame(maxWidth: 460, maxHeight: .infinity, alignment: .leading).padding(24)
     }
 }
 
@@ -61,16 +67,12 @@ struct ModRow: View {
             Toggle(mod.name, isOn: Binding(get: { model.isOn(mod) }, set: { model.set(mod, on: $0) })).toggleStyle(.switch).controlSize(.small).labelsHidden()
             VStack(alignment: .leading, spacing: 2) {
                 Text(mod.name).lineLimit(1)
-                Text(mod.version + " · " + mod.sourceText).font(.caption).foregroundStyle(.secondary)
+                Text(mod.version + ", " + mod.sourceText).font(.callout).foregroundStyle(Color.muted)
             }
             Spacer(minLength: 8)
-            if let issue = model.issues(mod).max(by: { $0.weight < $1.weight }) {
-                Label(issue.short(model), systemImage: issue.symbol).font(.caption).foregroundStyle(issue.color).lineLimit(1)
-            }
-        }
-        .padding(.vertical, 3)
-        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
-        .contextMenu { ModActions(mod: mod) }
+            if let issue = model.issues(mod).max(by: { $0.weight < $1.weight }) { Label(issue.short(model), systemImage: issue.symbol).font(.callout).foregroundStyle(issue.color).lineLimit(1) }
+            else if model.toWatch.contains(mod) { Label(L("Not confirmed for this version"), systemImage: "questionmark.circle").font(.callout).foregroundStyle(Color.caution).lineLimit(1) }
+        }.padding(.vertical, 4).alignmentGuide(.listRowSeparatorLeading) { _ in 0 }.contextMenu { ModActions(mod: mod) }
     }
 }
 
@@ -78,99 +80,67 @@ struct ModActions: View {
     @Environment(AppModel.self) private var model
     let mod: ModInfo
     var body: some View {
-        if let url = mod.pageURL { Link(T("Mod sayfasını aç", "Open the mod's page"), destination: url) }
-        Button(T("Finder'da göster", "Show in Finder")) { model.reveal(mod.folder) }
-        if mod.source == .manual { Button(T("Çöpe taşı", "Move to Trash"), role: .destructive) { model.remove(mod) }.disabled(model.phase != .idle) }
-        else if case let .workshop(item) = mod.source { Button(T("Aboneliği bırakmak için Steam'de aç", "Open in Steam to unsubscribe")) { model.openSteam(item: item) } }
+        if let url = mod.pageURL { Link(L("Open the mod's page"), destination: url) }
+        Button(L("Show in Finder")) { model.reveal(mod.folder) }
+        if mod.source == .manual { Button(L("Move to Trash"), role: .destructive) { model.remove(mod) }.disabled(model.phase != .idle) }
+        else if case let .workshop(item) = mod.source { Button(L("Open in Steam to unsubscribe")) { model.openSteam(item: item) } }
     }
 }
 
 struct ModDetails: View {
     @Environment(AppModel.self) private var model
-    let mod: ModInfo
+    let mod: ModInfo, close: () -> Void
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(mod.name).font(.title3.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
-                    Text(mod.version + " · " + mod.sourceText).foregroundStyle(.secondary)
-                    if let i = model.plan.order.firstIndex(of: mod.id) { Text(T("Yükleme sırası: \(i + 1)", "Loads at position \(i + 1)")).font(.callout).foregroundStyle(.secondary) }
+            VStack(alignment: .leading, spacing: 22) {
+                VStack(alignment: .leading, spacing: 5) {
+                    HStack(alignment: .top) { Text(mod.name).font(.title3.weight(.semibold)).fixedSize(horizontal: false, vertical: true); Spacer(); Button(action: close) { Image(systemName: "xmark") }.buttonStyle(.plain).foregroundStyle(Color.muted).accessibilityLabel(L("Close")) }
+                    Text(mod.version + ", " + mod.sourceText).foregroundStyle(Color.muted)
+                    if let i = model.plan.order.firstIndex(of: mod.id) { Text(L("Loads at position %lld", i + 1)).foregroundStyle(Color.muted) }
                 }
                 ForEach(model.issues(mod), id: \.self) { issue in
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 9) {
                         Label(issue.long(model), systemImage: issue.symbol).foregroundStyle(issue.color).fixedSize(horizontal: false, vertical: true)
-                        if case let .disabled(id) = issue, let need = model.library.mods.first(where: { $0.id == id }) { Button(T("\(need.name) modunu aç", "Turn on \(need.name)")) { model.set(need, on: true) } }
+                        if case let .disabled(id) = issue, let need = model.library.mods.first(where: { $0.id == id }) { Button(L("Turn on %@", need.name)) { model.set(need, on: true) } }
                     }
                 }
                 let needs = mod.required.filter { id in !model.library.official.contains { $0.id == id } }
                 if !needs.isEmpty {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(T("Gereksinimler", "Requirements")).font(.headline)
+                    VStack(alignment: .leading, spacing: 7) {
+                        Text(L("Needs")).font(.headline)
                         ForEach(needs, id: \.self) { id in
                             let installed = model.library.mod(id) != nil, on = model.enabled.contains(id)
-                            Label(model.name(id), systemImage: on ? "checkmark.circle.fill" : installed ? "circle" : "xmark.circle").foregroundStyle(on ? .primary : installed ? .secondary : Color.red)
+                            Label { Text(model.name(id)) } icon: { Image(systemName: on ? "checkmark.circle.fill" : installed ? "circle" : "xmark.circle.fill").foregroundStyle(on ? Color.good : installed ? .muted : .alarm) }.foregroundStyle(on ? Color.cream : .muted)
                         }
                     }
                 }
-                VStack(alignment: .leading, spacing: 8) { ModActions(mod: mod) }.buttonStyle(.link)
-                Text(mod.id).font(.caption.monospaced()).foregroundStyle(.tertiary).textSelection(.enabled)
-            }.padding(18).frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: 9) { ModActions(mod: mod) }.buttonStyle(.link).foregroundStyle(Color.brass)
+            }.padding(.horizontal, 20).padding(.top, 34).padding(.bottom, 20).frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
 
-struct CrashBanner: View {
-    @Environment(AppModel.self) private var model
-    let crash: CrashReport
-    var body: some View {
-        let mod = crash.culprit.flatMap { id in model.library.mods.first { $0.id == id } }
-        VStack(alignment: .leading, spacing: 10) {
-            Label(mod.map { T("Son oturumu \($0.name) çökertmiş görünüyor", "\($0.name) seems to have crashed the last session") } ?? T("Son oturum çöktü", "The last session crashed"), systemImage: "exclamationmark.octagon.fill").font(.headline).labelStyle(CrashTitle())
-            Text((crash.duringStartup ? T("Açılış sırasında. ", "During startup. ") : T("Oyun sırasında. ", "While playing. ")) + crash.message).font(.callout).foregroundStyle(.secondary).lineLimit(3).textSelection(.enabled)
-            HStack {
-                if let mod, model.isOn(mod) { Button(T("\(mod.name) modunu kapat", "Turn off \(mod.name)")) { model.set(mod, on: false); model.crash = nil }.buttonStyle(.borderedProminent) }
-                Button(T("Ayrıntıyı kopyala", "Copy details")) { model.copy(crash.details) }
-                Button(T("Gizle", "Dismiss")) { model.crash = nil }
-            }
-        }
-        .padding(14).frame(maxWidth: .infinity, alignment: .leading).background(Color.red.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
-    }
-}
-
-private struct CrashTitle: LabelStyle {
-    func makeBody(configuration: Configuration) -> some View { HStack(spacing: 8) { configuration.icon.foregroundStyle(.red); configuration.title.foregroundStyle(.primary) } }
-}
-
-extension ModInfo {
-    var sourceText: String {
-        switch source { case .official: T("Oyunla geldi", "Built in"); case .workshop: T("Atölye", "Workshop"); case .manual: T("Elle kuruldu", "Installed by hand") }
-    }
-}
+extension ModInfo { var sourceText: String { switch source { case .official: L("part of the game"); case .workshop: L("Workshop"); case .manual: L("installed by hand") } } }
 
 @MainActor extension ModIssue {
     var weight: Int { blocksLaunch ? 3 : self == .crashesOnMac ? 2 : 1 }
-    var color: Color { blocksLaunch ? .red : self == .crashesOnMac ? .orange : .secondary }
-    var symbol: String { blocksLaunch ? "xmark.octagon.fill" : self == .crashesOnMac ? "exclamationmark.triangle.fill" : "info.circle" }
+    var color: Color { blocksLaunch ? .alarm : self == .crashesOnMac ? .caution : .muted }
+    var symbol: String { blocksLaunch ? "exclamationmark.octagon.fill" : self == .crashesOnMac ? "exclamationmark.triangle.fill" : "info.circle" }
     func short(_ m: AppModel) -> String {
         switch self {
-        case let .missing(id): T("\(m.name(id)) gerekli", "Needs \(m.name(id))")
-        case let .disabled(id): T("\(m.name(id)) kapalı", "\(m.name(id)) is off")
-        case let .incompatible(id): T("\(m.name(id)) ile çakışıyor", "Conflicts with \(m.name(id))")
-        case .duplicate: T("İki kopya", "Two copies")
-        case .cycle: T("Sıra çelişkisi", "Order conflict")
-        case let .builtForOlder(v): T("\(v) için yapılmış", "Built for \(v)")
-        case .crashesOnMac: T("Mac'te çöküyor", "Crashes on Mac")
+        case let .missing(id): L("Needs %@", m.name(id)); case let .disabled(id): L("%@ is off", m.name(id)); case let .incompatible(id): L("Conflicts with %@", m.name(id))
+        case .duplicate: L("Two copies"); case .cycle: L("Order conflict"); case let .builtForOlder(v): L("Built for %@", v); case .crashesOnMac: L("Crashes on Mac")
         }
     }
     func long(_ m: AppModel) -> String {
         switch self {
-        case let .missing(id): T("\(m.name(id)) yüklü değil. Bu mod onsuz açılmaz.", "\(m.name(id)) is not installed. This mod will not load without it.")
-        case let .disabled(id): T("\(m.name(id)) yüklü ama kapalı.", "\(m.name(id)) is installed but off.")
-        case let .incompatible(id): T("Mod yapımcısı, \(m.name(id)) ile birlikte çalışmadığını belirtiyor.", "The author says it does not work together with \(m.name(id)).")
-        case .duplicate: T("Hem Atölye'den hem elle kurulmuş. Elle kurulan kopya kullanılıyor.", "Installed both from the Workshop and by hand. The copy installed by hand is used.")
-        case .cycle: T("Modların sıra kuralları birbiriyle çelişiyor.", "The mods' ordering rules contradict each other.")
-        case let .builtForOlder(v): T("Oyunun \(v) sürümü için yapılmış. Çalışabilir, garantisi yok.", "Built for game version \(v). It may work, without any guarantee.")
-        case .crashesOnMac: T("Bu sürümün Mac'te oyunu açılışta çökerttiğini gördük.", "We have seen this version crash the game at startup on a Mac.")
+        case let .missing(id): L("%@ is not installed. This mod will not load without it.", m.name(id))
+        case let .disabled(id): L("%@ is installed but off.", m.name(id))
+        case let .incompatible(id): L("The author says it does not work together with %@.", m.name(id))
+        case .duplicate: L("Installed both from the Workshop and by hand. The copy installed by hand is used.")
+        case .cycle: L("The ordering rules of your mods contradict each other.")
+        case let .builtForOlder(v): L("Built for game version %@. It may work, without any guarantee.", v)
+        case .crashesOnMac: L("We have seen this version crash the game at startup on a Mac.")
         }
     }
 }

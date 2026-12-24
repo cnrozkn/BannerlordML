@@ -1,0 +1,30 @@
+name: Mod on Mac
+description: A mod crashes only on a Mac, or a mod marked as crashing now works
+labels: [mod]
+body:
+  - type: input
+    id: mod
+    attributes:
+      label: Mod and version
+      placeholder: More Trait Info v1.3.1.1
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Workshop or Nexus page
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options: [Crashes at startup, Crashes while playing, Starts but does not work, Works now]
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Crash details
+      description: Press Copy report on the crash message or in Help
+      render: text

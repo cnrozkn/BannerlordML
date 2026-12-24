@@ -1,0 +1,48 @@
+name: Release
+
+# Pushing a tag such as v1.0.0 builds, signs and notarizes the app, then drafts a release with the disk image.
+# Needs these repository secrets: SIGNING_CERTIFICATE (base64 .p12, Developer ID Application), SIGNING_PASSWORD,
+# NOTARY_KEY (base64 .p8), NOTARY_KEY_ID, NOTARY_ISSUER.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  app:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: swift test
+      - name: Import the certificate
+        env:
+          CERTIFICATE: ${{ secrets.SIGNING_CERTIFICATE }}
+          PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          chain="$RUNNER_TEMP/sign.keychain-db"; key=$(uuidgen)
+          security create-keychain -p "$key" "$chain"; security unlock-keychain -p "$key" "$chain"
+          echo "$CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/c.p12"
+          security import "$RUNNER_TEMP/c.p12" -k "$chain" -P "$PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$key" "$chain" > /dev/null
+          security list-keychains -d user -s "$chain" login.keychain-db; rm "$RUNNER_TEMP/c.p12"
+      - name: Build, sign and notarize
+        env:
+          NOTARY_KEY: ${{ secrets.NOTARY_KEY }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER: ${{ secrets.NOTARY_ISSUER }}
+        run: |
+          echo "$NOTARY_KEY" | base64 --decode > "$RUNNER_TEMP/key.p8"
+          VERSION="${GITHUB_REF_NAME#v}" IDENTITY="Developer ID Application" NOTARY_KEY_FILE="$RUNNER_TEMP/key.p8" scripts/package.sh
+          rm "$RUNNER_TEMP/key.p8"
+      # Lets anyone check that a download was built here: gh attestation verify BannerlordML.dmg --owner <owner>
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/BannerlordML.dmg
+      - name: Draft the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/BannerlordML.dmg dist/BannerlordML.dmg.sha256 --draft --generate-notes

@@ -1,0 +1,35 @@
+name: Bug report
+description: Setup, Steam or the game does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        In the app, open **Help** and press **Copy report**, then paste it below. It holds no account names or passwords, but please read it before you post.
+        For a security problem, do not open an issue: see the [security policy](https://github.com/cnrozkn/BannerlordML/security/policy).
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where
+      options: [Setup, Steam window, Starting the game, While playing, Mods, Saves, The app itself]
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Report from the app
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Screenshots, or whether it also happens without mods

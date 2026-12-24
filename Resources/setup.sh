@@ -5,6 +5,11 @@
 set -eu
 HERE="${0:A:h}"; . "$HERE/env.sh"; . "$HERE/components.sh"
 mkdir -p "$CACHE" "$RUN" "$LOGS"
+# One setup at a time, and stopping it stops its downloads: a curl left behind would write into the next one's file.
+if [ -f "$RUN/setup.pid" ] && kill -0 "$(cat "$RUN/setup.pid")" 2>/dev/null && [ "$(cat "$RUN/setup.pid")" != $$ ]; then exit 24; fi
+print -r -- $$ > "$RUN/setup.pid"
+trap 'rm -f "$RUN/setup.pid"' EXIT
+trap 'pkill -P $$ 2>/dev/null; rm -f "$RUN/setup.pid"; exit 25' TERM INT HUP
 NEED_GB=85   # the game is about 65 GB; Steam needs room to unpack it
 
 fetch() {  # fetch URL FILE [SHA256]; resumes, reports progress, refuses a wrong file
@@ -12,8 +17,10 @@ fetch() {  # fetch URL FILE [SHA256]; resumes, reports progress, refuses a wrong
   if [ -f "$file" ] && [ -n "$sum" ] && echo "$sum  $file" | shasum -a 256 -c - >/dev/null 2>&1; then return 0; fi
   if [ -n "${CACHE_FROM:-}" ] && [ -f "$CACHE_FROM/${file:t}" ]; then cp -c "$CACHE_FROM/${file:t}" "$file.part"   # tests: use a local copy
   else
-    total=$(curl -fsSIL --max-time 30 "$url" | tr -d '\r' | awk 'tolower($1)=="content-length:"{l=$2} END{print l+0}') || return 20
-    curl -fsSL --retry 5 --retry-delay 2 -C - -o "$file.part" "$url" & pid=$!
+    curl -fsSIL --connect-timeout 20 --max-time 60 -o "$file.head" "$url" & wait $! || return 20   # in the background, so stopping does not wait for it
+    total=$(tr -d '\r' < "$file.head" | awk 'tolower($1)=="content-length:"{l=$2} END{print l+0}'); rm -f "$file.head"
+    # Gives up on a dead connection instead of showing the same percentage for ever
+    curl -fsSL --connect-timeout 20 --speed-limit 1000 --speed-time 30 --retry 5 --retry-delay 2 -C - -o "$file.part" "$url" & pid=$!
     while kill -0 $pid 2>/dev/null; do
       size=$(stat -f %z "$file.part" 2>/dev/null || echo 0); [ "$total" -gt 0 ] && echo "@progress $(( size * 100 / total ))"; sleep 1
     done
@@ -26,12 +33,14 @@ fetch() {  # fetch URL FILE [SHA256]; resumes, reports progress, refuses a wrong
 do_check() {
   echo "@step check"
   [ "$(uname -m)" = arm64 ] || [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = 1 ] || exit 30
-  [ "$(sw_vers -productVersion | cut -d. -f1)" -ge 14 ] || exit 31
+  [ "$(sw_vers -productVersion | cut -d. -f1)" -ge 15 ] || exit 31   # DXMT is built for macOS 15 and later
   if [ ! -d "$GAME/bin" ]; then
-    local free=$(( $(df -k "$APP_HOME" | tail -1 | awk '{print $4}') / 1048576 ))
+    local free="${FREE_GB:-$(( $(df -k "$APP_HOME" | tail -1 | awk '{print $4}') / 1048576 ))}"   # the app passes macOS's own figure, which counts purgeable space
     [ "$free" -ge "${MIN_FREE_GB:-$NEED_GB}" ] || { echo "@free $free"; exit 32; }
   fi
   arch -x86_64 /usr/bin/true 2>/dev/null || exit 33
+  # 65 GB that can be downloaded again does not belong in Time Machine. Saves and profiles stay in.
+  mkdir -p "$RUNTIME" "$STEAM/steamapps"; tmutil addexclusion "$RUNTIME" "$CACHE" "$STEAM/steamapps" 2>/dev/null || true
 }
 
 do_rosetta() {  # only after the person agreed to Apple's licence in the app
@@ -55,6 +64,7 @@ do_runtime() {
   print -r -- "$want" > "$stage/wine/.version"
   stop_wine || exit 23
   rm -rf "$RUNTIME"; mv "$stage/wine" "$RUNTIME"; rm -rf "$stage" "$stage.dx"
+  tmutil addexclusion "$RUNTIME" 2>/dev/null || true
 }
 
 prefix_ready() { [ -f "$WINEPREFIX/system.reg" ] && [ -f "$WINEPREFIX/drive_c/windows/syswow64/kernel32.dll" ] && cmp -s "$RUNTIME/lib/wine/x86_64-windows/d3d11.dll" "$WINEPREFIX/drive_c/windows/system32/d3d11.dll"; }
@@ -84,29 +94,44 @@ do_steam() {
 
 has_module() { grep -lqs "<Id[[:space:]]*value[[:space:]]*=[[:space:]]*\"$1\"" "$GAME/Modules/"*/SubModule.xml(N) "$STEAM/steamapps/workshop/content/$APPID/"*/SubModule.xml(N) /dev/null; }
 
+record() { local f="$RUN/mod-support"; grep -v "^$1|" "$f" > "$f.new" 2>/dev/null || true; print -r -- "$1|$2" >> "$f.new"; mv -f "$f.new" "$f"; }
+
+# 0 when a newer app brings a newer environment or newer mod support than what is installed
+is_outdated() {
+  [ "$(cat "$RUNTIME/.version" 2>/dev/null)" = "$RUNTIME_VERSION+dxmt-$DXMT_VERSION" ] || return 0
+  local url sum id; [ -s "$RUN/mod-support" ] || return 1
+  IFS='|' read -r url sum <<< "$MOD_LOADER"; grep -q '^BLSE|' "$RUN/mod-support" && ! grep -qF "$url" "$RUN/mod-support" && return 0
+  for line in "${MOD_LIBRARIES[@]}"; do IFS='|' read -r id url sum <<< "$line"; grep -q "^$id|" "$RUN/mod-support" && ! grep -qF "$url" "$RUN/mod-support" && return 0; done
+  return 1
+}
+
 do_mods() {  # BLSE next to the game's own programs, libraries as ordinary modules. Never replaces a file.
   [ -f "$GAME/bin/Win64_Shipping_Client/Bannerlord.exe" ] || exit 42
   local url sum id file t="$APP_HOME/mods.new"
   echo "@step mods"
-  if [ ! -f "$GAME/bin/Win64_Shipping_Client/Bannerlord.BLSE.Standalone.exe" ]; then
-    IFS='|' read -r url sum <<< "$MOD_LOADER"; fetch "$url" "$CACHE/${url:t}" "$sum" || exit $?
+  local have="$RUN/mod-support"; touch "$have"   # what we installed ourselves, by address: only that is ever upgraded
+  IFS='|' read -r url sum <<< "$MOD_LOADER"
+  if [ ! -f "$GAME/bin/Win64_Shipping_Client/Bannerlord.BLSE.Standalone.exe" ] || { grep -q "BLSE" "$have" && ! grep -qF "$url" "$have"; }; then
+    fetch "$url" "$CACHE/${url:t}" "$sum" || exit $?
     rm -rf "$t"; mkdir -p "$t"; bsdtar -xf "$CACHE/${url:t}" -C "$t" || exit 22
-    cp -n "$t/bin/Win64_Shipping_Client/"* "$GAME/bin/Win64_Shipping_Client/" || true
-    [ -f "$GAME/bin/Win64_Shipping_Client/Bannerlord.BLSE.Standalone.exe" ] || exit 43
+    cp -f "$t/bin/Win64_Shipping_Client/"* "$GAME/bin/Win64_Shipping_Client/"   # BLSE's own names, none of the game's
+    [ -f "$GAME/bin/Win64_Shipping_Client/Bannerlord.BLSE.Standalone.exe" ] || exit 43; record BLSE "$url"
   fi
   for line in "${MOD_LIBRARIES[@]}"; do
     IFS='|' read -r id url sum <<< "$line"
-    has_module "$id" && continue
+    if has_module "$id"; then { grep -q "$id" "$have" && ! grep -qF "$url" "$have" && [ -d "$GAME/Modules/$id" ]; } || continue; fi
     fetch "$url" "$CACHE/${url:t}" "$sum" || exit $?
     rm -rf "$t"; mkdir -p "$t"; bsdtar -xf "$CACHE/${url:t}" -C "$t" || exit 22
     file=$(find "$t" -name SubModule.xml -maxdepth 4 | head -1); [ -n "$file" ] || exit 43
-    [ -e "$GAME/Modules/$id" ] || mv "${file:h}" "$GAME/Modules/$id"
+    [ -e "$GAME/Modules/$id" ] && mv "$GAME/Modules/$id" "$APP_HOME/replaced.$id.$$"
+    mv "${file:h}" "$GAME/Modules/$id"; record "$id" "$url"; rm -rf "$APP_HOME/replaced.$id.$$"
   done
   rm -rf "$t"
 }
 
 case "${1:-all}" in
   check) do_check ;; rosetta) do_rosetta ;; runtime) do_runtime ;; prefix) do_prefix ;; steam) do_steam ;; mods) do_mods ;;
+  outdated) if is_outdated; then echo "@outdated"; fi ;;
   all) do_check; do_runtime; do_prefix; do_steam ;;
   *) sed -n '2,5p' "$0"; exit 2 ;;
 esac

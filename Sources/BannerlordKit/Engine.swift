@@ -3,9 +3,9 @@ import Foundation
 /// Runs engine.sh. The script is the part that knows Wine; this only starts it and reads its progress.
 public struct Engine: Sendable {
     public enum Failure: Int32, Error, Sendable {
-        case gameRunning = 10, skyrimRunning = 11, blseMissing = 13, steamOffline = 14, notSetUp = 15, unknown = -1
+        case gameRunning = 10, blseMissing = 13, steamOffline = 14, notSetUp = 15, updateWaiting = 16, steamBusy = 17, unknown = -1
     }
-    public enum Step: String, Sendable { case prepare, steamSwitch = "steam-switch", steamStart = "steam-start", gameStart = "game-start" }
+    public enum Step: String, Sendable { case prepare, steamSwitch = "steam-switch", steamStart = "steam-start", gameStart = "game-start", gameEnd = "game-end" }
 
     let paths: Paths, script: URL
     public init(paths: Paths, script: URL) { self.paths = paths; self.script = script }
@@ -14,7 +14,7 @@ public struct Engine: Sendable {
         ["launch", withMods ? paths.blse.lastPathComponent : "Bannerlord.exe", "/singleplayer", plan.moduleArgument]
     }
 
-    public func environment(library: Library, showStats: Bool) -> [String: String] {
+    public func environment(library: Library, showStats: Bool, keepSteam: Bool = false) -> [String: String] {
         var env = ProcessInfo.processInfo.environment
         env["APP_HOME"] = paths.home.path
         if let harmony = library.mods.first(where: { $0.id == "Bannerlord.Harmony" }) {
@@ -22,17 +22,21 @@ public struct Engine: Sendable {
         }
         if let ui = library.mods.first(where: { $0.id == "Bannerlord.UIExtenderEx" }) { env["UIEXTENDER_XML"] = ui.folder.appending(path: "SubModule.xml").path }
         if showStats { env["MTL_HUD_ENABLED"] = "1" } else { env.removeValue(forKey: "MTL_HUD_ENABLED") }
+        env["KEEP_STEAM"] = keepSteam ? "1" : "0"
         return env
     }
 
     /// Starts the game. Output goes to a file, not a pipe, so the game outlives this app.
-    public func launch(plan: LoadPlan, library: Library, withMods: Bool, showStats: Bool) throws -> Process {
-        try start(arguments(plan: plan, withMods: withMods), environment: environment(library: library, showStats: showStats))
+    public func launch(plan: LoadPlan, library: Library, withMods: Bool, showStats: Bool, keepSteam: Bool = false) throws -> Process {
+        try start(arguments(plan: plan, withMods: withMods), environment: environment(library: library, showStats: showStats, keepSteam: keepSteam))
     }
 
     /// Opens Steam's window, on a Workshop page if `item` is given.
     public func showSteam(item: String? = nil) throws -> Process { try plain(["steam"] + (item.map { ["steam://url/CommunityFilePage/\($0)"] } ?? [])) }
     public func installGame() throws -> Process { try plain(["install"]) }
+    public func showDownloads() throws -> Process { try plain(["update"]) }
+    public func quitSteam() throws -> Process { try plain(["stop"]) }
+    public func verifyGame() throws -> Process { try plain(["verify"]) }
 
     private func plain(_ arguments: [String]) throws -> Process {
         var env = ProcessInfo.processInfo.environment; env["APP_HOME"] = paths.home.path

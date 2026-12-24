@@ -1,0 +1,131 @@
+import SwiftUI
+import BannerlordKit
+
+struct HomeView: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 26) {
+                hero
+                VStack(alignment: .leading, spacing: 26) {
+                    if let crash = model.crash { CrashBanner(crash: crash) }
+                    HStack(alignment: .top, spacing: 26) { lastSaves.frame(maxWidth: .infinity); status.frame(maxWidth: .infinity) }
+                }.padding(.horizontal, 36).padding(.bottom, 36).frame(maxWidth: 1100).frame(maxWidth: .infinity)
+            }
+        }.background(Color.ink)
+    }
+
+    private var hero: some View {
+        ZStack(alignment: .bottomLeading) {
+            DuskScene(banner: model.store.active.banner)
+            LinearGradient(stops: [.init(color: .clear, location: 0.35), .init(color: Color.ink.opacity(0.88), location: 0.86), .init(color: .ink, location: 1)], startPoint: .top, endPoint: .bottom)
+            GeometryReader { g in
+                VStack(alignment: .leading, spacing: 14) {
+                    Spacer()
+                    Text(model.store.active.name).font(.title(38)).lineLimit(2).accessibilityAddTraits(.isHeader)
+                    Text(summary).font(.title3).foregroundStyle(Color(hex: 0xDCCDB9))
+                    controls.padding(.top, 8)
+                }.padding(.leading, min(168, g.size.width * 0.19) + g.size.width * 0.055 + 56).padding(.trailing, 36).padding(.bottom, 30)
+            }
+        }.frame(height: 372).clipped()
+    }
+
+    private var summary: String {
+        let mods = model.active.isEmpty ? L("No mods") : L("Mods on: %lld", model.active.count)
+        guard let s = model.saves.first(where: { !$0.isIronman }) ?? model.saves.first, !s.character.isEmpty else { return mods }
+        return L("%1$@. Last played: %2$@, day %3$lld", mods, s.character, s.day ?? 1)
+    }
+
+    @ViewBuilder private var controls: some View {
+        switch model.phase {
+        case .idle:
+            HStack(spacing: 14) {
+                Button { model.launch(withMods: true) } label: { Label(L("Play"), systemImage: "play.fill") }.buttonStyle(.play)
+                if !model.active.isEmpty { Button(L("Play without mods")) { model.launch(withMods: false) }.buttonStyle(.quiet).help(L("Leaves your list as it is. Only this start is without mods.")) }
+            }
+        case let .starting(step):
+            HStack(spacing: 12) { ProgressView().controlSize(.small); Text(Self.text(step)) }.frame(height: 48)
+        case .running:
+            Label(L("The game is running. Mod changes apply the next time you play."), systemImage: "checkmark.circle.fill").foregroundStyle(Color(hex: 0xDCCDB9)).frame(height: 48)
+        }
+    }
+    static func text(_ step: Engine.Step?) -> String {
+        switch step {
+        case .steamSwitch: L("Restarting Steam for the game")
+        case .steamStart: L("Connecting to Steam")
+        case .gameStart: L("Loading the game. This can take a minute.")
+        case .prepare, .gameEnd, nil: L("Getting ready")
+        }
+    }
+
+    private var lastSaves: some View {
+        Group2(title: L("Recent saves")) {
+            let shown = Array(model.saves.prefix(4))
+            if shown.isEmpty { Row(icon: "bookmark", title: L("No saves yet"), detail: L("Start a campaign and it shows up here."), last: true) { EmptyView() } }
+            ForEach(shown) { s in
+                let c = model.comparison(s)
+                Row(title: s.character.isEmpty ? s.title : s.character, detail: s.facts, last: s == shown.last) {
+                    if !c.missing.isEmpty || !c.off.isEmpty { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Color.caution).help(L("Made with other mods. See Saves.")) }
+                }
+            }
+        }
+    }
+
+    private var status: some View {
+        Group2(title: L("Status")) {
+            gameRow
+            if model.blockers > 0 { Row(icon: "exclamationmark.octagon.fill", tint: .alarm, title: L("Mods with a problem: %lld", model.blockers)) { Button(L("Show")) { model.page = .mods } } }
+            else { Row(icon: "checkmark.circle.fill", tint: .good, title: L("Mods are ready"), detail: model.setup.state.modSupport ? nil : L("Mod support is missing")) { EmptyView() } }
+            if model.setup.isOutdated { Row(icon: "arrow.down.circle.fill", tint: .brass, title: L("A newer game environment is available"), detail: L("Came with an update of this app.")) { Button(L("Update")) { model.setup.repair() }.disabled(model.phase != .idle) } }
+            performanceRow
+        }
+    }
+
+    @ViewBuilder private var gameRow: some View {
+        let version = model.library.gameVersion?.short ?? "?"
+        switch model.update {
+        case .waiting: Row(icon: "arrow.down.circle.fill", tint: .brass, title: L("Bannerlord has an update"), detail: L("Steam installs it. Check your mods before you go on with a campaign.")) { Button(L("Update")) { model.openDownloads() }.disabled(model.phase != .idle) }
+        case let .running(p): Row(icon: "arrow.down.circle.fill", tint: .brass, title: L("Bannerlord is updating"), detail: p.map(percent)) { Button(L("Show")) { model.openDownloads() } }
+        case .none:
+            if let old = model.updatedFrom {
+                let n = model.toWatch.count
+                Row(icon: "sparkles", tint: .caution, title: L("Bannerlord went from %1$@ to %2$@", old, version), detail: n == 0 ? nil : L("Mods not confirmed for it yet: %lld. If the game crashes, turn those off first.", n)) { if n > 0 { Button(L("Show")) { model.page = .mods } } }
+            } else { Row(icon: "checkmark.circle.fill", tint: .good, title: L("Bannerlord %@", version), detail: L("No update is waiting")) { EmptyView() } }
+        }
+    }
+
+    @ViewBuilder private var performanceRow: some View {
+        let best = GameSettings.recommended(.balanced, for: model.mac), tuned = model.settings.map { s in GameSettings.Preset.allCases.contains { GameSettings.recommended($0, for: model.mac) == s } } ?? false
+        Row(icon: "gauge.with.dots.needle.67percent", tint: tuned ? .good : .muted, title: tuned ? L("Tuned for this Mac") : L("Your own graphics settings"), detail: model.settings.map { L("%1$lld%% resolution, up to %2$lld FPS", $0.resolutionScale, $0.frameCap) } ?? L("%1$lld%% resolution, up to %2$lld FPS", best.resolutionScale, best.frameCap), last: true) { Button(L("Change")) { model.page = .performance } }
+    }
+}
+
+struct CrashBanner: View {
+    @Environment(AppModel.self) private var model
+    let crash: CrashReport
+    @State private var copied = false
+    var body: some View {
+        let mod = crash.culprit.flatMap { id in model.library.mods.first { $0.id == id } }
+        HStack(alignment: .top, spacing: 14) {
+            Image(systemName: "exclamationmark.octagon.fill").foregroundStyle(Color.alarm).font(.title2)
+            VStack(alignment: .leading, spacing: 10) {
+                Text(mod.map { L("%@ seems to have crashed the game", $0.name) } ?? L("The game crashed")).font(.headline)
+                Text((crash.duringStartup ? L("It happened while starting.") : L("It happened while playing.")) + " " + crash.message).font(.callout).foregroundStyle(Color.muted).lineLimit(3).textSelection(.enabled)
+                HStack {
+                    if let mod, model.isOn(mod) { Button(L("Turn off %@", mod.name)) { model.set(mod, on: false); model.crash = nil }.buttonStyle(.borderedProminent) }
+                    Button(copied ? L("Copied") : L("Copy report")) { model.copyReport(); copied = true }
+                    Button(L("Dismiss")) { model.crash = nil }
+                }
+            }
+        }.padding(18).frame(maxWidth: .infinity, alignment: .leading).background(Color.alarm.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
+    }
+}
+
+extension SaveFile {
+    var facts: String {
+        var parts: [String] = []
+        if let l = level { parts.append(L("level %lld", l)) }
+        if let d = day { parts.append(L("day %lld", d)) }
+        parts.append(modified.formatted(.relative(presentation: .named))); return parts.joined(separator: ", ")
+    }
+}

@@ -80,6 +80,14 @@ public struct LoadPlan: Sendable {
         return built.short
     }
 
+    /// Enabled mods that do not name the running version anywhere. After a game update these are the ones to watch.
+    public static func unconfirmed(_ mods: [ModInfo], game: ModVersion) -> [ModInfo] {
+        mods.filter { mod in
+            if mod.isLibrary || mod.isOfficial || mod.dllNames.contains(where: { $0.contains(game.short) }) || ModVersion(mod.version)?.short == game.short { return false }
+            return mod.builtFor.map { $0 < game } ?? true
+        }
+    }
+
     /// `id` plus every installed mod it needs, so one click turns on a working set.
     public static func withRequirements(_ id: String, library: Library) -> [String] {
         var result: [String] = [], queue = [id]

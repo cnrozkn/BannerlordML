@@ -11,7 +11,7 @@ public struct Paths: Sendable {
     }
 
     public static var standard: Paths {
-        Paths(home: ProcessInfo.processInfo.environment["APP_HOME"].map { URL(fileURLWithPath: $0) }
+        Paths(home: (ProcessInfo.processInfo.environment["APP_HOME"] ?? UserDefaults.standard.string(forKey: "home")).map { URL(fileURLWithPath: $0) }
               ?? FileManager.default.homeDirectoryForCurrentUser.appending(path: "Library/Application Support/BannerlordML"))
     }
 
@@ -29,6 +29,7 @@ public struct Paths: Sendable {
     public var documents: URL { driveC.appending(path: "users/\(user)/Documents/Mount and Blade II Bannerlord") }
     public var saves: URL { documents.appending(path: "Game Saves") }
     public var engineConfig: URL { documents.appending(path: "Configs/engine_config.txt") }
+    public var gameConfig: URL { documents.appending(path: "Configs/BannerlordConfig.txt") }
     public var gameLogs: URL { driveC.appending(path: "ProgramData/Mount and Blade II Bannerlord/logs") }
     public var profilesFile: URL { home.appending(path: "profiles.json") }
     public var saveBackups: URL { home.appending(path: "save-backups") }

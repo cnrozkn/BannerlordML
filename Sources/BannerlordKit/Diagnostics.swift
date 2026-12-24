@@ -1,0 +1,25 @@
+import Foundation
+
+/// The text people paste into a bug report. It must not carry names, folders or Steam ids.
+public enum Diagnostics {
+    public static func report(app: String, mac: MacInfo, macOS: String, freeGB: Int, state: SetupState, library: Library, plan: LoadPlan, settings: GameSettings?, crash: CrashReport?, paths: Paths) -> String {
+        var out = ["BannerlordML \(app)", "\(mac.chip), \(mac.gpuCores) GPU cores, \(mac.memoryGB) GB, macOS \(macOS)", "Display \(mac.displayWidth)x\(mac.displayHeight) at \(mac.refreshRate) Hz, \(freeGB) GB free"]
+        let runtime = (try? String(contentsOf: paths.runtime.appending(path: ".version"), encoding: .utf8))?.trimmingCharacters(in: .whitespacesAndNewlines)
+        out.append("Environment \(runtime ?? "missing"), signed in \(state.signedIn), game \(state.game), mod support \(state.modSupport)")
+        out.append("Bannerlord \(library.gameVersion?.short ?? "?"), update \(GameUpdate.read(paths))")
+        if let s = settings { out.append("Settings scale \(s.resolutionScale), cap \(s.frameCap), battle \(s.battleSize), shadows \(s.shadows), textures \(s.textures)") }
+        out.append("\nMods in load order:"); out += plan.order.compactMap { id in library.mods.first { $0.id == id } }.map { "  \($0.name) \($0.version)\($0.source == .manual ? " (by hand)" : "")" }
+        let trouble = plan.issues.filter { id, _ in plan.order.contains(id) }.sorted { $0.key < $1.key }; if !trouble.isEmpty { out.append("Warnings:"); out += trouble.map { "  \($0.key): \($0.value.map { "\($0)" }.joined(separator: ", "))" } }
+        if let crash { out.append("\nLast crash (\(crash.duringStartup ? "startup" : "playing"), points at \(crash.culprit ?? "nothing")):\n\(crash.details)") }
+        let log = ((try? String(decoding: Data(contentsOf: paths.logFile), as: UTF8.self)) ?? "").split(whereSeparator: \.isNewline).suffix(25)
+        if !log.isEmpty { out.append("\nLaunch log, last lines:\n" + log.joined(separator: "\n")) }
+        return redact(out.joined(separator: "\n"))
+    }
+
+    static func redact(_ text: String, home: String = NSHomeDirectory(), user: String = NSUserName()) -> String {
+        var t = text.replacingOccurrences(of: home, with: "~")
+        for pattern in [#"\b7656119\d{10}\b"#, #"\[U:1:\d+\]"#] { t = t.replacingOccurrences(of: pattern, with: "<steam id>", options: .regularExpression) }
+        if user.count > 2 { t = t.replacingOccurrences(of: user, with: "<user>", options: .caseInsensitive) }
+        return t.replacingOccurrences(of: #"(?m)(Computer: ).*$"#, with: "$1<hidden>", options: .regularExpression)
+    }
+}

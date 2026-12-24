@@ -60,7 +60,9 @@ public struct ModInfo: Identifiable, Hashable, Sendable {
     }
 
     public static func parse(folder: URL, source: Source) -> ModInfo? {
-        guard let data = try? Data(contentsOf: folder.appending(path: "SubModule.xml")),
+        // Some mods write submodule.xml; that matters on a case-sensitive disk.
+        let file = (try? FileManager.default.contentsOfDirectory(atPath: folder.path))?.first { $0.caseInsensitiveCompare("SubModule.xml") == .orderedSame } ?? "SubModule.xml"
+        guard let data = try? Data(contentsOf: folder.appending(path: file)),
               let root = (try? XMLDocument(data: data, options: []))?.rootElement(),
               let id = root.child("Id")?.value("value"), !id.isEmpty else { return nil }
         var mod = ModInfo(id: id, name: root.child("Name")?.value("value") ?? id,

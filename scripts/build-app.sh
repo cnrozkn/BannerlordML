@@ -6,7 +6,8 @@ VERSION="${VERSION:-0.2.0}"
 swift build -c release --arch arm64
 app=dist/BannerlordML.app; rm -rf "$app"; mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$(swift build -c release --arch arm64 --show-bin-path)/BannerlordApp" "$app/Contents/MacOS/BannerlordML"
-cp Resources/*.sh Resources/AppIcon.icns "$app/Contents/Resources/"
+cp -R Resources/*.sh Resources/*.lproj Resources/AppIcon.icns "$app/Contents/Resources/"
+languages=(Resources/*.lproj(:t:r))
 cat > "$app/Contents/Info.plist" <<P
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -14,8 +15,8 @@ cat > "$app/Contents/Info.plist" <<P
 <key>CFBundleExecutable</key><string>BannerlordML</string><key>CFBundleIdentifier</key><string>io.github.cnrozkn.bannerlordml</string>
 <key>CFBundleName</key><string>BannerlordML</string><key>CFBundlePackageType</key><string>APPL</string><key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundleShortVersionString</key><string>$VERSION</string><key>CFBundleVersion</key><string>$VERSION</string>
-<key>CFBundleDevelopmentRegion</key><string>en</string><key>CFBundleLocalizations</key><array><string>en</string><string>tr</string></array>
-<key>LSMinimumSystemVersion</key><string>14.0</string><key>LSArchitecturePriority</key><array><string>arm64</string></array>
+<key>CFBundleDevelopmentRegion</key><string>en</string><key>CFBundleLocalizations</key><array>$(printf "<string>%s</string>" $languages)</array>
+<key>LSMinimumSystemVersion</key><string>15.0</string><key>LSArchitecturePriority</key><array><string>arm64</string></array>
 <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
 </dict></plist>
 P

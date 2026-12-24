@@ -1,7 +1,7 @@
 import Foundation
 
 public enum SetupFailure: Int32, Error, Sendable {
-    case download = 20, wrongFile = 21, unpack = 22, wineBusy = 23
+    case download = 20, wrongFile = 21, unpack = 22, wineBusy = 23, alreadyRunning = 24, stopped = 25
     case notAppleSilicon = 30, oldMacOS = 31, diskFull = 32, noRosetta = 33, rosettaFailed = 34
     case prefix = 40, steam = 41, gameMissing = 42, modSupport = 43, unknown = -1
 }
@@ -21,7 +21,8 @@ public struct SetupState: Equatable, Sendable {
         s.environment = fm.isExecutableFile(atPath: paths.runtime.appending(path: "bin/wine").path) && fm.fileExists(atPath: paths.steam.appending(path: "steam.exe").path)
         s.signedIn = signedIn(paths)
         let manifest = Manifest(contentsOf: paths.manifest)
-        s.game = manifest?["StateFlags"] == 4 && fm.fileExists(atPath: paths.gameBin.appending(path: "Bannerlord.exe").path)
+        // Bit 4 means installed and stays set while an update waits, so an update never sends people back to setup.
+        s.game = (manifest?["StateFlags"] ?? 0) & 4 != 0 && fm.fileExists(atPath: paths.gameBin.appending(path: "Bannerlord.exe").path)
         if !s.game, let total = manifest?["BytesToStage"], total > 0 { s.gameProgress = min(0.99, Double(allocatedSize(paths.downloading)) / Double(total)) }
         s.modSupport = fm.fileExists(atPath: paths.blse.path) && Set(ModInfo.libraries).isSubset(of: Library.scan(paths).mods.map(\.id))
         return s
@@ -52,6 +53,19 @@ public struct SetupState: Equatable, Sendable {
 
 private extension URL { var resourceValuesOrNil: URLResourceValues? { try? resourceValues(forKeys: [.totalFileAllocatedSizeKey]) } }
 
+/// Steam updates the game on its own as soon as it runs. Starting the game's program ourselves in the middle of that would
+/// mix old and new files, so the app looks here first.
+public enum GameUpdate: Equatable, Sendable {
+    case none, waiting, running(Double?)
+
+    public static func read(_ paths: Paths) -> GameUpdate {
+        guard let manifest = Manifest(contentsOf: paths.manifest), let flags = manifest["StateFlags"], flags & 4 != 0, flags != 4 else { return .none }
+        guard let total = manifest["BytesToStage"], total > 0 else { return .waiting }
+        let done = Double(SetupState.allocatedSize(paths.downloading)) / Double(total)
+        return done > 0 ? .running(min(0.99, done)) : .waiting
+    }
+}
+
 /// The numbers in a Steam appmanifest. The first value wins: later ones belong to single depots.
 struct Manifest {
     private var values: [String: Int] = [:]
@@ -67,14 +81,14 @@ struct Manifest {
 
 /// Runs one setup.sh step and turns its output into events.
 public struct SetupRunner: Sendable {
-    public enum Event: Equatable, Sendable { case step(String), progress(Double), freeSpace(Int) }
+    public enum Event: Equatable, Sendable { case step(String), progress(Double), freeSpace(Int), outdated }
     let paths: Paths, script: URL
     public init(paths: Paths, script: URL) { self.paths = paths; self.script = script }
 
-    public func run(_ step: String) -> AsyncThrowingStream<Event, Error> {
+    public func run(_ step: String, freeGB: Int? = nil) -> AsyncThrowingStream<Event, Error> {
         AsyncThrowingStream { out in
             let p = Process(), pipe = Pipe(); p.executableURL = URL(fileURLWithPath: "/bin/zsh"); p.arguments = [script.path, step]
-            var env = ProcessInfo.processInfo.environment; env["APP_HOME"] = paths.home.path; p.environment = env
+            var env = ProcessInfo.processInfo.environment; env["APP_HOME"] = paths.home.path; if let freeGB { env["FREE_GB"] = "\(freeGB)" }; p.environment = env
             p.standardInput = FileHandle.nullDevice; p.standardOutput = pipe; p.standardError = FileHandle.nullDevice
             let reader = Task.detached {
                 do {
@@ -89,6 +103,7 @@ public struct SetupRunner: Sendable {
     }
 
     static func parse(_ line: String) -> Event? {
+        if line == "@outdated" { return .outdated }
         let parts = line.split(separator: " "); guard parts.count >= 2 else { return nil }
         switch parts[0] {
         case "@step": return .step(String(parts[1]))

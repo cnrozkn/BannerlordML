@@ -3,6 +3,7 @@
 #   launch EXE [ARG..]  start the game (blocks until it quits)
 #   steam [URL]         open Steam with its window, optionally on a steam:// address (game closed)
 #   install             ask Steam to install Bannerlord (signed in)
+#   update | verify     show Steam's downloads, or have it check every game file
 #   status              machine-readable state
 #   stop                stop everything in this environment (game closed)
 # Lines that start with "@" are progress for the app. Exit codes are listed in Engine.swift.
@@ -47,38 +48,57 @@ mono_safe_prefabs() {  # Steam may restore this file when the mod updates, so it
   perl -i -pe 'if (/<Bool Id="CompiledPrefabs"/) { s/ Value="[^"]*"//; s/<Bool Id="CompiledPrefabs"/<Bool Id="CompiledPrefabs" Value="false"/ }' "$x"
 }
 
-game_mode() { xcrun gamepolicyctl game-mode set "$1" >/dev/null 2>&1 || true; }  # needs Xcode; skipped without it
+game_mode() {  # Never through xcrun: on a Mac without Xcode it asks to install the command line tools, over the game
+  local d; d=$(xcode-select -p 2>/dev/null) || return 0
+  if [ -x "$d/usr/bin/gamepolicyctl" ]; then "$d/usr/bin/gamepolicyctl" game-mode set "$1" >/dev/null 2>&1 || true; fi
+}
+
+downloading() { local d="$STEAM/steamapps/downloading" w="$STEAM/steamapps/workshop/downloads"; [ -n "$(find "$d" "$w" -type f -mmin -2 2>/dev/null | head -1)" ]; }
 
 case "${1:-}" in
   launch)
     exe="$2"; shift 2
     [ -x "$RUNTIME/bin/wine" ] && [ -f "$STEAM/steam.exe" ] || exit 15
     game_running && exit 10
-    pgrep -f 'SkyrimSE\.exe' >/dev/null 2>&1 && exit 11
     [ -f "$BIN/$exe" ] || exit 13
     echo "@prepare"
-    if steam_running && [ "$(mode)" = game ]; then export WINEMSYNC=1
+    if steam_running && [ "$(mode)" = game ]; then export WINEMSYNC=1; n=0
     else
+      downloading && exit 17                         # switching modes would stop a download in the middle
       n=0; [ -f "$LOGIN_LOG" ] && n=$(( $(wc -l < "$LOGIN_LOG") ))
       start_steam game
-      for i in {1..75}; do signed_in $n && break; sleep 1; done
-      signed_in $n || exit 14
     fi
+    # Slow Macs and slow networks need longer, and Steam may be updating itself first: give up only when nothing moves
+    boot="$STEAM/logs/bootstrap_log.txt"; quiet=0; seen=""
+    until signed_in $n; do
+      now="$(stat -f %z "$boot" "$LOGIN_LOG" 2>/dev/null | tr '\n' ' ')"
+      if [ "$now" = "$seen" ]; then quiet=$((quiet+1)); else quiet=0; fi; seen="$now"
+      [ $quiet -lt 60 ] || exit 14; sleep 1
+    done
+    flags=$(tr -d '\r' < "$STEAM/steamapps/appmanifest_$APPID.acf" 2>/dev/null | awk -F'"' '$2=="StateFlags"{print $4; exit}')
+    [ "${flags:-4}" = 4 ] || exit 16                 # Steam has an update: never start the game while its files change
     mono_safe_prefabs
     [ -n "${HARMONY_BIN:-}" ] && export MONO_PATH="$HARMONY_BIN"
+    if [ ! -f "$CFG" ]; then                         # before the very first start, so it already runs with what works
+      mkdir -p "${CFG:h}"; printf '%s\r\n' 'antialiasing_technique = 2' 'postfx_motion_blur = 0' 'max_framerate = 60' > "$CFG"
+    fi
     set_config safely_exited 1                       # or a half-finished quit asks about safe mode
     set_config enable_dynamic_resolution_scale 0     # DXMT never finishes its GPU timers: Load Game hangs
     set_config keep_shader_cache_on_module_change 1  # or every mod change stops at a message box
-    if [ -f "$CFG" ] && [ ! -f "$APP_HOME/.defaults-set" ]; then  # once, so later choices in the game stay
-      set_config antialiasing_technique 2            # SMAA; the default, SMAA x2, makes a still picture shake
-      set_config postfx_motion_blur 0
-      set_config max_framerate 60
-      touch "$APP_HOME/.defaults-set"
-    fi
     game_mode on; trap 'game_mode auto' EXIT; trap 'exit 130' INT TERM
     echo "@game-start"
-    cd "$BIN"; wine "$BIN_WIN\\$exe" "$@" ;;
+    print -r -- $$ > "$RUN/session"
+    cd "$BIN"; code=0; wine "$BIN_WIN\\$exe" "$@" || code=$?
+    game_mode auto; echo "@game-end"
+    # Steam gets time to upload the saves, then stops: it would sit in memory and on the battery for nothing.
+    if [ "${KEEP_STEAM:-0}" != 1 ]; then
+      sleep 40
+      if [ "$(cat "$RUN/session" 2>/dev/null)" = $$ ] && ! game_running && [ "$(mode)" = game ] && ! downloading; then stop_wine || true; fi
+    fi
+    exit $code ;;
   steam)   game_running && exit 10; start_steam window "${@:2}" ;;
+  update)  game_running && exit 10; start_steam window "steam://open/downloads" ;;
+  verify)  game_running && exit 10; start_steam window "steam://validate/$APPID" ;;
   install) game_running && exit 10; start_steam window "steam://install/$APPID" ;;
   stop)    game_running && exit 10; stop_wine ;;
   status)
@@ -86,5 +106,5 @@ case "${1:-}" in
     signed_in && echo "account=yes" || echo "account=no"
     m="$STEAM/steamapps/appmanifest_$APPID.acf"
     [ -f "$m" ] && tr -d '\r' < "$m" | awk -F'"' '/"(StateFlags|BytesToDownload|BytesDownloaded|BytesToStage|BytesStaged)"/ && !s[$2]++ {print $2"="$4}' || true ;;
-  *) sed -n '2,8p' "$0"; exit 2 ;;
+  *) sed -n '2,9p' "$0"; exit 2 ;;
 esac

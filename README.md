@@ -1,88 +1,113 @@
-<img src="docs/icon.png" width="96" alt="">
+<div align="center">
+
+<img src="docs/icon.png" width="112" alt="">
 
 # BannerlordML
 
-**Play and mod Mount & Blade II: Bannerlord on Apple Silicon Macs.**
+**Play and mod Mount & Blade II: Bannerlord on Apple silicon Macs.**
 
-Bannerlord has no Mac version, and Steam on a Mac will not install it. BannerlordML sets up everything the Windows game needs, has Steam download it, and manages your mods. One app, one Install button.
+[![CI](https://github.com/cnrozkn/BannerlordML/actions/workflows/ci.yml/badge.svg)](https://github.com/cnrozkn/BannerlordML/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+![macOS 15+](https://img.shields.io/badge/macOS-15%2B-black)
 
-[Türkçe](README.tr.md)
+English · [Türkçe](README.tr.md)
 
-![Setup](docs/setup.png)
+<img src="docs/home.png" width="820" alt="The home page: Play, recent saves, and the state of the game and mods">
 
-> **Not released yet.** It works on the Mac it was written on. We have not yet tested a complete setup, including the 65 GB game download, on a clean Mac.
+</div>
 
-## How it works
+Bannerlord has no Mac version, and Steam on a Mac will not install it. BannerlordML sets up everything the Windows game needs, has Steam download it with your own account, and manages your mods. One app, one Install button.
 
-1. Open the app and press **Install**. It downloads Wine and a graphics layer that turns the game's DirectX into Metal, and installs Steam for Windows.
+> **Not released yet.** It works on the Mac it was written on. A complete setup on a clean Mac, including the 65 GB game download, has not been tested yet.
+
+## What it does
+
+- **Sets the game up.** Wine, a graphics layer that turns DirectX into Metal, Steam for Windows, the game and mod support, in one go. Stop at any point; it continues from there.
+- **Manages mods.** Subscribe on the Steam Workshop, or drop a `.zip`, `.7z` or `.rar` from Nexus on the window. Load order follows the rules mods declare, and you can drag to change the rest.
+- **Warns before you play.** Missing requirements, conflicts, mods built for an older game, and mods we have seen crash on a Mac.
+- **Keeps campaigns apart.** Each profile has its own mods and its own banner.
+- **Protects your saves.** They are backed up before every start, and each one shows how its mods differ from yours.
+- **Tunes the graphics.** Three presets worked out from your chip, memory and display.
+- **Explains crashes.** It reads the game's log and names the mod that looks responsible.
+
+| | |
+|---|---|
+| ![Mods](docs/mods.png) | ![Performance](docs/performance.png) |
+| ![Saves](docs/saves.png) | ![Setup](docs/setup.png) |
+
+## Setup
+
+1. Open the app and press **Install**.
 2. Sign in to Steam in the window that opens. The app never sees your password.
-3. Press **Install** in Steam. The app shows the download's progress.
-4. The app adds mod support, and you can play.
+3. Press **Install** in Steam, and keep your Mac plugged in while it downloads.
 
-Close it at any point; it continues where it stopped.
+### Requirements
 
-## Mods
-
-![The mod list](docs/mods.png)
-
-- **Steam Workshop** mods appear by themselves once you subscribe. For mods from **Nexus**, drop the `.zip`, `.7z` or `.rar` on the window.
-- **Load order** comes from the rules mods declare. You can drag to reorder; the rules still win.
-- **Warnings** show missing requirements, conflicts, mods built for an older game, and mods we have seen crash on a Mac.
-- **Profiles** keep a separate set of mods for each campaign.
-- **Saves** are backed up before every launch, and each one shows how its mods differ from the ones you have on.
-- **Crashes** are read from the game's log, and the mod that looks responsible is named.
-
-## Requirements
-
-- An Apple Silicon Mac with macOS 14 or later
+- A Mac with Apple silicon and macOS 15 or later
 - Bannerlord in your Steam account
-- 85 GB of free space
+- 85 GB of free space, on an APFS disk of your choice
 
-Tested on one setup only: MacBook Air M4 (24 GB), macOS 27.2.1, Bannerlord v1.5.7.
+Tested on one Mac only: MacBook Air M4 (24 GB), macOS 27.2.1, Bannerlord v1.5.7. If you try another one, [tell us how it went](https://github.com/cnrozkn/BannerlordML/issues/new/choose).
+
+## When the game updates
+
+Steam updates the game. The app sees that an update is waiting, will not start the game halfway through it, and afterwards lists the enabled mods whose authors have not named the new version yet. Your saves are backed up before the first start on the new version.
+
+If an update breaks a mod, turn it off or wait for its author. If it breaks the game on Mac, the fix comes with an update of BannerlordML, and the app offers to renew its game environment.
 
 ## Performance
 
-On that MacBook Air, at 1920×1080 with 85 % resolution scale, we measured about 49 FPS on the campaign map, 58 in a field battle, and 42 in a siege with 160 soldiers on each side. Large sieges are limited by the processor; lowering **Battle Size** helps most.
+On the MacBook Air above, at 1920×1080 with 85 % resolution, we measured about 49 FPS on the campaign map, 58 in a field battle, and 42 in a siege with 160 soldiers on each side. Large sieges are limited by the processor, so fewer soldiers helps most.
 
 ## Known limits
 
 - Multiplayer is untested. It uses BattlEye anti-cheat, so do not count on it.
-- One Steam account cannot be online twice: quit other games running through a second Steam, such as Skyrim, first.
+- One Steam account cannot be online twice. Quit Steam for Mac before you play.
 - More Trait Info v1.3.1.1 crashes the game at startup.
 - `.rar` archives are read with macOS's own tool, and we have not tested them.
 
+## Languages
+
+English, Turkish, German, French, Italian, Spanish, Brazilian Portuguese, Polish, Russian, Japanese, Korean, Simplified and Traditional Chinese. Only English and Turkish were checked by a person; the others are machine translations, and [corrections are welcome](CONTRIBUTING.md#translations).
+
 ## Removing it
 
-Everything is in one folder, saves included: `~/Library/Application Support/BannerlordML`. Copy your saves out if you want to keep them, then delete that folder and the app. The setup may also have installed Apple's Rosetta, which other apps use too.
+Everything is in one folder, saves included: `~/Library/Application Support/BannerlordML`, or the place you chose. Copy your saves out if you want to keep them, then delete that folder and the app. The setup may also have installed Apple's Rosetta, which other apps use too.
 
 ## Building it yourself
 
-You need Xcode.
+You need Xcode 26 or later.
 
 ```bash
 scripts/build-app.sh   # makes dist/BannerlordML.app
 swift test
 ```
 
-- `Sources/BannerlordKit`: setup state, mods, load order, saves, crash reports. No interface code.
-- `Sources/BannerlordApp`: the SwiftUI app, in English and Turkish.
+- `Sources/BannerlordKit`: setup state, mods, load order, saves, settings, crash reports. No interface code.
+- `Sources/BannerlordApp`: the SwiftUI app.
 - `Resources/setup.sh`: downloads and installs. Every archive is checked against a fixed SHA-256; Steam's installer comes straight from Valve.
 - `Resources/engine.sh`: runs Steam and the game. Each workaround is explained next to its line.
 
-If you are getting Bannerlord to run some other way, these are the problems we hit:
+[CONTRIBUTING.md](CONTRIBUTING.md) has the rest.
+
+<details>
+<summary>Getting Bannerlord to run some other way? These are the problems we hit</summary>
 
 | Problem | Cause | Fix |
 |---|---|---|
 | Black picture, sound works | Some DXMT builds do not draw the game; `331c552` did not on our M4 | Use DXMT `9839e55` |
+| The game exits at startup with DXMT 0.80 | It lacks `SwapDeviceContextState` | Use DXMT `9839e55` |
 | Every mod crashes at startup: `Could not load '0Harmony'` | Wine Mono does not find Harmony for BLSE ([#90](https://github.com/BUTR/Bannerlord.BLSE/issues/90), [#113](https://github.com/BUTR/Bannerlord.BLSE/issues/113), [#157](https://github.com/BUTR/Bannerlord.BLSE/issues/157)) | Set `MONO_PATH` to Harmony's `bin` folder |
 | `MethodAccessException` when a mod's screen opens | Mono ignores `IgnoresAccessChecksTo`, which UIExtenderEx 3 relies on ([#361](https://github.com/BUTR/Bannerlord.UIExtenderEx/pull/361)) | Turn off its compiled prefabs |
 | Loading a save can freeze | Dynamic resolution waits for GPU timers DXMT never completes ([found by bottled-bannerlord](https://github.com/allbutgold/bottled-bannerlord)) | Keep dynamic resolution off |
 | A still picture shakes | SMAA x2 shifts every other frame and the two are not blended | Use SMAA |
 | Steam's window has no text | Starting Wine through `nohup` drops `DYLD_*`, and Wine loses FreeType | Start Wine directly |
 
+</details>
+
 ## Credits
 
-[Wine](https://www.winehq.org) and the [Sikarugir](https://github.com/Sikarugir-App) builds, [DXMT](https://github.com/3Shain/dxmt), the [BUTR](https://github.com/BUTR) team's modding tools, and [bottled-bannerlord](https://github.com/allbutgold/bottled-bannerlord), which documented the dynamic resolution freeze. [SkyrimMT](https://github.com/HorrorPills/skyrimmt) showed that this can be made easy. What the app downloads, and under which licences, is in [THIRD_PARTY.md](THIRD_PARTY.md).
+[Wine](https://www.winehq.org) and the [Sikarugir](https://github.com/Sikarugir-App) builds, [DXMT](https://github.com/3Shain/dxmt), the [BUTR](https://github.com/BUTR) team's modding tools, and [bottled-bannerlord](https://github.com/allbutgold/bottled-bannerlord), which documented the dynamic resolution freeze. What the app downloads, from where and under which licenses, is in [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ## License
 

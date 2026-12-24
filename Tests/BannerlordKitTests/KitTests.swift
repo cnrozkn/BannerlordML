@@ -180,6 +180,91 @@ import Testing
     }
 }
 
+@Suite struct Tuning {
+    let airM1 = MacInfo(chip: "Apple M1", gpuCores: 7, performanceCores: 4, memoryGB: 8, displayWidth: 1440, displayHeight: 900)
+    let airM4 = MacInfo(chip: "Apple M4", gpuCores: 10, performanceCores: 4, memoryGB: 24, displayWidth: 1920, displayHeight: 1080)
+    let proM3 = MacInfo(chip: "Apple M3 Pro", gpuCores: 18, performanceCores: 6, memoryGB: 18, displayWidth: 1512, displayHeight: 982)
+    let studio = MacInfo(chip: "Apple M4 Max", gpuCores: 40, performanceCores: 12, memoryGB: 64, displayWidth: 2560, displayHeight: 1440)
+    @Test func recommendationsFollowTheMac() {
+        let a = GameSettings.recommended(.balanced, for: airM1), b = GameSettings.recommended(.balanced, for: airM4), c = GameSettings.recommended(.balanced, for: proM3), d = GameSettings.recommended(.balanced, for: studio)
+        #expect(b.resolutionScale == 85); #expect(b.foliage == 1); #expect(!b.ambientOcclusion)   // what we measured and settled on
+        #expect((60...75).contains(a.resolutionScale)); #expect(a.textures == 0); #expect(c.resolutionScale == 100); #expect(d.resolutionScale == 100)
+        #expect(a.battleSize <= b.battleSize && b.battleSize <= c.battleSize && c.battleSize <= d.battleSize); #expect(d.shadows > b.shadows)
+        for mac in [airM1, airM4, proM3, studio] {
+            let s = GameSettings.Preset.allCases.map { GameSettings.recommended($0, for: mac) }
+            #expect(s[0].resolutionScale <= s[1].resolutionScale && s[1].resolutionScale <= s[2].resolutionScale); #expect(s.allSatisfy { GameSettings.battleSizes.indices.contains($0.battleSize) })
+        }
+        #expect(MacInfo(chip: "Apple M9 Ultra", gpuCores: 80, performanceCores: 16, memoryGB: 128, displayWidth: 5120, displayHeight: 2880).generation == 9)
+    }
+    @Test func settingsKeepTheRestOfTheFile() throws {
+        let s = Sandbox(); #expect(try GameSettings.recommended(.balanced, for: airM4).write(s.paths) == false)
+        try FileManager.default.createDirectory(at: s.paths.engineConfig.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try "number_of_ragdolls = 2\r\nantialiasing_technique = 3\r\nresolution_scale = 100.0000\r\nmaster_volume = 0.3000\r\nantialiasing_technique = 3\r\n".write(to: s.paths.engineConfig, atomically: true, encoding: .utf8)
+        try "\u{FEFF}Language=English\r\nBattleSize=2\r\nUIScale=1".write(to: s.paths.gameConfig, atomically: true, encoding: .utf8)
+        let want = GameSettings.recommended(.balanced, for: airM4); #expect(try want.write(s.paths)); #expect(GameSettings.read(s.paths) == want)
+        let text = try String(contentsOf: s.paths.engineConfig, encoding: .utf8); #expect(text.contains("master_volume = 0.3000\r\n")); #expect(!text.contains("antialiasing_technique = 3")); #expect(text.contains("resolution_scale = 85.0000\r\n")); #expect(text.hasSuffix("\r\n"))
+        #expect(try Data(contentsOf: s.paths.gameConfig) == Data("\u{FEFF}Language=English\r\nBattleSize=\(want.battleSize)\r\nUIScale=1".utf8))   // bytes: reading as a String drops the BOM
+    }
+}
+
+@Suite struct Updating {
+    func manifest(_ flags: Int, stage: Int = 0, _ s: Sandbox) throws {
+        try FileManager.default.createDirectory(at: s.paths.steamApps, withIntermediateDirectories: true)
+        try "\t\"StateFlags\"\t\t\"\(flags)\"\n\t\"BytesToStage\"\t\t\"\(stage)\"".write(to: s.paths.manifest, atomically: true, encoding: .utf8)
+    }
+    @Test func updateNeverLooksLikeAMissingGame() throws {
+        let s = Sandbox(); try FileManager.default.createDirectory(at: s.paths.gameBin, withIntermediateDirectories: true); try Data().write(to: s.paths.gameBin.appending(path: "Bannerlord.exe"))
+        try manifest(4, s); #expect(GameUpdate.read(s.paths) == .none); try manifest(6, s); #expect(GameUpdate.read(s.paths) == .waiting); #expect(SetupState.read(s.paths).game)
+        try manifest(1030, stage: 1_000_000, s); try FileManager.default.createDirectory(at: s.paths.downloading, withIntermediateDirectories: true); try Data(repeating: 1, count: 400_000).write(to: s.paths.downloading.appending(path: "x"))
+        guard case let .running(p?) = GameUpdate.read(s.paths) else { Issue.record("no progress"); return }; #expect((0.35...0.5).contains(p)); #expect(SetupState.read(s.paths).game)
+        try manifest(1026, stage: 10, s); #expect(GameUpdate.read(s.paths) == .none); #expect(!SetupState.read(s.paths).game)   // still the first download
+    }
+    @Test func modsToWatchAfterAnUpdate() {
+        let s = Sandbox(); s.module("Old", in: s.paths.modules, deps: ["Native"], native: "v1.5.7"); s.module("Ready", in: s.paths.modules, deps: ["Native"], native: "v1.5.7", dlls: ["Ready.1.5.8.dll"]); s.module("Silent", in: s.paths.modules); s.module("Bannerlord.Harmony", in: s.paths.modules)
+        #expect(LoadPlan.unconfirmed(Library.scan(s.paths).mods, game: ModVersion("v1.5.8")!).map(\.id) == ["Old", "Silent"])
+    }
+}
+
+@Suite struct Reports {
+    @Test func carriesNothingPersonal() {
+        let t = Diagnostics.redact("/Users/ayse/Library/x C:\\users\\ayse\\Documents\nComputer: AYSE-MBP\nSteamId 76561198000000001 [U:1:39734273] v1.5.7", home: "/Users/ayse", user: "ayse")
+        #expect(!t.localizedCaseInsensitiveContains("ayse")); #expect(!t.contains("7656119")); #expect(!t.contains("39734273")); #expect(t.contains("~/Library/x")); #expect(t.contains("v1.5.7"))
+    }
+    @Test func namesTheMacTheModsAndTheTrouble() throws {
+        let s = Sandbox(); s.module("Alpha", in: s.paths.modules, version: "v1.2.3", deps: ["Ghost"]); s.save("mine.sav", modules: "Native")
+        try "@game-start\nerr:module".write(to: s.paths.logFile, atomically: true, encoding: .utf8)
+        let lib = Library.scan(s.paths), mac = MacInfo(chip: "Apple M2", gpuCores: 8, performanceCores: 4, memoryGB: 8, displayWidth: 1440, displayHeight: 900)
+        let r = Diagnostics.report(app: "1.0", mac: mac, macOS: "15.6", freeGB: 40, state: SetupState(), library: lib, plan: LoadPlan.make(library: lib, enabled: ["Alpha"]), settings: nil, crash: nil, paths: s.paths)
+        for part in ["Apple M2, 8 GPU cores, 8 GB, macOS 15.6", "Bannerlord 1.5.7", "Alpha v1.2.3 (by hand)", "Ghost", "err:module"] { #expect(r.contains(part), "\(part)") }
+        #expect(!r.contains("Test"))   // the character's name
+    }
+}
+
+/// Every sentence of the app exists in every language, with the same placeholders. `scripts/strings.py` collects new ones.
+@Suite struct Languages {
+    static let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+    static let all = ((try? FileManager.default.contentsOfDirectory(at: root.appending(path: "Resources"), includingPropertiesForKeys: nil)) ?? []).filter { $0.pathExtension == "lproj" }.map { $0.deletingPathExtension().lastPathComponent }.sorted()
+    func table(_ language: String) throws -> [String: String] {
+        try #require(PropertyListSerialization.propertyList(from: Data(contentsOf: Self.root.appending(path: "Resources/\(language).lproj/Localizable.strings")), format: nil) as? [String: String])
+    }
+    /// "%2$@" keeps its number; plain ones count in the order they appear.
+    func slots(_ text: String) -> [String] {
+        text.replacing("%%", with: "").matches(of: #/%(?:(\d+)\$)?(@|lld)/#).enumerated().map { i, m in "\(m.1.map(String.init) ?? "\(i + 1)")\(m.2)" }.sorted()
+    }
+    @Test func englishHasEverySentence() throws {
+        var used: Set<String> = []
+        for f in try FileManager.default.contentsOfDirectory(at: Self.root.appending(path: "Sources/BannerlordApp"), includingPropertiesForKeys: nil) where f.pathExtension == "swift" {
+            for m in try String(contentsOf: f, encoding: .utf8).matches(of: #/\bL\("((?:[^"\\]|\\.)*)"/#) { used.insert(String(m.1).replacing(#"\""#, with: "\"")) }
+        }
+        #expect(used.count > 200); #expect(used == Set(try table("en").keys), "run scripts/strings.py")
+    }
+    @Test(arguments: all) func isComplete(_ language: String) throws {
+        let english = try table("en"), own = try table(language)
+        #expect(Set(english.keys).subtracting(own.keys).sorted() == []); #expect(Set(own.keys).subtracting(english.keys).sorted() == [])
+        for (key, text) in own { #expect(slots(key) == slots(text), "\(key)"); #expect(!text.trimmingCharacters(in: .whitespaces).isEmpty, "\(key)") }
+    }
+}
+
 /// Runs only on a Mac that has the game: `BANNERLORD_LIVE=1 swift test`. Reads, never writes.
 @Suite(.enabled(if: ProcessInfo.processInfo.environment["BANNERLORD_LIVE"] == "1")) struct Live {
     @Test func realFolder() {

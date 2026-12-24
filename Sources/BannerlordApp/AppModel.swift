@@ -5,10 +5,12 @@ import BannerlordKit
 @MainActor @Observable
 final class AppModel {
     enum Phase: Equatable { case idle, starting(Engine.Step?), running }
-    enum Page: Hashable { case profile(UUID), saves, settings }
-    struct Notice: Identifiable { let id = UUID(); var title: String; var text: String; var steam = false }
+    enum Page: String, Hashable, CaseIterable { case home, mods, saves, performance, help, settings }
+    enum Fix { case steam, quitSteamForMac, downloads, report }
+    struct Notice: Identifiable { let id = UUID(); var title: String; var text = ""; var fix: Fix? }
 
     let paths = Paths.standard
+    let mac: MacInfo
     private(set) var library = Library()
     private(set) var store: ProfileStore
     private(set) var plan = LoadPlan(order: [], issues: [:])
@@ -17,8 +19,13 @@ final class AppModel {
     private(set) var phase = Phase.idle
     var crash: CrashReport?
     var notice: Notice?
-    var page: Page? { didSet { if case let .profile(id) = page, id != store.activeID { store.activeID = id; changed() } } }
+    var page: Page = UserDefaults.standard.string(forKey: "startPage").flatMap(Page.init) ?? .home
     var showStats = UserDefaults.standard.bool(forKey: "showStats") { didSet { UserDefaults.standard.set(showStats, forKey: "showStats") } }
+    var keepSteam = UserDefaults.standard.bool(forKey: "keepSteam") { didSet { UserDefaults.standard.set(keepSteam, forKey: "keepSteam") } }
+    private(set) var update = GameUpdate.none
+    private(set) var settings: GameSettings?
+    /// Set when the game's version changed since the last launch from here.
+    private(set) var updatedFrom: String?
 
     let setup: SetupModel
     @ObservationIgnored private let engine: Engine
@@ -26,18 +33,21 @@ final class AppModel {
     @ObservationIgnored private var sawGame = false
     @ObservationIgnored private var started = Date.distantPast
     @ObservationIgnored private var loaded = false
+    /// The game has never run here, so nobody has chosen graphics settings yet.
+    @ObservationIgnored private var untouched = false
 
     init() {
         let script = Bundle.main.url(forResource: "engine", withExtension: "sh")
             ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appending(path: "Resources/engine.sh")
         engine = Engine(paths: paths, script: script)
         setup = SetupModel(paths: paths, engine: engine, script: script.deletingLastPathComponent().appending(path: "setup.sh"))
-        store = ProfileStore.load(paths, defaultName: T("Ana sefer", "Main campaign"))
-        page = .profile(store.activeID)
-        switch UserDefaults.standard.string(forKey: "startPage") { case "saves": page = .saves; case "settings": page = .settings; default: break }  // for screenshots: --args -startPage saves
+        store = ProfileStore.load(paths, defaultName: L("Main campaign"))
+        let screen = NSScreen.main ?? NSScreen.screens.first
+        mac = .current(displayWidth: Int(screen?.frame.width ?? 1440), displayHeight: Int(screen?.frame.height ?? 900), refreshRate: screen?.maximumFramesPerSecond ?? 60)
         reload()
-        setup.finished = { [unowned self] in
-            store = ProfileStore.load(paths, defaultName: T("Ana sefer", "Main campaign")); page = .profile(store.activeID); reload()
+        setup.finished = { [weak self] in
+            guard let self else { return }
+            store = ProfileStore.load(paths, defaultName: L("Main campaign")); page = .home; reload()
         }
     }
 
@@ -55,13 +65,24 @@ final class AppModel {
     func name(_ id: String) -> String { library.mod(id)?.name ?? id }
     var blockers: Int { plan.issues.values.filter { $0.contains(where: \.blocksLaunch) }.count }
 
-    func reload() {
-        library = Library.scan(paths); saves = SaveFile.all(paths); backups = SaveBackup.all(paths)
+    func reload() { apply(Self.scan(paths)) }
+
+    /// The same work off the main thread, for the regular check: thousands of mod files on a slow disk would stall the window.
+    func refresh() async { let p = paths; apply(await Task.detached { Self.scan(p) }.value) }
+
+    private typealias Scan = (Library, [SaveFile], [SaveBackup], GameUpdate, GameSettings?)
+    nonisolated private static func scan(_ p: Paths) -> Scan { (Library.scan(p), SaveFile.all(p), SaveBackup.all(p), GameUpdate.read(p), GameSettings.read(p)) }
+    private func apply(_ s: Scan) {
+        (library, saves, backups, update, settings) = s
         plan = LoadPlan.make(library: library, enabled: enabled)
+        let known = UserDefaults.standard.string(forKey: "lastPlayedVersion"), now = library.gameVersion?.short
+        updatedFrom = known != nil && now != nil && known != now ? known : nil
     }
+    /// Enabled mods whose authors have not named the running version. Only interesting right after an update.
+    var toWatch: [ModInfo] { updatedFrom == nil ? [] : library.gameVersion.map { LoadPlan.unconfirmed(active, game: $0) } ?? [] }
     private func changed() {
         plan = LoadPlan.make(library: library, enabled: enabled)
-        do { try store.save(paths) } catch { notice = Notice(title: T("Profil kaydedilemedi", "Could not save the profile"), text: error.localizedDescription) }
+        do { try store.save(paths) } catch { notice = Notice(title: L("Could not save the profile"), text: error.localizedDescription) }
     }
 
     func set(_ mod: ModInfo, on: Bool) {
@@ -81,48 +102,52 @@ final class AppModel {
 
     // MARK: Profiles
 
-    func addProfile(_ name: String, copying: Bool) { store.add(name: name, copying: copying); changed(); page = .profile(store.activeID) }
-    func rename(_ id: UUID, _ name: String) { if let i = store.profiles.firstIndex(where: { $0.id == id }) { store.profiles[i].name = name; changed() } }
-    func deleteProfile(_ id: UUID) { store.activeID = id; store.removeActive(); changed(); page = .profile(store.activeID) }
+    func select(_ id: UUID) { store.activeID = id; changed() }
+    func addProfile(_ name: String, banner: Banner, copying: Bool) { store.add(name: name, copying: copying); store.active.banner = banner; changed() }
+    func edit(_ name: String, banner: Banner) { store.active.name = name; store.active.banner = banner; changed() }
+    func deleteActiveProfile() { store.removeActive(); changed() }
 
     // MARK: Installing
 
     func chooseArchive() {
         let panel = NSOpenPanel(); panel.allowsMultipleSelection = true; panel.canChooseDirectories = true
         panel.allowedContentTypes = ModInstaller.archiveTypes.compactMap { UTType(filenameExtension: $0) } + [.folder]
-        panel.message = T("Nexus'tan indirdiğin mod dosyalarını seç", "Choose the mod archives you downloaded")
+        panel.message = L("Choose the mod archives you downloaded")
         if panel.runModal() == .OK { install(panel.urls) }
     }
 
     func install(_ files: [URL]) {
-        guard phase == .idle else { notice = Notice(title: T("Önce oyunu kapat", "Quit the game first"), text: T("Oyun açıkken mod kurulamaz.", "Mods cannot be installed while the game runs.")); return }
-        var done: [String] = [], failed: [String] = []
-        for file in files {
-            do {
-                for item in try ModInstaller(paths).install(file) {
-                    library = Library.scan(paths); set(item.mod, on: true)
-                    done.append(item.mod.name + (item.replaced ? T(" (güncellendi)", " (updated)") : ""))
-                }
-            } catch { failed.append("\(file.lastPathComponent): \(explain(error))") }
+        guard phase == .idle, installing == nil else { notice = Notice(title: L("Quit the game first"), text: L("Mods cannot be installed while the game runs.")); return }
+        Task {
+            var done: [String] = [], failed: [String] = []
+            for file in files {
+                installing = file.lastPathComponent
+                do {
+                    let p = paths, items = try await Task.detached { try ModInstaller(p).install(file) }.value
+                    await refresh()
+                    for item in items { set(item.mod, on: true); done.append(item.replaced ? L("%@ (updated)", item.mod.name) : item.mod.name) }
+                } catch { failed.append("\(file.lastPathComponent): \(explain(error))") }
+            }
+            installing = nil
+            if !failed.isEmpty { notice = Notice(title: L("Some files were not installed"), text: failed.joined(separator: "\n")) }
+            else if !done.isEmpty { notice = Notice(title: L("Installed and turned on"), text: done.joined(separator: "\n")) }
         }
-        reload()
-        if !failed.isEmpty { notice = Notice(title: T("Bazı dosyalar kurulamadı", "Some files were not installed"), text: failed.joined(separator: "\n")) }
-        else if !done.isEmpty { notice = Notice(title: T("Kuruldu ve açıldı", "Installed and turned on"), text: done.joined(separator: "\n")) }
     }
+    private(set) var installing: String?
 
     func remove(_ mod: ModInfo) {
         guard phase == .idle else { return }
         do { try ModInstaller(paths).remove(mod); store.profiles.indices.forEach { i in store.profiles[i].enabled.removeAll { $0 == mod.id } }; reload(); changed() }
-        catch { notice = Notice(title: T("Kaldırılamadı", "Could not remove it"), text: explain(error)) }
+        catch { notice = Notice(title: L("Could not remove it"), text: explain(error)) }
     }
 
     private func explain(_ error: Error) -> String {
         switch error as? ModInstaller.Failure {
-        case .unreadableArchive: T("Arşiv açılamadı, dosya eksik inmiş olabilir.", "The archive could not be opened; the download may be incomplete.")
-        case .noModule: T("İçinde bir Bannerlord modu bulunamadı.", "It contains no Bannerlord module.")
-        case .unsafeArchive: T("Arşiv, kendi klasörünün dışına yazmaya çalışıyor. Kurulmadı.", "The archive tries to write outside its folder. Not installed.")
-        case let .officialModule(id): T("Oyunun kendi modülünü (\(id)) değiştiriyor. Kurulmadı.", "It replaces the game's own module (\(id)). Not installed.")
-        case .notRemovable: T("Bu mod buradan kaldırılamaz.", "This mod cannot be removed here.")
+        case .unreadableArchive: L("The archive could not be opened; the download may be incomplete.")
+        case .noModule: L("It contains no Bannerlord module.")
+        case .unsafeArchive: L("The archive tries to write outside its folder. Not installed.")
+        case let .officialModule(id): L("It replaces the game's own module (%@). Not installed.", id)
+        case .notRemovable: L("This mod cannot be removed here.")
         case nil: error.localizedDescription
         }
     }
@@ -135,74 +160,96 @@ final class AppModel {
         let name = save.character.isEmpty ? save.title : save.character
         // A profile of its own, so the one in use stays as it is.
         if let existing = store.profiles.first(where: { $0.name == name }) { store.activeID = existing.id } else { store.add(name: name, copying: false) }
-        enableOnly(ids); page = .profile(store.activeID)
+        enableOnly(ids); page = .mods
     }
-    func backUp() { do { try SaveBackup.make(paths); backups = SaveBackup.all(paths) } catch { notice = Notice(title: T("Yedeklenemedi", "Backup failed"), text: error.localizedDescription) } }
+    func backUp() { do { try SaveBackup.make(paths); backups = SaveBackup.all(paths) } catch { notice = Notice(title: L("Backup failed"), text: error.localizedDescription) } }
     func restore(_ file: URL) {
-        guard phase == .idle else { notice = Notice(title: T("Önce oyunu kapat", "Quit the game first"), text: T("Oyun açıkken kayıt geri yüklenemez.", "Saves cannot be restored while the game runs.")); return }
-        do { try SaveBackup.restore(file, paths); reload() } catch { notice = Notice(title: T("Geri yüklenemedi", "Restore failed"), text: error.localizedDescription) }
+        guard phase == .idle else { notice = Notice(title: L("Quit the game first"), text: L("Saves cannot be restored while the game runs.")); return }
+        do { try SaveBackup.restore(file, paths); reload() } catch { notice = Notice(title: L("Restore failed"), text: error.localizedDescription) }
     }
 
     // MARK: Playing
 
-    func launch(withMods: Bool) {
+    func launch(withMods: Bool, steamAsked: Bool = false) {
         guard phase == .idle else { return }
         reload()
-        if withMods, !plan.canLaunch {
-            notice = Notice(title: T("Önce mod sorunlarını çöz", "Fix the mod problems first"), text: T("Kırmızı işaretli modların eksiği var.", "Mods marked in red are missing something.")); return
-        }
-        do { try SaveBackup.make(paths) } catch {
-            notice = Notice(title: T("Kayıtlar yedeklenemedi", "Saves could not be backed up"), text: error.localizedDescription); return
-        }
-        let modded = withMods && !active.isEmpty
-        let plan = modded ? self.plan : LoadPlan.make(library: library, enabled: [])
+        if update != .none { notice = Notice(title: L("Bannerlord has an update"), text: L("Let Steam finish it first. Starting now would mix old and new files."), fix: .downloads); return }
+        if withMods, !plan.canLaunch { page = .mods; notice = Notice(title: L("Fix the mod problems first"), text: L("Mods marked in red are missing something.")); return }
+        if SteamForMac.isRunning, !steamAsked { notice = Notice(title: L("Steam for Mac is open"), text: L("One Steam account cannot stay online in two places. Quit Steam for Mac, then play."), fix: .quitSteamForMac); return }
+        do { try SaveBackup.make(paths) } catch { notice = Notice(title: L("Your saves could not be backed up"), text: error.localizedDescription); return }
+        let modded = withMods && !active.isEmpty, plan = modded ? self.plan : LoadPlan.make(library: library, enabled: [])
         do {
-            crash = nil; sawGame = false; loaded = false; started = Date(); phase = .starting(nil)
-            process = try engine.launch(plan: plan, library: library, withMods: modded, showStats: showStats)
-        } catch { phase = .idle; notice = Notice(title: T("Oyun başlatılamadı", "The game did not start"), text: error.localizedDescription) }
+            crash = nil; sawGame = false; loaded = false; untouched = settings == nil; started = Date(); phase = .starting(nil)
+            process = try engine.launch(plan: plan, library: library, withMods: modded, showStats: showStats, keepSteam: keepSteam)
+        } catch { phase = .idle; notice = Notice(title: L("The game did not start"), text: error.localizedDescription, fix: .report) }
     }
 
-    func openSteam(item: String? = nil) {
-        guard phase == .idle else { notice = Notice(title: T("Önce oyunu kapat", "Quit the game first"), text: T("Steam penceresi oyun açıkken gösterilemez.", "Steam's window cannot be shown while the game runs.")); return }
-        do { _ = try engine.showSteam(item: item) } catch { notice = Notice(title: T("Steam açılamadı", "Steam did not open"), text: error.localizedDescription) }
+    func openSteam(item: String? = nil) { steam { try engine.showSteam(item: item) } }
+    func openDownloads() { steam { try engine.showDownloads() } }
+    func quitSteam() { steam { try engine.quitSteam() } }
+    func verifyGame() { steam { try engine.verifyGame() } }
+    private func steam(_ action: () throws -> Process) {
+        guard phase == .idle else { notice = Notice(title: L("Quit the game first"), text: L("Steam's window cannot be shown while the game runs.")); return }
+        do { _ = try action() } catch { notice = Notice(title: L("Steam did not open"), text: error.localizedDescription) }
+    }
+
+    // MARK: Performance and help
+
+    func apply(_ new: GameSettings) {
+        guard phase == .idle else { return }
+        do {
+            if try new.write(paths) { settings = GameSettings.read(paths) }
+            else { notice = Notice(title: L("Start the game once first"), text: L("Bannerlord creates its settings file the first time it runs.")) }
+        } catch { notice = Notice(title: L("The settings could not be saved"), text: error.localizedDescription) }
+    }
+
+    func copyReport() {
+        let v = ProcessInfo.processInfo.operatingSystemVersion
+        copy(Diagnostics.report(app: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?", mac: mac, macOS: "\(v.majorVersion).\(v.minorVersion).\(v.patchVersion)", freeGB: freeSpace(paths.home),
+                                state: SetupState.read(paths), library: library, plan: plan, settings: settings, crash: crash, paths: paths))
     }
 
     /// Follows the game: started here, or already running when the app opened.
     func watch() async {
-        var tick = 0
         // `open -a BannerlordML --args -play mods` starts the game straight away.
         if setup.isReady, let how = UserDefaults.standard.string(forKey: "play"), !Engine.isGameRunning() { launch(withMods: how != "plain") }
+        var tick = 0
         while !Task.isCancelled {
             let running = await Task.detached { Engine.isGameRunning() }.value
             if running { sawGame = true }
             if let p = process {
-                if running, !loaded { loaded = engine.reachedMenu(since: started) || Date().timeIntervalSince(started) > 150 }
-                if p.isRunning { phase = running && loaded ? .running : .starting(engine.lastStep()) }
-                else { process = nil; ended(status: p.terminationStatus) }
-            } else if running { phase = .running }
+                if running, !loaded { loaded = engine.reachedMenu(since: started) || Date().timeIntervalSince(started) > 240 }
+                if p.isRunning, engine.lastStep() != .gameEnd { phase = running && loaded ? .running : .starting(engine.lastStep()) }
+                else if !running { let code = p.isRunning ? 0 : p.terminationStatus; process = nil; ended(status: code) }
+            } else if running { phase = .running; loaded = true }
             else if phase == .running { ended(status: 0) }
             tick += 1
-            if tick % 6 == 0, phase == .idle { reload() }   // a Workshop download may have finished
+            if tick % 6 == 0, phase == .idle, setup.isReady { await refresh() }   // a Workshop download or an update may have finished
             try? await Task.sleep(for: .seconds(1.5))
         }
     }
 
     private func ended(status: Int32) {
         phase = .idle; reload()
+        defer { sawGame = false }
         if !sawGame, let failure = Engine.Failure(rawValue: status) { notice = message(failure); return }
-        crash = CrashReport.latest(paths, enabled: active)
-        if crash == nil, !sawGame, status != 0 { notice = message(.unknown) }
-        sawGame = false
+        crash = CrashReport.latest(paths, enabled: active, since: started)
+        if loaded { if let v = library.gameVersion?.short { UserDefaults.standard.set(v, forKey: "lastPlayedVersion"); updatedFrom = nil } }
+        // Gone before the menu and nothing in the log: a crash below the game's own error handling. Say so instead of going quiet.
+        else if crash == nil { notice = Notice(title: L("The game closed before it reached the menu"), text: L("Try once without mods. If it happens again, copy the report and open an issue."), fix: .report) }
+        if crash != nil { page = .home }
+        if untouched, settings != nil { untouched = false; apply(.recommended(.balanced, for: mac)) }   // never over somebody's own choice
     }
 
     private func message(_ f: Engine.Failure) -> Notice {
         switch f {
-        case .gameRunning: Notice(title: T("Oyun zaten açık", "The game is already running"), text: "")
-        case .skyrimRunning: Notice(title: T("Önce Skyrim'i kapat", "Quit Skyrim first"), text: T("Aynı Steam hesabı iki oyunda birden bağlı kalamaz.", "One Steam account cannot stay online in two places."))
-        case .blseMissing: Notice(title: T("BLSE kurulu değil", "BLSE is not installed"), text: T("Modlar BLSE olmadan açılamaz.", "Mods need BLSE to load."))
-        case .steamOffline: Notice(title: T("Steam bağlanamadı", "Steam did not connect"), text: T("Yeniden giriş yapman gerekebilir. Steam penceresini aç, giriş yap, sonra tekrar dene.", "You may need to sign in again. Open Steam's window, sign in, then try again."), steam: true)
-        case .notSetUp: Notice(title: T("Kurulum eksik", "Setup is not finished"), text: T("Oyun ortamı eksik. Kurulumu tamamla.", "The game environment is incomplete. Finish the setup."))
-        case .unknown: Notice(title: T("Oyun açılamadı", "The game did not start"), text: T("Ayrıntı için Ayarlar > Günlüğü göster.", "See Settings > Show log."))
+        case .gameRunning: Notice(title: L("The game is already running"))
+        case .blseMissing: Notice(title: L("Mod support is missing"), text: L("Open Help and choose Repair."))
+        case .steamOffline: Notice(title: L("Steam did not connect"), text: L("Check your connection. You may also need to sign in again in Steam's window."), fix: .steam)
+        case .steamBusy: Notice(title: L("Steam is still downloading"), text: L("Starting the game now would stop the download. Wait until it finishes."), fix: .downloads)
+        case .updateWaiting: Notice(title: L("Bannerlord has an update"), text: L("Let Steam finish it first. Starting now would mix old and new files."), fix: .downloads)
+        case .notSetUp: Notice(title: L("The game environment is incomplete"), text: L("Open Help and choose Repair."))
+        case .unknown: Notice(title: L("The game did not start"), text: L("Copy the report and open an issue, so it can be fixed."), fix: .report)
         }
     }
 
