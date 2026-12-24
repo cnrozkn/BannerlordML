@@ -13,7 +13,7 @@ Bug reports, translations and pull requests are welcome.
 
 Each language is one file: `Resources/<language>.lproj/Localizable.strings`. The left side is the English text; translate the right side and keep placeholders such as `%@` and `%lld`. Short sentences fit the app best. To add a language, copy the `en.lproj` folder and translate it. After changing a sentence in the code, run `scripts/strings.py`; `swift test` reports missing lines and broken placeholders.
 
-Only English and Turkish were checked by someone who speaks the language. If yours reads badly, a correction is as welcome as code.
+The translations are machine-made and no native speaker has checked them yet. If yours reads badly, a correction is as welcome as code.
 
 ## Mods that crash on a Mac
 

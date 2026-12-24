@@ -68,7 +68,7 @@ On the MacBook Air above, at 1920×1080 with 85 % resolution, we measured about 
 
 ## Languages
 
-English, Turkish, German, French, Italian, Spanish, Brazilian Portuguese, Polish, Russian, Japanese, Korean, Simplified and Traditional Chinese. Only English and Turkish were checked by a person; the others are machine translations, and [corrections are welcome](CONTRIBUTING.md#translations).
+English, Turkish, German, French, Italian, Spanish, Brazilian Portuguese, Polish, Russian, Japanese, Korean, Simplified and Traditional Chinese. The translations are machine-made and no native speaker has checked them yet; [corrections are welcome](CONTRIBUTING.md#translations).
 
 ## Removing it
 
