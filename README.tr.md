@@ -40,7 +40,7 @@ Ekran görüntüleri [İngilizce sayfada](README.md).
 
 1. Uygulamayı aç, **Kur**'a bas.
 2. Açılan pencerede Steam'e giriş yap. Uygulama parolanı hiç görmez.
-3. Steam'de **Yükle**'ye bas; inerken Mac'in prize takılı kalsın.
+3. İndirme kendiliğinden başlar. Bitene kadar Mac'in prize takılı kalsın.
 
 ### Gerekenler
 

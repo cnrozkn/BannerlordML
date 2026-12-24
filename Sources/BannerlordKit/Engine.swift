@@ -40,6 +40,9 @@ public struct Engine: Sendable {
 
     /// Opens Steam's window, on a Workshop page if `item` is given.
     public func showSteam(item: String? = nil) throws -> Process { try plain(["steam"] + (item.map { ["steam://url/CommunityFilePage/\($0)"] } ?? [])) }
+    /// Opens Steam with the game already requested: once somebody signs in, the download starts without a question.
+    public func beginDownload() throws -> Process { try plain(["begin"]) }
+    /// Steam's own question, for when that did not work.
     public func installGame() throws -> Process { try plain(["install"]) }
     public func showDownloads() throws -> Process { try plain(["update"]) }
     public func quitSteam() throws -> Process { try plain(["stop"]) }

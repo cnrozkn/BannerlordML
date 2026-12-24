@@ -371,7 +371,8 @@
 /* SetupView */
 "Opening Steam" = "Steamを開いています";
 "Steam is updating itself" = "Steamがアップデート中です";
-"Sign in to your account in the Steam window" = "Steamのウインドウでアカウントにサインインしてください";
+"Sign in to your account in the Steam window. The download then starts by itself." = "Steamのウインドウでアカウントにサインインしてください。その後、ダウンロードは自動で始まります。";
+"Steam is preparing the download" = "Steamがダウンロードを準備しています";
 "%@ per second" = "毎秒%@";
 "%1$@ per second, about %2$@ left" = "毎秒%1$@、残り約%2$@";
 "Steam is downloading the game. Keep your Mac plugged in and its lid open." = "Steamがゲームをダウンロードしています。Macは電源に接続し、ふたを開けたままにしてください。";

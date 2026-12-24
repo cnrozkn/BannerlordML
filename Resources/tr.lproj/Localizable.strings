@@ -371,7 +371,8 @@
 /* SetupView */
 "Opening Steam" = "Steam açılıyor";
 "Steam is updating itself" = "Steam kendini güncelliyor";
-"Sign in to your account in the Steam window" = "Steam penceresinde hesabına giriş yap";
+"Sign in to your account in the Steam window. The download then starts by itself." = "Steam penceresinde hesabına giriş yap. Ardından indirme kendiliğinden başlar.";
+"Steam is preparing the download" = "Steam indirmeyi hazırlıyor";
 "%@ per second" = "Saniyede %@";
 "%1$@ per second, about %2$@ left" = "Saniyede %1$@, yaklaşık %2$@ kaldı";
 "Steam is downloading the game. Keep your Mac plugged in and its lid open." = "Steam oyunu indiriyor. Mac'in prize takılı, kapağı açık kalsın.";

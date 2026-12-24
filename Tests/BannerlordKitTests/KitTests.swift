@@ -150,7 +150,7 @@ import Testing
     func write(_ text: String, _ url: URL) throws { try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true); try text.write(to: url, atomically: true, encoding: .utf8) }
     @Test func progressThenInstalled() throws {
         let s = Sandbox(); #expect(SetupState.read(s.paths) == SetupState())
-        try write("\"AppState\"\n{\n\t\"StateFlags\"\t\t\"1026\"\n\t\"BytesToDownload\"\t\t\"1000000\"\n\t\"BytesDownloaded\"\t\t\"500000\"\n\t\t\"BytesToDownload\"\t\t\"5\"\n}", s.paths.manifest)
+        try write("\"AppState\"\n{\n\t\"StateFlags\"\t\t\"1026\"\n\t\"buildid\"\t\t\"0\"\n\t\"BytesToDownload\"\t\t\"1000000\"\n\t\"BytesDownloaded\"\t\t\"500000\"\n\t\t\"BytesToDownload\"\t\t\"5\"\n}", s.paths.manifest)
         try write(String(repeating: "x", count: 900_000), s.paths.downloading.appending(path: "reserved.bin"))      // Steam takes the room first: no progress
         #expect(SetupState.read(s.paths).download?.fraction == 0.5); #expect(!SetupState.read(s.paths).game)
         try write("\t\"StateFlags\"\t\t\"4\"", s.paths.manifest); #expect(!SetupState.read(s.paths).game)  // the program must exist too
@@ -188,8 +188,24 @@ import Testing
         try write("x", disk.appending(path: "Steam Games/steamapps/appmanifest_261550.acf")); #expect(SetupState.otherLibrary(s.paths) == "D:\\Steam Games")
     }
     @Test func downloadWithoutASizeStillCountsAsStarted() throws {
-        let s = Sandbox(); #expect(!SetupState.read(s.paths).gameStarted); try write("\"StateFlags\"\t\t\"1026\"\n\t\"BytesToDownload\"\t\t\"0\"", s.paths.manifest)
-        let state = SetupState.read(s.paths); #expect(state.gameStarted); #expect(state.download == nil)
+        let s = Sandbox(); #expect(!SetupState.read(s.paths).gameStarted); try write("\t\"StateFlags\"\t\t\"1026\"\n\t\"buildid\"\t\t\"0\"\n\t\"BytesToDownload\"\t\t\"0\"", s.paths.manifest)
+        let state = SetupState.read(s.paths); #expect(state.gameStarted); #expect(!state.gameRequested); #expect(state.download == nil)
+    }
+    /// The download starts without Steam's question because the game is on its list before Steam opens. A record Steam has
+    /// taken up is never touched; one it ignored makes room for the question. With a stand-in for Wine that notes its calls.
+    @Test(.timeLimit(.minutes(1))) func gameIsRequestedBeforeSteamOpens() async throws {
+        let s = Sandbox(), wine = s.paths.runtime.appending(path: "bin/wine"), calls = s.root.appending(path: "calls")
+        try write("#!/bin/sh\necho \"$*\" >> '\(calls.path)'\n", wine); try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: wine.path); try write("", s.paths.steam.appending(path: "steam.exe"))
+        let engine = Engine(paths: s.paths, script: URL(filePath: #filePath).appending(path: "../../../Resources/engine.sh").standardizedFileURL)
+        func run(_ start: () throws -> Process) async throws -> String {
+            try? FileManager.default.removeItem(at: calls); let p = try start(); while p.isRunning { try await Task.sleep(for: .milliseconds(20)) }
+            for _ in 0..<100 { if let t = try? String(contentsOf: calls, encoding: .utf8), t.contains("steam.exe") { return t }; try await Task.sleep(for: .milliseconds(20)) }; return ""
+        }
+        #expect(try await run(engine.beginDownload).contains("-no-cef-sandbox")); var state = SetupState.read(s.paths); #expect(state.gameRequested); #expect(!state.gameStarted)
+        let ours = try String(contentsOf: s.paths.manifest, encoding: .utf8); #expect(ours.contains("\"installdir\"\t\t\"Mount & Blade II Bannerlord\"")); #expect(ours.contains("\"StateFlags\"\t\t\"1026\""))
+        #expect(try await run(engine.installGame).contains("steam://install/261550")); #expect(!FileManager.default.fileExists(atPath: s.paths.manifest.path))
+        let steams = ours.replacingOccurrences(of: "1026", with: "1042").replacingOccurrences(of: "}", with: "\t\"buildid\"\t\t\"0\"\n}"); try write(steams, s.paths.manifest)
+        _ = try await run(engine.beginDownload); _ = try await run(engine.installGame); #expect(try String(contentsOf: s.paths.manifest, encoding: .utf8) == steams); state = SetupState.read(s.paths); #expect(state.gameStarted)
     }
     @Test func aMissingDiskIsNamed() {
         #expect(Paths(home: URL(fileURLWithPath: "/Volumes/No Such Disk 9/BannerlordML")).missingDisk == "No Such Disk 9"); #expect(Paths(home: URL(fileURLWithPath: "/Users/x/BannerlordML")).missingDisk == nil)

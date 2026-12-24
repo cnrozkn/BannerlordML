@@ -371,7 +371,8 @@
 /* SetupView */
 "Opening Steam" = "正在打開 Steam";
 "Steam is updating itself" = "Steam 正在自行更新";
-"Sign in to your account in the Steam window" = "請在 Steam 視窗中登入你的帳號";
+"Sign in to your account in the Steam window. The download then starts by itself." = "請在 Steam 視窗中登入你的帳號。之後下載會自動開始。";
+"Steam is preparing the download" = "Steam 正在準備下載";
 "%@ per second" = "每秒 %@";
 "%1$@ per second, about %2$@ left" = "每秒 %1$@，大約還需 %2$@";
 "Steam is downloading the game. Keep your Mac plugged in and its lid open." = "Steam 正在下載遊戲。請讓 Mac 保持接上電源，且不要闔上螢幕。";

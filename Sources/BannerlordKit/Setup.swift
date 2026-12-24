@@ -12,6 +12,8 @@ public struct SetupState: Equatable, Sendable {
     public var signedIn = false
     public var game = false
     public var modSupport = false
+    /// The game is on Steam's list because we put it there (`engine.sh begin`). Steam has not taken it up yet.
+    public var gameRequested = false
     /// Steam has accepted the installation, even if it has not said how large it is.
     public var gameStarted = false
     /// While Steam downloads the game. Nil until it has said how large it is.
@@ -25,7 +27,9 @@ public struct SetupState: Equatable, Sendable {
         let manifest = Manifest(contentsOf: paths.manifest)
         // Bit 4 means installed and stays set while an update waits, so an update never sends people back to setup.
         s.game = (manifest?["StateFlags"] ?? 0) & 4 != 0 && fm.fileExists(atPath: paths.gameBin.appending(path: "Bannerlord.exe").path)
-        if !s.game, manifest != nil { s.gameStarted = true; s.download = SteamDownload.read(paths) }
+        if !s.game, let manifest {
+            if manifest["buildid"] == nil { s.gameRequested = true } else { s.gameStarted = true; s.download = SteamDownload.read(paths) }      // Steam's own records always have one
+        }
         s.modSupport = fm.fileExists(atPath: paths.blse.path) && Set(ModInfo.libraries).isSubset(of: Library.scan(paths).mods.map(\.id))
         return s
     }

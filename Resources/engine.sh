@@ -2,7 +2,8 @@
 # Runs Steam and Bannerlord inside the environment setup.sh built.
 #   launch EXE [ARG..]  start the game (blocks until it quits)
 #   steam [URL]         open Steam with its window, optionally on a steam:// address (game closed)
-#   install             ask Steam to install Bannerlord (signed in)
+#   begin               open Steam with Bannerlord already on its list, so the download starts by itself after the sign-in
+#   install             have Steam ask whether to install Bannerlord (signed in)
 #   update | verify     show Steam's downloads, or have it check every game file
 #   status              machine-readable state
 #   close               end the game at once, without saving
@@ -49,6 +50,17 @@ mono_safe_prefabs() {  # Steam may restore this file when the mod updates, so it
   perl -i -pe 'if (/<Bool Id="CompiledPrefabs"/) { s/ Value="[^"]*"//; s/<Bool Id="CompiledPrefabs"/<Bool Id="CompiledPrefabs" Value="false"/ }' "$x"
 }
 
+MANIFEST="$STEAM/steamapps/appmanifest_$APPID.acf"
+# Steam keeps a record of every game. One that says "update required" (2 + 1024, what Steam itself writes after a click on
+# Install) and nothing more is taken up as soon as the owner signs in. Steam then adds the rest, "buildid" among it.
+request_game() {
+  [ -f "$MANIFEST" ] && return 0
+  mkdir -p "$MANIFEST:h"
+  printf '"AppState"\n{\n\t"appid"\t\t"%s"\n\t"Universe"\t\t"1"\n\t"name"\t\t"%s"\n\t"StateFlags"\t\t"1026"\n\t"installdir"\t\t"%s"\n}\n' \
+    "$APPID" "Mount & Blade II: Bannerlord" "${GAME:t}" > "$MANIFEST.new" && mv -f "$MANIFEST.new" "$MANIFEST"
+}
+request_ignored() { [ -f "$MANIFEST" ] && ! grep -q '"buildid"' "$MANIFEST"; }
+
 game_mode() {  # Never through xcrun: on a Mac without Xcode it asks to install the command line tools, over the game
   local d; d=$(xcode-select -p 2>/dev/null) || return 0
   if [ -x "$d/usr/bin/gamepolicyctl" ]; then "$d/usr/bin/gamepolicyctl" game-mode set "$1" >/dev/null 2>&1 || true; fi
@@ -76,7 +88,7 @@ case "${1:-}" in
       if [ "$now" = "$seen" ]; then quiet=$((quiet+1)); else quiet=0; fi; seen="$now"
       [ $quiet -lt 60 ] || exit 14; sleep 1
     done
-    flags=$(tr -d '\r' < "$STEAM/steamapps/appmanifest_$APPID.acf" 2>/dev/null | awk -F'"' '$2=="StateFlags"{print $4; exit}')
+    flags=$(tr -d '\r' < "$MANIFEST" 2>/dev/null | awk -F'"' '$2=="StateFlags"{print $4; exit}')
     [ "${flags:-4}" = 4 ] || exit 16                 # Steam has an update: never start the game while its files change
     mono_safe_prefabs
     [ -n "${HARMONY_BIN:-}" ] && export MONO_PATH="$HARMONY_BIN"
@@ -97,13 +109,20 @@ case "${1:-}" in
   steam)   game_running && exit 10; start_steam window "${@:2}" ;;
   update)  game_running && exit 10; start_steam window "steam://open/downloads" ;;
   verify)  game_running && exit 10; start_steam window "steam://validate/$APPID" ;;
-  install) game_running && exit 10; start_steam window "steam://install/$APPID" ;;
+  begin)
+    game_running && exit 10
+    if steam_running && [ "$(mode)" != window ]; then stop_wine || exit 14; fi
+    if ! steam_running || ! signed_in; then request_game; fi      # Steam reads its records at the sign-in, later ones go unseen
+    start_steam window ;;
+  install)
+    game_running && exit 10
+    if request_ignored; then stop_wine || exit 14; rm -f "$MANIFEST"; fi      # or Steam believes the game is there and does not ask
+    start_steam window "steam://install/$APPID" ;;
   close)   wine taskkill /f /im Bannerlord.BLSE.Standalone.exe /im Bannerlord.exe >/dev/null 2>&1 || true ;;   # one call: a second one would start while the first one's end stops the server, and hang
   stop)    game_running && exit 10; stop_wine ;;
   status)
     steam_running && echo "steam=$(mode)" || echo "steam=off"
     signed_in && echo "account=yes" || echo "account=no"
-    m="$STEAM/steamapps/appmanifest_$APPID.acf"
-    [ -f "$m" ] && tr -d '\r' < "$m" | awk -F'"' '/"(StateFlags|BytesToDownload|BytesDownloaded|BytesToStage|BytesStaged)"/ && !s[$2]++ {print $2"="$4}' || true ;;
+    [ -f "$MANIFEST" ] && tr -d '\r' < "$MANIFEST" | awk -F'"' '/"(StateFlags|BytesToDownload|BytesDownloaded|BytesToStage|BytesStaged)"/ && !s[$2]++ {print $2"="$4}' || true ;;
   *) sed -n '2,10p' "$0"; exit 2 ;;
 esac

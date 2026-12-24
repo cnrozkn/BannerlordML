@@ -6,7 +6,7 @@ This project follows [Semantic Versioning](https://semver.org). Dates are year-m
 
 First public version.
 
-- One-button setup: Wine, graphics layer, Steam, the game and mod support
+- One-button setup: Wine, graphics layer, Steam, the game and mod support. After the Steam sign-in the download starts by itself
 - Mod manager with load order, warnings, profiles, archive install and crash summaries
 - Save backups before every start
 - Continue: from the app straight into a campaign

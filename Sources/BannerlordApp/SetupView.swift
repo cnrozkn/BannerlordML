@@ -29,6 +29,8 @@ final class SetupModel {
     @ObservationIgnored private var free: Int?
     @ObservationIgnored private var rosettaAgreed = false
     @ObservationIgnored private var steamAsked = false
+    /// Steam did not begin by itself, so its own install question is open.
+    private(set) var questionShown = false
 
     init(paths: Paths, engine: Engine, script: URL) {
         self.paths = paths; self.engine = engine; runner = SetupRunner(paths: paths, script: script)
@@ -53,7 +55,7 @@ final class SetupModel {
         state = SetupState.read(paths)
         if state.isComplete, !repairing { problem = nil; finished(); isReady = true; return }       // the disk is back
         if !steamAsked, SteamForMac.isRunning, !state.game { problem = .steamForMac; return }
-        problem = nil; free = nil; signedIn = false
+        problem = nil; free = nil; signedIn = false; questionShown = false
         // The download takes hours; an idle Mac would fall asleep in the middle of it.
         let awake = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleSystemSleepDisabled], reason: "Setting up the game")
         task = Task {
@@ -97,20 +99,20 @@ final class SetupModel {
         let p = paths, e = engine
         let (open, size) = await Task.detached { (e.isSteamOpen(), SetupState.signInLogSize(p)) }.value
         try Task.checkCancellation()
-        if !open || !SetupState.signedIn(paths) { showSteam() }
+        if !open || !SetupState.signedIn(paths) { if SetupState.otherLibrary(paths) == nil { _ = try? engine.beginDownload() } else { showSteam() } }
         var asked = false
         while true {
             signedIn = SetupState.signedIn(paths, after: open ? 0 : size); if signedIn { return }
             progress = SetupState.steamUpdate(paths).flatMap { $0 < 1 ? $0 : nil }
-            detail = progress != nil ? L("Steam is updating itself") : L("Sign in to your account in the Steam window")
+            detail = progress != nil ? L("Steam is updating itself") : L("Sign in to your account in the Steam window. The download then starts by itself.")
             if progress == nil, !asked, SetupState.signInLogSize(paths) > size { asked = true; call() }      // Steam has started talking, so its window is there
             try await Task.sleep(for: .seconds(2))
         }
     }
 
     private func download() async throws {
-        active = .game; progress = nil; let began = Date()
-        if !state.gameStarted { askSteamToInstall(); call() }                        // reopened in the middle: Steam goes on by itself
+        active = .game; progress = nil; detail = L("Steam is preparing the download"); let began = Date(); var asked: Date?
+        await refresh()
         while !state.game {
             let d = state.download; progress = d?.fraction; NSApp.dockTile.badgeLabel = progress.map(percent)
             pace = d?.bytesPerSecond.map { speed in
@@ -122,9 +124,12 @@ final class SetupModel {
             if state.gameStarted {
                 if quiet { if problem == nil { problem = .stalled } } else if problem == .stalled { problem = nil }     // only says so; goes on by itself when Steam does
                 detail = L("Steam is downloading the game. Keep your Mac plugged in and its lid open."); if case .elsewhere = problem { problem = nil }
+            } else if asked == nil, state.gameRequested, Date().timeIntervalSince(began) < 90 {
+                detail = L("Steam is preparing the download")                        // usually starts within seconds of the sign-in
             } else {
+                if asked == nil { asked = Date(); questionShown = true; askSteamToInstall(); call() }
                 if let folder = SetupState.otherLibrary(paths) { problem = .elsewhere(folder) }
-                detail = Date().timeIntervalSince(began) < 180 ? L("Press Install in the Steam window") : L("Press Install in the Steam window and keep the folder it suggests. No Install button? Then this account may not own Bannerlord.")
+                detail = Date().timeIntervalSince(asked ?? began) < 180 ? L("Press Install in the Steam window") : L("Press Install in the Steam window and keep the folder it suggests. No Install button? Then this account may not own Bannerlord.")
             }
             try await Task.sleep(for: .seconds(4)); await refresh()
         }
@@ -248,7 +253,10 @@ private struct StepRow: View {
                     if step == .game, let pace = setup.pace { Text(pace).monospacedDigit() }
                     if let d = setup.detail { Text(d).foregroundStyle(Color.muted).fixedSize(horizontal: false, vertical: true) }
                     if step == .signIn { Button(L("Show the Steam window")) { setup.showSteam() } }
-                    if step == .game { Button(setup.state.gameStarted ? L("Show downloads in Steam") : L("Show the install question again")) { setup.state.gameStarted ? setup.showDownloads() : setup.askSteamToInstall() } }
+                    if step == .game {
+                        if setup.state.gameStarted { Button(L("Show downloads in Steam")) { setup.showDownloads() } }
+                        else if setup.questionShown { Button(L("Show the install question again")) { setup.askSteamToInstall() } }
+                    }
                 }
             }
         }

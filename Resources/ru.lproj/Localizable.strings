@@ -371,7 +371,8 @@
 /* SetupView */
 "Opening Steam" = "Открытие Steam";
 "Steam is updating itself" = "Steam обновляется";
-"Sign in to your account in the Steam window" = "Войдите в свой аккаунт в окне Steam";
+"Sign in to your account in the Steam window. The download then starts by itself." = "Войдите в свой аккаунт в окне Steam. После этого загрузка начнётся сама.";
+"Steam is preparing the download" = "Steam готовит загрузку";
 "%@ per second" = "%@ в секунду";
 "%1$@ per second, about %2$@ left" = "%1$@ в секунду, осталось примерно %2$@";
 "Steam is downloading the game. Keep your Mac plugged in and its lid open." = "Steam скачивает игру. Не отключайте Mac от питания и не закрывайте крышку.";
