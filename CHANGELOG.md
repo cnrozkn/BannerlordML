@@ -15,6 +15,7 @@ First public version.
 - Says when a newer version of the app is out
 - Removes the game again and keeps saves and profiles
 - Finds the mod that crashes the game at startup, by starting it with fewer and fewer mods
+- Nexus Mods: search in the app, install straight from the Downloads folder, and updates for mods installed by hand
 - Mod lists to share, as a file or as text
 - Banners in the clan's own colors, and gold, troops and fiefs for every save
 - Cheat keys: a switch for the game's own, with the ones macOS does not take

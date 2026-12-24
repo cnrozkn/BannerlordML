@@ -14,6 +14,8 @@
 /* AppModel */
 "Main campaign" = "主要戰役";
 "Could not save the profile" = "無法儲存設定檔";
+"The Downloads folder could not be read" = "無法讀取「下載項目」檔案夾";
+"Drop the downloaded file on this window instead. You can allow access in System Settings, under Privacy & Security." = "請將下載的檔案拖到此視窗。你可以在「系統設定」的「隱私權與安全性」中允許取用。";
 "The mod list could not be saved" = "無法儲存模組列表";
 "This is not a mod list" = "這不是模組列表";
 "The file is damaged, or was made for something else." = "檔案已損毀，或用於其他用途。";
@@ -60,6 +62,29 @@
 "Starting the game now would stop the download. Wait until it finishes." = "現在啟動遊戲會中斷下載。請等待下載完成。";
 "The game environment is incomplete" = "遊戲環境不完整";
 "Copy the report and open an issue, so it can be fixed." = "請拷貝報告並提交議題，以便修正這個問題。";
+
+/* FindView */
+"Find mods" = "尋找模組";
+"Order" = "排序";
+"Search Nexus Mods" = "搜尋 Nexus Mods";
+"Choose a mod and press download on its Nexus page. As soon as the file is in your Downloads folder, the app installs it." = "選擇一個模組，然後在它的 Nexus 頁面上按下載。檔案一進入「下載項目」檔案夾，App 就會安裝它。";
+"Waiting for %@ in your Downloads folder" = "正在「下載項目」檔案夾中等待 %@";
+"Stop" = "停止";
+"Nexus Mods did not answer" = "Nexus Mods 沒有回應";
+"Check your connection, then try again." = "請檢查網路連線，然後再試一次。";
+"Try again" = "再試一次";
+"No mod matches your search." = "沒有符合搜尋條件的模組。";
+"Try fewer or other words. Most mods have English names." = "請減少關鍵字或改用其他字詞。大多數模組的名稱是英文。";
+"Show more" = "顯示更多";
+"Most liked" = "最受歡迎";
+"Recently updated" = "最近更新";
+"Newest" = "最新";
+"Old. It may not work with today's game." = "較舊，可能無法在目前版本的遊戲中執行。";
+"Installed" = "已安裝";
+"Get it" = "取得";
+"Page" = "頁面";
+"by %@" = "作者：%@";
+"%@ likes" = "%@ 個讚";
 
 /* HelpView */
 "Help" = "輔助說明";
@@ -122,10 +147,15 @@
 "Updates" = "更新項目";
 "Look for new versions" = "檢查新版本";
 "When the app opens, it asks GitHub for the number of the newest version. Nothing else." = "打開 App 時，它只會向 GitHub 詢問最新版本號碼，不做其他事。";
+"Look for mod updates on Nexus" = "在 Nexus 上檢查模組更新";
+"For mods installed by hand. Nexus Mods gets their numbers and the fingerprint of the files you install, not who you are." = "適用於手動安裝的模組。Nexus Mods 會收到模組編號和你所安裝檔案的指紋，但不會知道你是誰。";
 "Folders" = "檔案夾";
 "Game and mods" = "遊戲和模組";
 "Mods installed by hand" = "手動安裝的模組";
 "Save backups" = "存檔備份";
+"Downloads" = "下載項目";
+"Where your browser saves files. Mods from Nexus are picked up here." = "瀏覽器儲存檔案的位置。來自 Nexus 的模組會從這裡取用。";
+"Change…" = "更改⋯";
 "About" = "關於";
 "An independent fan project, not affiliated with TaleWorlds Entertainment or Valve. Mount & Blade and Bannerlord are trademarks of TaleWorlds Entertainment." = "獨立的玩家自製專案，與 TaleWorlds Entertainment 及 Valve 無任何關係。Mount & Blade 和 Bannerlord 是 TaleWorlds Entertainment 的商標。";
 "Remove" = "移除";
@@ -134,6 +164,7 @@
 "Remove…" = "移除…";
 "Remove the game from this Mac?" = "要從這部 Mac 移除遊戲嗎？";
 "The space is free once you empty the Trash. Saves, settings and mod profiles stay, and come back if you install again." = "清空垃圾桶後空間才會釋放。存檔、設定和模組設定檔會保留，重新安裝後會恢復。";
+"Choose" = "選擇";
 
 /* HomeView */
 "No mods" = "沒有模組";
@@ -154,6 +185,8 @@
 "Mods with a problem: %lld" = "有問題的模組：%lld";
 "Show" = "查看";
 "Mods are ready" = "模組已就緒";
+"Mod updates: %lld" = "模組更新：%lld";
+"On Nexus Mods, for mods you installed by hand." = "來自 Nexus Mods，適用於你手動安裝的模組。";
 "Low Power Mode is on" = "低耗電模式已開啟";
 "It slows the game down a lot. Turn it off while you play." = "它會讓遊戲變慢很多。玩遊戲時請將其關閉。";
 "BannerlordML %@ is available" = "BannerlordML %@ 已推出";
@@ -193,7 +226,6 @@
 "With mods: %lld" = "啟用的模組：%lld";
 "Leave it on" = "保持啟用";
 "Close" = "關閉";
-"Stop" = "停止";
 "Looking for the mod that crashes the game" = "正在尋找造成遊戲當機的模組";
 "%@ crashes the game" = "%@ 造成遊戲當機";
 "The game starts with all your mods" = "啟用所有模組時遊戲可以啟動";
@@ -236,23 +268,23 @@
 /* ModsView */
 "On, in load order" = "已啟用（依載入順序）";
 "No mods are on in this profile." = "此設定檔中沒有啟用任何模組。";
-"No mod matches your search." = "沒有符合搜尋條件的模組。";
 "Not installed" = "未安裝";
-"Get it" = "取得";
 "Remove from profile" = "從設定檔移除";
 "Off" = "已停用";
 "Libraries" = "前置函式庫";
 "Other mods are built on these. Leave them on." = "其他模組需要靠這些運作，請保持啟用。";
 "Installing %@" = "正在安裝 %@";
+"Search Nexus Mods without leaving the app" = "不必離開 App 即可搜尋 Nexus Mods";
 "Workshop" = "工作坊";
 "Opens Steam, where you can subscribe to mods" = "打開 Steam，即可在其中訂閱模組";
 "Install…" = "安裝⋯";
 "Install a file you downloaded. You can also drop it on the window." = "安裝下載好的檔案。你也可以將它拖到視窗上。";
 "Two ways to add mods" = "加入模組的兩種方式";
 "Subscribe on the Steam Workshop. Steam downloads the mod and it appears here." = "在 Steam 工作坊訂閱。Steam 下載模組後，它就會顯示在這裡。";
-"Or download a mod from Nexus Mods and drop the file on this window." = "或是從 Nexus Mods 下載模組，再將檔案拖到這個視窗。";
+"Or get one from Nexus Mods. You can also drop any mod archive on this window." = "或從 Nexus Mods 取得。你也可以將任何模組壓縮檔拖到此視窗。";
 "Open the Workshop in Steam" = "在 Steam 中打開工作坊";
-"Open Nexus Mods" = "打開 Nexus Mods";
+"Update to %@" = "更新到 %@";
+"Opens the download on Nexus Mods and installs it once it is in your Downloads folder" = "在 Nexus Mods 上打開下載，檔案進入「下載項目」檔案夾後即會安裝";
 "Not confirmed for this version" = "尚未確認相容此版本";
 "Open the mod's page" = "打開模組頁面";
 "Move to Trash" = "丟到垃圾桶";
@@ -355,7 +387,6 @@
 "Bring Bannerlord to your Mac" = "在 Mac 上玩 Bannerlord";
 "You need the game in your Steam account. This app takes care of the rest." = "只要你的 Steam 帳號中擁有這款遊戲，其餘的就交給本 App。";
 "Location: %@" = "位置：%@";
-"Change…" = "更改⋯";
 "%lld GB free. The rest of your Mac stays as it is." = "可用空間 %lld GB。Mac 上的其他內容維持原狀。";
 "Stopping" = "正在停止";
 "Stop watching" = "停止監看";
@@ -364,10 +395,8 @@
 "Choose a disk formatted as APFS. exFAT and network drives cannot hold the game environment." = "請選擇 APFS 格式的磁碟。exFAT 和網路磁碟機無法存放遊戲環境。";
 "Install Rosetta and continue" = "安裝 Rosetta 並繼續";
 "Continue anyway" = "仍要繼續";
-"Try again" = "再試一次";
 "Install" = "安裝";
 "Choose where to keep the game. It needs about 85 GB." = "選擇遊戲的存放位置。需要約 85 GB 空間。";
-"Choose" = "選擇";
 "Show the Steam window" = "顯示 Steam 視窗";
 "Show the install question again" = "重新顯示安裝提示";
 "Steam sign-in" = "登入 Steam";

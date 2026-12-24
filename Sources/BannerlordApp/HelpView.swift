@@ -68,12 +68,15 @@ struct SettingsView: View {
                 }
             }
             Group2(title: L("Updates")) {
-                Row(title: L("Look for new versions"), detail: L("When the app opens, it asks GitHub for the number of the newest version. Nothing else."), last: true) { Toggle(L("Look for new versions"), isOn: $model.lookForReleases).labelsHidden().toggleStyle(.switch) }
+                Row(title: L("Look for new versions"), detail: L("When the app opens, it asks GitHub for the number of the newest version. Nothing else.")) { Toggle(L("Look for new versions"), isOn: $model.lookForReleases).labelsHidden().toggleStyle(.switch) }
+                Row(title: L("Look for mod updates on Nexus"), detail: L("For mods installed by hand. Nexus Mods gets their numbers and the fingerprint of the files you install, not who you are."), last: true) { Toggle(L("Look for mod updates on Nexus"), isOn: $model.watchNexus).labelsHidden().toggleStyle(.switch) }
             }
+            if NexusTest.isOn { NexusTestSettings() }
             Group2(title: L("Folders")) {
                 Row(title: L("Game and mods"), detail: (model.paths.home.path as NSString).abbreviatingWithTildeInPath) { show(model.paths.home) }
                 Row(title: L("Mods installed by hand")) { show(model.paths.modules) }
-                Row(title: L("Save backups"), last: true) { show(model.paths.saveBackups) }
+                Row(title: L("Save backups")) { show(model.paths.saveBackups) }
+                Row(title: L("Downloads"), detail: (model.downloadsFolder.path as NSString).abbreviatingWithTildeInPath + "\n" + L("Where your browser saves files. Mods from Nexus are picked up here."), last: true) { Button(L("Change…")) { chooseDownloads() }.disabled(!model.awaited.isEmpty) }
             }
             Group2(title: L("About")) {
                 Row(title: "BannerlordML", detail: L("An independent fan project, not affiliated with TaleWorlds Entertainment or Valve. Mount & Blade and Bannerlord are trademarks of TaleWorlds Entertainment."), last: true) {
@@ -88,6 +91,10 @@ struct SettingsView: View {
         }
         .confirmationDialog(L("Remove the game from this Mac?"), isPresented: $removing) { Button(L("Remove"), role: .destructive) { Task { if await model.removeGame() { root.startOver() } } } }
             message: { Text(L("The space is free once you empty the Trash. Saves, settings and mod profiles stay, and come back if you install again.")) }
+    }
+    private func chooseDownloads() {
+        let panel = NSOpenPanel(); panel.canChooseDirectories = true; panel.canChooseFiles = false; panel.directoryURL = model.downloadsFolder; panel.prompt = L("Choose")
+        if panel.runModal() == .OK, let folder = panel.url { model.downloadsFolder = folder }
     }
     private func key(_ keys: String, _ what: String, last: Bool = false) -> some View {
         Row(title: what, last: last) { Text(keys).font(.callout.monospaced()).padding(.horizontal, 8).padding(.vertical, 3).background(Color.raised, in: RoundedRectangle(cornerRadius: 5)).overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Color.line)) }

@@ -14,6 +14,8 @@
 /* AppModel */
 "Main campaign" = "Ana sefer";
 "Could not save the profile" = "Profil kaydedilemedi";
+"The Downloads folder could not be read" = "İndirilenler klasörü okunamadı";
+"Drop the downloaded file on this window instead. You can allow access in System Settings, under Privacy & Security." = "İndirdiğin dosyayı bu pencereye bırak. Erişime Sistem Ayarları'nda, Gizlilik ve Güvenlik altında izin verebilirsin.";
 "The mod list could not be saved" = "Mod listesi kaydedilemedi";
 "This is not a mod list" = "Bu bir mod listesi değil";
 "The file is damaged, or was made for something else." = "Dosya bozuk ya da başka bir iş için yapılmış.";
@@ -60,6 +62,29 @@
 "Starting the game now would stop the download. Wait until it finishes." = "Oyunu şimdi başlatmak indirmeyi durdurur. Bitmesini bekle.";
 "The game environment is incomplete" = "Oyun ortamı eksik";
 "Copy the report and open an issue, so it can be fixed." = "Raporu kopyala ve bir sorun kaydı aç ki düzeltilebilsin.";
+
+/* FindView */
+"Find mods" = "Mod Bul";
+"Order" = "Sıralama";
+"Search Nexus Mods" = "Nexus Mods'ta ara";
+"Choose a mod and press download on its Nexus page. As soon as the file is in your Downloads folder, the app installs it." = "Bir mod seç ve Nexus sayfasında indir düğmesine bas. Dosya İndirilenler klasörüne gelir gelmez uygulama onu kurar.";
+"Waiting for %@ in your Downloads folder" = "%@ İndirilenler klasöründe bekleniyor";
+"Stop" = "Durdur";
+"Nexus Mods did not answer" = "Nexus Mods yanıt vermedi";
+"Check your connection, then try again." = "Bağlantını kontrol et, sonra yeniden dene.";
+"Try again" = "Yeniden Dene";
+"No mod matches your search." = "Aramana uyan mod yok.";
+"Try fewer or other words. Most mods have English names." = "Daha az ya da başka sözcükler dene. Modların çoğunun adı İngilizcedir.";
+"Show more" = "Daha fazla göster";
+"Most liked" = "En beğenilen";
+"Recently updated" = "Son güncellenen";
+"Newest" = "En yeni";
+"Old. It may not work with today's game." = "Eski. Oyunun bugünkü sürümüyle çalışmayabilir.";
+"Installed" = "Kurulu";
+"Get it" = "Edin";
+"Page" = "Sayfası";
+"by %@" = "yapan: %@";
+"%@ likes" = "%@ beğeni";
 
 /* HelpView */
 "Help" = "Yardım";
@@ -122,10 +147,15 @@
 "Updates" = "Güncellemeler";
 "Look for new versions" = "Yeni sürümlere bak";
 "When the app opens, it asks GitHub for the number of the newest version. Nothing else." = "Uygulama açılırken GitHub'a en yeni sürümün numarasını sorar. Başka bir şey göndermez.";
+"Look for mod updates on Nexus" = "Nexus'ta mod güncellemelerine bak";
+"For mods installed by hand. Nexus Mods gets their numbers and the fingerprint of the files you install, not who you are." = "Elle kurulan modlar için. Nexus Mods'a modların numaraları ve kurduğun dosyaların parmak izi gider, kim olduğun gitmez.";
 "Folders" = "Klasörler";
 "Game and mods" = "Oyun ve modlar";
 "Mods installed by hand" = "Elle kurulan modlar";
 "Save backups" = "Kayıt yedekleri";
+"Downloads" = "İndirilenler";
+"Where your browser saves files. Mods from Nexus are picked up here." = "Tarayıcının dosyaları kaydettiği yer. Nexus'tan gelen modlar buradan alınır.";
+"Change…" = "Değiştir…";
 "About" = "Hakkında";
 "An independent fan project, not affiliated with TaleWorlds Entertainment or Valve. Mount & Blade and Bannerlord are trademarks of TaleWorlds Entertainment." = "Bağımsız bir hayran projesidir; TaleWorlds Entertainment ya da Valve ile bağlantısı yoktur. Mount & Blade ve Bannerlord, TaleWorlds Entertainment'ın ticari markalarıdır.";
 "Remove" = "Kaldır";
@@ -134,6 +164,7 @@
 "Remove…" = "Kaldır…";
 "Remove the game from this Mac?" = "Oyun bu Mac'ten kaldırılsın mı?";
 "The space is free once you empty the Trash. Saves, settings and mod profiles stay, and come back if you install again." = "Yer, Çöp Sepeti'ni boşaltınca açılır. Kayıtlar, ayarlar ve mod profilleri kalır; yeniden kurarsan geri gelir.";
+"Choose" = "Seç";
 
 /* HomeView */
 "No mods" = "Mod yok";
@@ -154,6 +185,8 @@
 "Mods with a problem: %lld" = "Sorunlu mod: %lld";
 "Show" = "Göster";
 "Mods are ready" = "Modlar hazır";
+"Mod updates: %lld" = "Mod güncellemesi: %lld";
+"On Nexus Mods, for mods you installed by hand." = "Nexus Mods'ta, elle kurduğun modlar için.";
 "Low Power Mode is on" = "Düşük Güç Modu açık";
 "It slows the game down a lot. Turn it off while you play." = "Oyunu çok yavaşlatır. Oynarken kapat.";
 "BannerlordML %@ is available" = "BannerlordML %@ çıktı";
@@ -193,7 +226,6 @@
 "With mods: %lld" = "Açık mod: %lld";
 "Leave it on" = "Açık bırak";
 "Close" = "Kapat";
-"Stop" = "Durdur";
 "Looking for the mod that crashes the game" = "Oyunu çökerten mod aranıyor";
 "%@ crashes the game" = "Oyunu çökerten: %@";
 "The game starts with all your mods" = "Oyun bütün modlarınla açılıyor";
@@ -236,23 +268,23 @@
 /* ModsView */
 "On, in load order" = "Açık, yüklenme sırasıyla";
 "No mods are on in this profile." = "Bu profilde açık mod yok.";
-"No mod matches your search." = "Aramana uyan mod yok.";
 "Not installed" = "Kurulu değil";
-"Get it" = "Edin";
 "Remove from profile" = "Profilden çıkar";
 "Off" = "Kapalı";
 "Libraries" = "Kütüphaneler";
 "Other mods are built on these. Leave them on." = "Öteki modlar bunların üzerine kurulu. Açık bırak.";
 "Installing %@" = "%@ kuruluyor";
+"Search Nexus Mods without leaving the app" = "Uygulamadan çıkmadan Nexus Mods'ta ara";
 "Workshop" = "Atölye";
 "Opens Steam, where you can subscribe to mods" = "Modlara abone olabileceğin Steam'i açar";
 "Install…" = "Kur…";
 "Install a file you downloaded. You can also drop it on the window." = "İndirdiğin bir dosyayı kur. Dosyayı pencereye de bırakabilirsin.";
 "Two ways to add mods" = "Mod eklemenin iki yolu";
 "Subscribe on the Steam Workshop. Steam downloads the mod and it appears here." = "Steam Atölyesi'nde bir moda abone ol. Steam indirir, mod burada görünür.";
-"Or download a mod from Nexus Mods and drop the file on this window." = "Ya da Nexus Mods'tan bir mod indir ve dosyayı bu pencereye bırak.";
+"Or get one from Nexus Mods. You can also drop any mod archive on this window." = "Ya da Nexus Mods'tan al. Herhangi bir mod arşivini bu pencereye de bırakabilirsin.";
 "Open the Workshop in Steam" = "Atölyeyi Steam'de Aç";
-"Open Nexus Mods" = "Nexus Mods'u Aç";
+"Update to %@" = "Güncelle: %@";
+"Opens the download on Nexus Mods and installs it once it is in your Downloads folder" = "İndirme sayfasını Nexus Mods'ta açar, dosya İndirilenler klasörüne gelince kurar";
 "Not confirmed for this version" = "Bu sürüm için doğrulanmadı";
 "Open the mod's page" = "Modun sayfasını aç";
 "Move to Trash" = "Çöp Sepeti'ne Taşı";
@@ -355,7 +387,6 @@
 "Bring Bannerlord to your Mac" = "Bannerlord'u Mac'ine getir";
 "You need the game in your Steam account. This app takes care of the rest." = "Oyun Steam hesabında olmalı. Gerisini bu uygulama halleder.";
 "Location: %@" = "Konum: %@";
-"Change…" = "Değiştir…";
 "%lld GB free. The rest of your Mac stays as it is." = "%lld GB boş. Mac'inin geri kalanına dokunulmaz.";
 "Stopping" = "Durduruluyor";
 "Stop watching" = "İzlemeyi Bırak";
@@ -364,10 +395,8 @@
 "Choose a disk formatted as APFS. exFAT and network drives cannot hold the game environment." = "APFS biçimli bir disk seç. exFAT ve ağ diskleri oyun ortamını taşıyamaz.";
 "Install Rosetta and continue" = "Rosetta'yı Kur ve Devam Et";
 "Continue anyway" = "Yine de Devam Et";
-"Try again" = "Yeniden Dene";
 "Install" = "Kur";
 "Choose where to keep the game. It needs about 85 GB." = "Oyunun nerede duracağını seç. Yaklaşık 85 GB gerekir.";
-"Choose" = "Seç";
 "Show the Steam window" = "Steam Penceresini Göster";
 "Show the install question again" = "Yükleme Sorusunu Yeniden Göster";
 "Steam sign-in" = "Steam girişi";

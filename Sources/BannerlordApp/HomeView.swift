@@ -77,6 +77,7 @@ struct HomeView: View {
             gameRow
             if model.blockers > 0 { Row(icon: "exclamationmark.octagon.fill", tint: .alarm, title: L("Mods with a problem: %lld", model.blockers)) { Button(L("Show")) { model.page = .mods } } }
             else { Row(icon: "checkmark.circle.fill", tint: .good, title: L("Mods are ready"), detail: model.setup.state.modSupport ? nil : L("Mod support is missing")) { EmptyView() } }
+            if !model.modUpdates.isEmpty { Row(icon: "arrow.down.circle.fill", tint: .brass, title: L("Mod updates: %lld", model.modUpdates.count), detail: L("On Nexus Mods, for mods you installed by hand.")) { Button(L("Show")) { model.page = .mods } } }
             if model.isLowPower { Row(icon: "battery.25percent", tint: .caution, title: L("Low Power Mode is on"), detail: L("It slows the game down a lot. Turn it off while you play.")) { Button(L("Settings")) { NSWorkspace.shared.open(Links.batterySettings) } } }
             if let new = model.release { Row(icon: "arrow.down.circle.fill", tint: .brass, title: L("BannerlordML %@ is available", new.version), detail: L("Fixes after a game update come this way.")) { Link(L("Download"), destination: new.page).foregroundStyle(Color.brass) } }
             if model.setup.isOutdated { Row(icon: "arrow.down.circle.fill", tint: .brass, title: L("A newer game environment is available"), detail: L("Came with an update of this app.")) { Button(L("Update")) { model.setup.repair() }.disabled(model.phase != .idle) } }

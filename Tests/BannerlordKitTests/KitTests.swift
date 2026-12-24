@@ -330,6 +330,38 @@ import Testing
     }
 }
 
+@Suite struct NexusMods {
+    func file(_ id: Int, _ name: String, _ version: String, _ category: Int, _ date: Int) -> Nexus.File { Nexus.File(fileId: id, name: name, version: version, categoryId: category, date: date, modId: nil) }
+    @Test func numbersFromNamesAndPages() {
+        #expect(Nexus.modID(fileName: "CharacterDevelopmentEditor-9953-1-3-13-1770011214.zip") == 9953); #expect(Nexus.modID(fileName: "RBM - Main-791-4-8-6-1770011214 (2).7z") == 791); #expect(Nexus.modID(fileName: "Take 2 Perks-12-b1-5-7-0-1770011214.RAR") == 12)
+        #expect(Nexus.modID(fileName: "SomeMod-1.2.zip") == nil); #expect(Nexus.modID(fileName: "x-9953-1-3-1770011214.zip.part") == nil)
+        #expect(Nexus.modID(page: URL(string: "https://www.nexusmods.com/mountandblade2bannerlord/mods/3700?tab=files")) == 3700); #expect(Nexus.modID(page: URL(string: "https://www.nexusmods.com/skyrim/mods/3700")) == nil); #expect(Nexus.modID(page: URL(string: "https://nexusmods.com.evil.example/mountandblade2bannerlord/mods/1")) == nil)
+    }
+    @Test func updatesFollowTheInstalledFile() {
+        let files = [file(1, "Main", "1.0", 4, 100), file(2, "Main", "1.1", 1, 200), file(3, "Main for RBM", "1.0", 1, 150), file(4, "Texture pack", "9.0", 3, 300)]
+        #expect(Nexus.newer(than: NexusLink(mod: 9, file: 1), version: "1.0", in: files)?.fileId == 2)       // replaced by its author
+        #expect(Nexus.newer(than: NexusLink(mod: 9, file: 2), version: "1.1", in: files) == nil); #expect(Nexus.newer(than: NexusLink(mod: 9, file: 3), version: "1.0", in: files) == nil)   // another flavour is no update
+        #expect(Nexus.newer(than: NexusLink(mod: 9, file: 4), version: "9.0", in: files) == nil); #expect(Nexus.newer(than: NexusLink(mod: 9, file: 77, date: 160), version: "?", in: files)?.fileId == 2)   // deleted there
+        #expect(Nexus.newer(than: NexusLink(mod: 9), version: "v1.0.5", in: files)?.fileId == 2); #expect(Nexus.newer(than: NexusLink(mod: 9), version: "v1.1.0", in: files) == nil); #expect(Nexus.newer(than: NexusLink(mod: 9), version: "latest", in: files) == nil)
+    }
+    @Test func onlyTheFinishedDownloadOfThatMod() throws {
+        let s = Sandbox(), d = s.root.appending(path: "Downloads"), begin = Date().addingTimeInterval(-5); try FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        for f in ["A-9953-1-0-1770011214.zip.crdownload", "B-12-1-0-1770011214.zip", "holiday.zip"] { try Data("x".utf8).write(to: d.appending(path: f)) }; try Data().write(to: d.appending(path: "A-9953-1-0-1770011214.zip"))
+        #expect(try Nexus.arrival(of: 9953, in: d, since: begin) == nil); try Data("x".utf8).write(to: d.appending(path: "A-9953-1-0-1770011214.zip")); #expect(try Nexus.arrival(of: 9953, in: d, since: begin)?.lastPathComponent == "A-9953-1-0-1770011214.zip")
+        #expect(try Nexus.arrival(of: 9953, in: d, since: Date().addingTimeInterval(60)) == nil); #expect(throws: (any Error).self) { try Nexus.arrival(of: 1, in: s.root.appending(path: "nowhere"), since: begin) }
+    }
+    @Test func fingerprintAndMemory() throws {
+        let s = Sandbox(), f = s.root.appending(path: "f"); try Data("abc".utf8).write(to: f); #expect(try Nexus.md5(f) == "900150983cd24fb0d6963f7d28e17f72")
+        try NexusLink.save(["A": NexusLink(mod: 1, file: 2, date: 3)], s.paths); #expect(NexusLink.load(s.paths) == ["A": NexusLink(mod: 1, file: 2, date: 3)])
+        s.module("Hand", in: s.paths.modules); let lib = Library.scan(s.paths); #expect(SharedList(name: "x", library: lib, order: ["Hand"], links: ["Hand": NexusLink(mod: 77)]).mods[0].page == Nexus.page(77))
+    }
+    @Test func managerLinks() throws {
+        let l = try #require(NexusDownload(URL(string: "nxm://mountandblade2bannerlord/mods/9953/files/55163?key=aB-_9&expires=1770099999&user_id=5")!)); #expect(l.isOurs && l.mod == 9953 && l.file == 55163 && l.key == "aB-_9" && l.expires == 1_770_099_999)
+        #expect(NexusDownload(URL(string: "nxm://SkyrimSpecialEdition/mods/1/files/2")!)?.isOurs == false)
+        for bad in ["https://mountandblade2bannerlord/mods/1/files/2", "nxm://mountandblade2bannerlord/collections/x/revisions/1", "nxm://mountandblade2bannerlord/mods/../files/2"] { #expect(NexusDownload(URL(string: bad)!) == nil, "\(bad)") }
+    }
+}
+
 @Suite struct Pace {
     @Test func speedAndTimeLeft() {
         var p = DownloadPace(); let t = Date(timeIntervalSince1970: 0); p.add(0, at: t); #expect(p.bytesPerSecond == nil); for i in 1...10 { p.add(i * 40_000_000, at: t + Double(i) * 4) }
@@ -454,6 +486,11 @@ import Testing
 
 /// Runs only on a Mac that has the game: `BANNERLORD_LIVE=1 swift test`. Reads, never writes.
 @Suite(.enabled(if: ProcessInfo.processInfo.environment["BANNERLORD_LIVE"] == "1")) struct Live {
+    @Test func nexusAnswers() async throws {
+        let n = Nexus(appVersion: "0.0.1"), found = try await n.search("character development editor", order: .popular); #expect(found.mods.contains { $0.modId == 9953 }); #expect(try await n.search("", order: .updated).mods.count == 20)
+        let files = try await n.files(of: [9953, 3700]); #expect(files[9953]?.isEmpty == false && files[3700]?.isEmpty == false); print("LIVE nexus", found.total, files.mapValues(\.count))
+        let old = try #require(files[9953]?.first { $0.categoryId == 4 }); print("LIVE update", old.version, "->", Nexus.newer(than: NexusLink(mod: 9953, file: old.fileId), version: old.version, in: files[9953]!)?.version ?? "none"); #expect(try await n.recognize(md5: String(repeating: "0", count: 32)) == nil)
+    }
     @Test func realFolder() {
         let paths = Paths.standard, lib = Library.scan(paths), on = ProfileStore.load(paths, defaultName: "Main").active.enabled, plan = LoadPlan.make(library: lib, enabled: on)
         print("LIVE mods", lib.mods.count, "game", lib.gameVersion?.short ?? "?"); print("LIVE order", plan.order.joined(separator: " "))

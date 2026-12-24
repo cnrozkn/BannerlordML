@@ -53,7 +53,7 @@ public struct SaveFile: Identifiable, Hashable, Sendable {
     }
 
     /// Some mods put the game version in their name: "Xorberax's Legacy for v1.2.10".
-    static func key(_ name: String) -> String {
+    public static func key(_ name: String) -> String {
         name.lowercased().replacingOccurrences(of: #"\s*(for\s+)?\[?[ve]\d+(\.\d+)+\]?\s*$"#, with: "", options: .regularExpression)
     }
 

@@ -8,6 +8,8 @@ app=dist/BannerlordML.app; rm -rf "$app"; mkdir -p "$app/Contents/MacOS" "$app/C
 cp "$(swift build -c release --arch arm64 --show-bin-path)/BannerlordApp" "$app/Contents/MacOS/BannerlordML"
 cp -R Resources/*.sh Resources/*.lproj Resources/AppIcon.icns "$app/Contents/Resources/"
 languages=(Resources/*.lproj(:t:r))
+# Test builds also take "Mod manager download" links from Nexus. Release builds must not until Nexus has registered the app: docs/nexus.md
+nexus=""; [ "${NEXUS_TEST:-0}" = 1 ] && nexus='<key>NexusTest</key><true/><key>CFBundleURLTypes</key><array><dict><key>CFBundleURLName</key><string>Nexus Mods download</string><key>CFBundleTypeRole</key><string>Viewer</string><key>CFBundleURLSchemes</key><array><string>nxm</string></array></dict></array>'
 cat > "$app/Contents/Info.plist" <<P
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -18,6 +20,7 @@ cat > "$app/Contents/Info.plist" <<P
 <key>CFBundleDevelopmentRegion</key><string>en</string><key>CFBundleLocalizations</key><array>$(printf "<string>%s</string>" $languages)</array>
 <key>UTExportedTypeDeclarations</key><array><dict><key>UTTypeIdentifier</key><string>io.github.cnrozkn.bannerlordml.modlist</string><key>UTTypeDescription</key><string>BannerlordML mod list</string><key>UTTypeConformsTo</key><array><string>public.json</string></array><key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>bannerlordml</string></array></dict></dict></array>
 <key>CFBundleDocumentTypes</key><array><dict><key>CFBundleTypeName</key><string>BannerlordML mod list</string><key>CFBundleTypeRole</key><string>Editor</string><key>LSHandlerRank</key><string>Owner</string><key>LSItemContentTypes</key><array><string>io.github.cnrozkn.bannerlordml.modlist</string></array></dict></array>
+<key>NSDownloadsFolderUsageDescription</key><string>To install a mod as soon as you have downloaded it.</string>$nexus
 <key>LSMinimumSystemVersion</key><string>15.0</string><key>LSArchitecturePriority</key><array><string>arm64</string></array>
 <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
 </dict></plist>

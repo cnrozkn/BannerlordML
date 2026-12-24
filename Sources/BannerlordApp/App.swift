@@ -34,7 +34,7 @@ struct BannerlordMLApp: App {
                 .id(ObjectIdentifier(model)).environment(model).environment(root)
                 .tint(.brass).foregroundStyle(Color.cream).menuStyle(.button).buttonStyle(.bordered).preferredColorScheme(.dark)
                 .frame(minWidth: 900, minHeight: 600)
-                .onOpenURL { if $0.isFileURL { root.model.install([$0]) } }
+                .onOpenURL { url in if url.isFileURL { root.model.install([url]) } else if NexusTest.isOn { NexusTest.open(url, root.model) } }
                 .onAppear { delegate.setup = { [root] in root.model.setup } }
                 .task(id: ObjectIdentifier(model)) { await model.watch() }
                 .task(id: ObjectIdentifier(model)) { await model.watchReleases() }

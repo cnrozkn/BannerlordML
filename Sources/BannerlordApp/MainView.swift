@@ -14,6 +14,7 @@ struct MainView: View {
                 switch model.page {
                 case .home: HomeView()
                 case .mods: ModsView()
+                case .find: FindView()
                 case .saves: SavesView()
                 case .performance: PerformanceView()
                 case .help: HelpView()
@@ -79,12 +80,13 @@ private struct NavItem: View {
                 Image(systemName: icon).frame(width: 20).foregroundStyle(on ? Color.brass : .muted)
                 Text(name).lineLimit(1).minimumScaleFactor(0.8).foregroundStyle(on ? Color.cream : .muted); Spacer(minLength: 4)
                 if page == .mods, model.blockers > 0 { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Color.alarm).font(.caption).accessibilityLabel(L("Mods with a problem: %lld", model.blockers)) }
+                else if page == .mods, !model.modUpdates.isEmpty { Image(systemName: "arrow.down.circle.fill").foregroundStyle(Color.brass).font(.caption).accessibilityLabel(L("Mod updates: %lld", model.modUpdates.count)) }
                 else if page == .mods { Text("\(model.active.count)").font(.callout.monospacedDigit()).foregroundStyle(Color.muted) }
             }.padding(.horizontal, 10).frame(height: 34).background(on ? Color.raised : hover ? Color.raised.opacity(0.55) : .clear, in: RoundedRectangle(cornerRadius: 7)).contentShape(Rectangle())
         }.buttonStyle(.plain).onHover { hover = $0 }.accessibilityAddTraits(on ? .isSelected : [])
     }
-    private var name: String { switch page { case .home: L("Home"); case .mods: L("Mods"); case .saves: L("Saves"); case .performance: L("Performance"); case .help: L("Help"); case .settings: L("Settings") } }
-    private var icon: String { switch page { case .home: "flag"; case .mods: "shippingbox"; case .saves: "bookmark"; case .performance: "gauge.with.dots.needle.67percent"; case .help: "lifepreserver"; case .settings: "gearshape" } }
+    private var name: String { switch page { case .home: L("Home"); case .mods: L("Mods"); case .find: L("Find mods"); case .saves: L("Saves"); case .performance: L("Performance"); case .help: L("Help"); case .settings: L("Settings") } }
+    private var icon: String { switch page { case .home: "flag"; case .mods: "shippingbox"; case .find: "sparkle.magnifyingglass"; case .saves: "bookmark"; case .performance: "gauge.with.dots.needle.67percent"; case .help: "lifepreserver"; case .settings: "gearshape" } }
 }
 
 struct ProfileEditor: View {

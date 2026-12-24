@@ -41,6 +41,7 @@ public struct Paths: Sendable {
     public var saveBackups: URL { home.appending(path: "save-backups") }
     /// Saves and settings that outlived a removed game.
     public var kept: URL { home.appending(path: "kept") }
+    public var nexusFile: URL { home.appending(path: "nexus.json") }
     public var sessionFile: URL { home.appending(path: "last-session.json") }
     public var blse: URL { gameBin.appending(path: "Bannerlord.BLSE.Standalone.exe") }
 

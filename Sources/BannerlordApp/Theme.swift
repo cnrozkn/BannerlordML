@@ -65,11 +65,12 @@ struct MenuLabel: View {
 
 struct SearchField: View {
     @Binding var text: String
+    var prompt: String?
     @FocusState private var focused: Bool
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass").foregroundStyle(Color.muted)
-            TextField(L("Search"), text: $text).textFieldStyle(.plain).focused($focused)
+            TextField(prompt ?? L("Search"), text: $text).textFieldStyle(.plain).focused($focused)
             if !text.isEmpty { Button { text = "" } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.plain).foregroundStyle(Color.muted).accessibilityLabel(L("Clear")) }
         }.padding(.horizontal, 10).frame(height: 30).background(Color.raised, in: RoundedRectangle(cornerRadius: 7)).overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(focused ? Color.brass : .line))
             .onAppear { DispatchQueue.main.async { focused = false } }

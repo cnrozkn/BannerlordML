@@ -14,6 +14,8 @@
 /* AppModel */
 "Main campaign" = "メインキャンペーン";
 "Could not save the profile" = "プロファイルを保存できませんでした";
+"The Downloads folder could not be read" = "ダウンロードフォルダを読み取れませんでした";
+"Drop the downloaded file on this window instead. You can allow access in System Settings, under Privacy & Security." = "代わりに、ダウンロードしたファイルをこのウインドウにドロップしてください。アクセスはシステム設定の「プライバシーとセキュリティ」で許可できます。";
 "The mod list could not be saved" = "Modリストを保存できませんでした";
 "This is not a mod list" = "これはModリストではありません";
 "The file is damaged, or was made for something else." = "ファイルが壊れているか、別の用途で作られたものです。";
@@ -60,6 +62,29 @@
 "Starting the game now would stop the download. Wait until it finishes." = "今ゲームを起動するとダウンロードが止まります。完了するまでお待ちください。";
 "The game environment is incomplete" = "ゲーム環境が不完全です";
 "Copy the report and open an issue, so it can be fixed." = "問題を修正できるよう、レポートをコピーしてissueを作成してください。";
+
+/* FindView */
+"Find mods" = "Modを探す";
+"Order" = "並べ替え";
+"Search Nexus Mods" = "Nexus Modsを検索";
+"Choose a mod and press download on its Nexus page. As soon as the file is in your Downloads folder, the app installs it." = "Modを選び、Nexusのページでダウンロードを押してください。ファイルがダウンロードフォルダに入ると、アプリがすぐにインストールします。";
+"Waiting for %@ in your Downloads folder" = "ダウンロードフォルダで%@を待っています";
+"Stop" = "中止";
+"Nexus Mods did not answer" = "Nexus Modsから応答がありません";
+"Check your connection, then try again." = "接続を確認してから、もう一度お試しください。";
+"Try again" = "やり直す";
+"No mod matches your search." = "検索条件に一致するMODはありません。";
+"Try fewer or other words. Most mods have English names." = "言葉を減らすか、別の言葉で試してください。ほとんどのModの名前は英語です。";
+"Show more" = "さらに表示";
+"Most liked" = "高評価順";
+"Recently updated" = "最近の更新順";
+"Newest" = "新着順";
+"Old. It may not work with today's game." = "古いModです。現在のゲームでは動かない可能性があります。";
+"Installed" = "インストール済み";
+"Get it" = "入手";
+"Page" = "ページ";
+"by %@" = "作者: %@";
+"%@ likes" = "高評価 %@";
 
 /* HelpView */
 "Help" = "ヘルプ";
@@ -122,10 +147,15 @@
 "Updates" = "アップデート";
 "Look for new versions" = "新しいバージョンを確認";
 "When the app opens, it asks GitHub for the number of the newest version. Nothing else." = "アプリを開いたときに、最新バージョンの番号をGitHubに問い合わせます。それ以外は何もしません。";
+"Look for mod updates on Nexus" = "NexusでModのアップデートを確認";
+"For mods installed by hand. Nexus Mods gets their numbers and the fingerprint of the files you install, not who you are." = "手動でインストールしたModが対象です。Nexus Modsに送られるのはModの番号とインストールするファイルの指紋だけで、あなたが誰かは送られません。";
 "Folders" = "フォルダ";
 "Game and mods" = "ゲームとMOD";
 "Mods installed by hand" = "手動でインストールしたMOD";
 "Save backups" = "セーブデータのバックアップ";
+"Downloads" = "ダウンロード";
+"Where your browser saves files. Mods from Nexus are picked up here." = "ブラウザがファイルを保存する場所です。NexusのModはここから取り込まれます。";
+"Change…" = "変更…";
 "About" = "このアプリについて";
 "An independent fan project, not affiliated with TaleWorlds Entertainment or Valve. Mount & Blade and Bannerlord are trademarks of TaleWorlds Entertainment." = "TaleWorlds EntertainmentおよびValveとは関係のない、独立したファンプロジェクトです。Mount & BladeおよびBannerlordは、TaleWorlds Entertainmentの商標です。";
 "Remove" = "削除";
@@ -134,6 +164,7 @@
 "Remove…" = "削除…";
 "Remove the game from this Mac?" = "このMacからゲームを削除しますか？";
 "The space is free once you empty the Trash. Saves, settings and mod profiles stay, and come back if you install again." = "ゴミ箱を空にすると容量が空きます。セーブデータ、設定、Modのプロファイルは残り、もう一度インストールすると元に戻ります。";
+"Choose" = "選択";
 
 /* HomeView */
 "No mods" = "MODなし";
@@ -154,6 +185,8 @@
 "Mods with a problem: %lld" = "問題のあるMOD：%lld";
 "Show" = "表示";
 "Mods are ready" = "MODの準備ができています";
+"Mod updates: %lld" = "Modのアップデート: %lld";
+"On Nexus Mods, for mods you installed by hand." = "手動でインストールしたModの、Nexus Modsでのアップデートです。";
 "Low Power Mode is on" = "低電力モードがオンです";
 "It slows the game down a lot. Turn it off while you play." = "ゲームがとても遅くなります。プレイ中はオフにしてください。";
 "BannerlordML %@ is available" = "BannerlordML %@を利用できます";
@@ -193,7 +226,6 @@
 "With mods: %lld" = "オンのMod: %lld";
 "Leave it on" = "オンのままにする";
 "Close" = "閉じる";
-"Stop" = "中止";
 "Looking for the mod that crashes the game" = "ゲームをクラッシュさせるModを探しています";
 "%@ crashes the game" = "%@がゲームをクラッシュさせています";
 "The game starts with all your mods" = "すべてのModでゲームが起動します";
@@ -236,23 +268,23 @@
 /* ModsView */
 "On, in load order" = "オン（読み込み順）";
 "No mods are on in this profile." = "このプロファイルでオンになっているMODはありません。";
-"No mod matches your search." = "検索条件に一致するMODはありません。";
 "Not installed" = "未インストール";
-"Get it" = "入手";
 "Remove from profile" = "プロファイルから取り除く";
 "Off" = "オフ";
 "Libraries" = "ライブラリ";
 "Other mods are built on these. Leave them on." = "ほかのMODの土台になるものです。オンのままにしてください。";
 "Installing %@" = "%@をインストール中";
+"Search Nexus Mods without leaving the app" = "アプリから離れずにNexus Modsを検索";
 "Workshop" = "ワークショップ";
 "Opens Steam, where you can subscribe to mods" = "Steamを開いてMODをサブスクライブできます";
 "Install…" = "インストール…";
 "Install a file you downloaded. You can also drop it on the window." = "ダウンロードしたファイルをインストールします。ウインドウにドロップすることもできます。";
 "Two ways to add mods" = "MODを追加する2つの方法";
 "Subscribe on the Steam Workshop. Steam downloads the mod and it appears here." = "Steamワークショップでサブスクライブします。SteamがMODをダウンロードすると、ここに表示されます。";
-"Or download a mod from Nexus Mods and drop the file on this window." = "または、Nexus ModsからMODをダウンロードして、ファイルをこのウインドウにドロップします。";
+"Or get one from Nexus Mods. You can also drop any mod archive on this window." = "またはNexus Modsから入手します。Modのアーカイブをこのウインドウにドロップすることもできます。";
 "Open the Workshop in Steam" = "Steamでワークショップを開く";
-"Open Nexus Mods" = "Nexus Modsを開く";
+"Update to %@" = "%@にアップデート";
+"Opens the download on Nexus Mods and installs it once it is in your Downloads folder" = "Nexus Modsのダウンロードを開き、ダウンロードフォルダに入るとインストールします";
 "Not confirmed for this version" = "このバージョンでは未確認";
 "Open the mod's page" = "MODのページを開く";
 "Move to Trash" = "ゴミ箱に入れる";
@@ -355,7 +387,6 @@
 "Bring Bannerlord to your Mac" = "MacでBannerlordを";
 "You need the game in your Steam account. This app takes care of the rest." = "Steamアカウントにこのゲームが必要です。あとはこのアプリが行います。";
 "Location: %@" = "場所：%@";
-"Change…" = "変更…";
 "%lld GB free. The rest of your Mac stays as it is." = "空き容量%lld GB。Macのほかの部分は変わりません。";
 "Stopping" = "停止しています";
 "Stop watching" = "監視を停止";
@@ -364,10 +395,8 @@
 "Choose a disk formatted as APFS. exFAT and network drives cannot hold the game environment." = "APFSでフォーマットされたディスクを選択してください。exFATやネットワークドライブにはゲーム環境を置けません。";
 "Install Rosetta and continue" = "Rosettaをインストールして続ける";
 "Continue anyway" = "このまま続ける";
-"Try again" = "やり直す";
 "Install" = "インストール";
 "Choose where to keep the game. It needs about 85 GB." = "ゲームの保存先を選択してください。約85 GBが必要です。";
-"Choose" = "選択";
 "Show the Steam window" = "Steamのウインドウを表示";
 "Show the install question again" = "インストールの確認をもう一度表示";
 "Steam sign-in" = "Steamへのサインイン";

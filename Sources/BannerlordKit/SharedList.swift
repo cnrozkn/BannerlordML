@@ -16,11 +16,11 @@ public struct SharedList: Codable, Equatable, Sendable {
     public static let fileExtension = "bannerlordml"
     static let hosts = ["nexusmods.com", "steamcommunity.com", "github.com"]
 
-    public init(name: String, library: Library, order: [String]) {
+    public init(name: String, library: Library, order: [String], links: [String: NexusLink] = [:]) {
         self.name = name; game = library.gameVersion?.short
         mods = order.compactMap { id in library.mods.first { $0.id == id && !$0.isOfficial } }.map { m in
             if case let .workshop(item) = m.source { return Item(id: m.id, name: m.name, version: m.version, workshop: item, page: nil) }
-            return Item(id: m.id, name: m.name, version: m.version, workshop: nil, page: m.url.flatMap(Self.known))
+            return Item(id: m.id, name: m.name, version: m.version, workshop: nil, page: links[m.id].map { Nexus.page($0.mod) } ?? m.url.flatMap(Self.known))
         }
     }
 

@@ -14,6 +14,8 @@
 /* AppModel */
 "Main campaign" = "Main campaign";
 "Could not save the profile" = "Could not save the profile";
+"The Downloads folder could not be read" = "The Downloads folder could not be read";
+"Drop the downloaded file on this window instead. You can allow access in System Settings, under Privacy & Security." = "Drop the downloaded file on this window instead. You can allow access in System Settings, under Privacy & Security.";
 "The mod list could not be saved" = "The mod list could not be saved";
 "This is not a mod list" = "This is not a mod list";
 "The file is damaged, or was made for something else." = "The file is damaged, or was made for something else.";
@@ -60,6 +62,29 @@
 "Starting the game now would stop the download. Wait until it finishes." = "Starting the game now would stop the download. Wait until it finishes.";
 "The game environment is incomplete" = "The game environment is incomplete";
 "Copy the report and open an issue, so it can be fixed." = "Copy the report and open an issue, so it can be fixed.";
+
+/* FindView */
+"Find mods" = "Find mods";
+"Order" = "Order";
+"Search Nexus Mods" = "Search Nexus Mods";
+"Choose a mod and press download on its Nexus page. As soon as the file is in your Downloads folder, the app installs it." = "Choose a mod and press download on its Nexus page. As soon as the file is in your Downloads folder, the app installs it.";
+"Waiting for %@ in your Downloads folder" = "Waiting for %@ in your Downloads folder";
+"Stop" = "Stop";
+"Nexus Mods did not answer" = "Nexus Mods did not answer";
+"Check your connection, then try again." = "Check your connection, then try again.";
+"Try again" = "Try again";
+"No mod matches your search." = "No mod matches your search.";
+"Try fewer or other words. Most mods have English names." = "Try fewer or other words. Most mods have English names.";
+"Show more" = "Show more";
+"Most liked" = "Most liked";
+"Recently updated" = "Recently updated";
+"Newest" = "Newest";
+"Old. It may not work with today's game." = "Old. It may not work with today's game.";
+"Installed" = "Installed";
+"Get it" = "Get it";
+"Page" = "Page";
+"by %@" = "by %@";
+"%@ likes" = "%@ likes";
 
 /* HelpView */
 "Help" = "Help";
@@ -122,10 +147,15 @@
 "Updates" = "Updates";
 "Look for new versions" = "Look for new versions";
 "When the app opens, it asks GitHub for the number of the newest version. Nothing else." = "When the app opens, it asks GitHub for the number of the newest version. Nothing else.";
+"Look for mod updates on Nexus" = "Look for mod updates on Nexus";
+"For mods installed by hand. Nexus Mods gets their numbers and the fingerprint of the files you install, not who you are." = "For mods installed by hand. Nexus Mods gets their numbers and the fingerprint of the files you install, not who you are.";
 "Folders" = "Folders";
 "Game and mods" = "Game and mods";
 "Mods installed by hand" = "Mods installed by hand";
 "Save backups" = "Save backups";
+"Downloads" = "Downloads";
+"Where your browser saves files. Mods from Nexus are picked up here." = "Where your browser saves files. Mods from Nexus are picked up here.";
+"Change…" = "Change…";
 "About" = "About";
 "An independent fan project, not affiliated with TaleWorlds Entertainment or Valve. Mount & Blade and Bannerlord are trademarks of TaleWorlds Entertainment." = "An independent fan project, not affiliated with TaleWorlds Entertainment or Valve. Mount & Blade and Bannerlord are trademarks of TaleWorlds Entertainment.";
 "Remove" = "Remove";
@@ -134,6 +164,7 @@
 "Remove…" = "Remove…";
 "Remove the game from this Mac?" = "Remove the game from this Mac?";
 "The space is free once you empty the Trash. Saves, settings and mod profiles stay, and come back if you install again." = "The space is free once you empty the Trash. Saves, settings and mod profiles stay, and come back if you install again.";
+"Choose" = "Choose";
 
 /* HomeView */
 "No mods" = "No mods";
@@ -154,6 +185,8 @@
 "Mods with a problem: %lld" = "Mods with a problem: %lld";
 "Show" = "Show";
 "Mods are ready" = "Mods are ready";
+"Mod updates: %lld" = "Mod updates: %lld";
+"On Nexus Mods, for mods you installed by hand." = "On Nexus Mods, for mods you installed by hand.";
 "Low Power Mode is on" = "Low Power Mode is on";
 "It slows the game down a lot. Turn it off while you play." = "It slows the game down a lot. Turn it off while you play.";
 "BannerlordML %@ is available" = "BannerlordML %@ is available";
@@ -193,7 +226,6 @@
 "With mods: %lld" = "With mods: %lld";
 "Leave it on" = "Leave it on";
 "Close" = "Close";
-"Stop" = "Stop";
 "Looking for the mod that crashes the game" = "Looking for the mod that crashes the game";
 "%@ crashes the game" = "%@ crashes the game";
 "The game starts with all your mods" = "The game starts with all your mods";
@@ -236,23 +268,23 @@
 /* ModsView */
 "On, in load order" = "On, in load order";
 "No mods are on in this profile." = "No mods are on in this profile.";
-"No mod matches your search." = "No mod matches your search.";
 "Not installed" = "Not installed";
-"Get it" = "Get it";
 "Remove from profile" = "Remove from profile";
 "Off" = "Off";
 "Libraries" = "Libraries";
 "Other mods are built on these. Leave them on." = "Other mods are built on these. Leave them on.";
 "Installing %@" = "Installing %@";
+"Search Nexus Mods without leaving the app" = "Search Nexus Mods without leaving the app";
 "Workshop" = "Workshop";
 "Opens Steam, where you can subscribe to mods" = "Opens Steam, where you can subscribe to mods";
 "Install…" = "Install…";
 "Install a file you downloaded. You can also drop it on the window." = "Install a file you downloaded. You can also drop it on the window.";
 "Two ways to add mods" = "Two ways to add mods";
 "Subscribe on the Steam Workshop. Steam downloads the mod and it appears here." = "Subscribe on the Steam Workshop. Steam downloads the mod and it appears here.";
-"Or download a mod from Nexus Mods and drop the file on this window." = "Or download a mod from Nexus Mods and drop the file on this window.";
+"Or get one from Nexus Mods. You can also drop any mod archive on this window." = "Or get one from Nexus Mods. You can also drop any mod archive on this window.";
 "Open the Workshop in Steam" = "Open the Workshop in Steam";
-"Open Nexus Mods" = "Open Nexus Mods";
+"Update to %@" = "Update to %@";
+"Opens the download on Nexus Mods and installs it once it is in your Downloads folder" = "Opens the download on Nexus Mods and installs it once it is in your Downloads folder";
 "Not confirmed for this version" = "Not confirmed for this version";
 "Open the mod's page" = "Open the mod's page";
 "Move to Trash" = "Move to Trash";
@@ -355,7 +387,6 @@
 "Bring Bannerlord to your Mac" = "Bring Bannerlord to your Mac";
 "You need the game in your Steam account. This app takes care of the rest." = "You need the game in your Steam account. This app takes care of the rest.";
 "Location: %@" = "Location: %@";
-"Change…" = "Change…";
 "%lld GB free. The rest of your Mac stays as it is." = "%lld GB free. The rest of your Mac stays as it is.";
 "Stopping" = "Stopping";
 "Stop watching" = "Stop watching";
@@ -364,10 +395,8 @@
 "Choose a disk formatted as APFS. exFAT and network drives cannot hold the game environment." = "Choose a disk formatted as APFS. exFAT and network drives cannot hold the game environment.";
 "Install Rosetta and continue" = "Install Rosetta and continue";
 "Continue anyway" = "Continue anyway";
-"Try again" = "Try again";
 "Install" = "Install";
 "Choose where to keep the game. It needs about 85 GB." = "Choose where to keep the game. It needs about 85 GB.";
-"Choose" = "Choose";
 "Show the Steam window" = "Show the Steam window";
 "Show the install question again" = "Show the install question again";
 "Steam sign-in" = "Steam sign-in";

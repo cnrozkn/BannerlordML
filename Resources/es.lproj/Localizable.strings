@@ -14,6 +14,8 @@
 /* AppModel */
 "Main campaign" = "Campaña principal";
 "Could not save the profile" = "No se ha podido guardar el perfil";
+"The Downloads folder could not be read" = "No se pudo leer la carpeta Descargas";
+"Drop the downloaded file on this window instead. You can allow access in System Settings, under Privacy & Security." = "Suelta el archivo descargado en esta ventana. Puedes permitir el acceso en Ajustes del Sistema, en Privacidad y seguridad.";
 "The mod list could not be saved" = "No se pudo guardar la lista de mods";
 "This is not a mod list" = "Esto no es una lista de mods";
 "The file is damaged, or was made for something else." = "El archivo está dañado o se creó para otra cosa.";
@@ -60,6 +62,29 @@
 "Starting the game now would stop the download. Wait until it finishes." = "Si inicias el juego ahora, se detendrá la descarga. Espera a que termine.";
 "The game environment is incomplete" = "El entorno del juego está incompleto";
 "Copy the report and open an issue, so it can be fixed." = "Copia el informe y abre una incidencia para que se pueda corregir.";
+
+/* FindView */
+"Find mods" = "Buscar mods";
+"Order" = "Orden";
+"Search Nexus Mods" = "Buscar en Nexus Mods";
+"Choose a mod and press download on its Nexus page. As soon as the file is in your Downloads folder, the app installs it." = "Elige un mod y pulsa descargar en su página de Nexus. En cuanto el archivo esté en tu carpeta Descargas, la app lo instala.";
+"Waiting for %@ in your Downloads folder" = "Esperando %@ en tu carpeta Descargas";
+"Stop" = "Detener";
+"Nexus Mods did not answer" = "Nexus Mods no respondió";
+"Check your connection, then try again." = "Comprueba tu conexión e inténtalo de nuevo.";
+"Try again" = "Reintentar";
+"No mod matches your search." = "Ningún mod coincide con la búsqueda.";
+"Try fewer or other words. Most mods have English names." = "Prueba con menos palabras o con otras. La mayoría de los mods tienen nombres en inglés.";
+"Show more" = "Mostrar más";
+"Most liked" = "Los más gustados";
+"Recently updated" = "Actualizados hace poco";
+"Newest" = "Los más nuevos";
+"Old. It may not work with today's game." = "Antiguo. Puede que no funcione con el juego actual.";
+"Installed" = "Instalado";
+"Get it" = "Conseguir";
+"Page" = "Página";
+"by %@" = "de %@";
+"%@ likes" = "%@ me gusta";
 
 /* HelpView */
 "Help" = "Ayuda";
@@ -122,10 +147,15 @@
 "Updates" = "Actualizaciones";
 "Look for new versions" = "Buscar versiones nuevas";
 "When the app opens, it asks GitHub for the number of the newest version. Nothing else." = "Al abrirse, la app pregunta a GitHub el número de la última versión. Nada más.";
+"Look for mod updates on Nexus" = "Buscar actualizaciones de mods en Nexus";
+"For mods installed by hand. Nexus Mods gets their numbers and the fingerprint of the files you install, not who you are." = "Para los mods instalados a mano. Nexus Mods recibe sus números y la huella de los archivos que instalas, no quién eres.";
 "Folders" = "Carpetas";
 "Game and mods" = "Juego y mods";
 "Mods installed by hand" = "Mods instalados a mano";
 "Save backups" = "Copias de partidas";
+"Downloads" = "Descargas";
+"Where your browser saves files. Mods from Nexus are picked up here." = "Donde tu navegador guarda los archivos. Los mods de Nexus se recogen aquí.";
+"Change…" = "Cambiar…";
 "About" = "Acerca de";
 "An independent fan project, not affiliated with TaleWorlds Entertainment or Valve. Mount & Blade and Bannerlord are trademarks of TaleWorlds Entertainment." = "Un proyecto independiente hecho por fans, sin relación con TaleWorlds Entertainment ni Valve. Mount & Blade y Bannerlord son marcas comerciales de TaleWorlds Entertainment.";
 "Remove" = "Eliminar";
@@ -134,6 +164,7 @@
 "Remove…" = "Eliminar…";
 "Remove the game from this Mac?" = "¿Eliminar el juego de este Mac?";
 "The space is free once you empty the Trash. Saves, settings and mod profiles stay, and come back if you install again." = "El espacio se libera al vaciar la Papelera. Las partidas, los ajustes y los perfiles de mods se quedan, y vuelven si lo instalas de nuevo.";
+"Choose" = "Elegir";
 
 /* HomeView */
 "No mods" = "Sin mods";
@@ -154,6 +185,8 @@
 "Mods with a problem: %lld" = "Mods con problemas: %lld";
 "Show" = "Mostrar";
 "Mods are ready" = "Los mods están listos";
+"Mod updates: %lld" = "Actualizaciones de mods: %lld";
+"On Nexus Mods, for mods you installed by hand." = "En Nexus Mods, para los mods que instalaste a mano.";
 "Low Power Mode is on" = "El modo de bajo consumo está activado";
 "It slows the game down a lot. Turn it off while you play." = "Ralentiza mucho el juego. Desactívalo mientras juegas.";
 "BannerlordML %@ is available" = "BannerlordML %@ está disponible";
@@ -193,7 +226,6 @@
 "With mods: %lld" = "Con mods: %lld";
 "Leave it on" = "Dejarlo activado";
 "Close" = "Cerrar";
-"Stop" = "Detener";
 "Looking for the mod that crashes the game" = "Buscando el mod que cierra el juego";
 "%@ crashes the game" = "%@ hace que el juego se cierre";
 "The game starts with all your mods" = "El juego arranca con todos tus mods";
@@ -236,23 +268,23 @@
 /* ModsView */
 "On, in load order" = "Activados, en orden de carga";
 "No mods are on in this profile." = "No hay mods activados en este perfil.";
-"No mod matches your search." = "Ningún mod coincide con la búsqueda.";
 "Not installed" = "No instalados";
-"Get it" = "Conseguir";
 "Remove from profile" = "Quitar del perfil";
 "Off" = "Desactivados";
 "Libraries" = "Bibliotecas";
 "Other mods are built on these. Leave them on." = "Otros mods se basan en estas. Déjalas activadas.";
 "Installing %@" = "Instalando %@";
+"Search Nexus Mods without leaving the app" = "Buscar en Nexus Mods sin salir de la app";
 "Workshop" = "Workshop";
 "Opens Steam, where you can subscribe to mods" = "Abre Steam, donde puedes suscribirte a mods";
 "Install…" = "Instalar…";
 "Install a file you downloaded. You can also drop it on the window." = "Instala un archivo que hayas descargado. También puedes soltarlo en la ventana.";
 "Two ways to add mods" = "Dos formas de añadir mods";
 "Subscribe on the Steam Workshop. Steam downloads the mod and it appears here." = "Suscríbete en Steam Workshop. Steam descarga el mod y aparece aquí.";
-"Or download a mod from Nexus Mods and drop the file on this window." = "O descarga un mod de Nexus Mods y suelta el archivo en esta ventana.";
+"Or get one from Nexus Mods. You can also drop any mod archive on this window." = "O consigue uno en Nexus Mods. También puedes soltar cualquier archivo de mod en esta ventana.";
 "Open the Workshop in Steam" = "Abrir el Workshop en Steam";
-"Open Nexus Mods" = "Abrir Nexus Mods";
+"Update to %@" = "Actualizar a %@";
+"Opens the download on Nexus Mods and installs it once it is in your Downloads folder" = "Abre la descarga en Nexus Mods y la instala en cuanto está en tu carpeta Descargas";
 "Not confirmed for this version" = "Sin confirmar para esta versión";
 "Open the mod's page" = "Abrir la página del mod";
 "Move to Trash" = "Trasladar a la Papelera";
@@ -355,7 +387,6 @@
 "Bring Bannerlord to your Mac" = "Lleva Bannerlord a tu Mac";
 "You need the game in your Steam account. This app takes care of the rest." = "Necesitas tener el juego en tu cuenta de Steam. Esta app se encarga del resto.";
 "Location: %@" = "Ubicación: %@";
-"Change…" = "Cambiar…";
 "%lld GB free. The rest of your Mac stays as it is." = "%lld GB libres. El resto de tu Mac se queda como está.";
 "Stopping" = "Deteniendo";
 "Stop watching" = "Dejar de seguir";
@@ -364,10 +395,8 @@
 "Choose a disk formatted as APFS. exFAT and network drives cannot hold the game environment." = "Elige un disco con formato APFS. Los discos exFAT y las unidades de red no pueden contener el entorno del juego.";
 "Install Rosetta and continue" = "Instalar Rosetta y continuar";
 "Continue anyway" = "Continuar de todos modos";
-"Try again" = "Reintentar";
 "Install" = "Instalar";
 "Choose where to keep the game. It needs about 85 GB." = "Elige dónde guardar el juego. Necesita unos 85 GB.";
-"Choose" = "Elegir";
 "Show the Steam window" = "Mostrar la ventana de Steam";
 "Show the install question again" = "Volver a mostrar el aviso de instalación";
 "Steam sign-in" = "Inicio de sesión en Steam";

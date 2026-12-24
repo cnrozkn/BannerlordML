@@ -14,6 +14,8 @@
 /* AppModel */
 "Main campaign" = "主战役";
 "Could not save the profile" = "无法存储配置方案";
+"The Downloads folder could not be read" = "无法读取“下载”文件夹";
+"Drop the downloaded file on this window instead. You can allow access in System Settings, under Privacy & Security." = "请将下载的文件拖到此窗口。你可以在“系统设置”的“隐私与安全性”中允许访问。";
 "The mod list could not be saved" = "无法保存模组列表";
 "This is not a mod list" = "这不是模组列表";
 "The file is damaged, or was made for something else." = "文件已损坏，或用于其他用途。";
@@ -60,6 +62,29 @@
 "Starting the game now would stop the download. Wait until it finishes." = "现在启动游戏会中断下载。请等待下载完成。";
 "The game environment is incomplete" = "游戏环境不完整";
 "Copy the report and open an issue, so it can be fixed." = "请拷贝报告并提交议题，以便修复此问题。";
+
+/* FindView */
+"Find mods" = "查找模组";
+"Order" = "排序";
+"Search Nexus Mods" = "搜索 Nexus Mods";
+"Choose a mod and press download on its Nexus page. As soon as the file is in your Downloads folder, the app installs it." = "选择一个模组，然后在它的 Nexus 页面上点按下载。文件一进入“下载”文件夹，App 就会安装它。";
+"Waiting for %@ in your Downloads folder" = "正在“下载”文件夹中等待 %@";
+"Stop" = "停止";
+"Nexus Mods did not answer" = "Nexus Mods 没有响应";
+"Check your connection, then try again." = "请检查网络连接，然后重试。";
+"Try again" = "重试";
+"No mod matches your search." = "没有符合搜索条件的模组。";
+"Try fewer or other words. Most mods have English names." = "请减少关键词或换用其他词。大多数模组的名称是英文。";
+"Show more" = "显示更多";
+"Most liked" = "最受欢迎";
+"Recently updated" = "最近更新";
+"Newest" = "最新";
+"Old. It may not work with today's game." = "较旧，可能无法在当前版本的游戏中运行。";
+"Installed" = "已安装";
+"Get it" = "获取";
+"Page" = "页面";
+"by %@" = "作者：%@";
+"%@ likes" = "%@ 个赞";
 
 /* HelpView */
 "Help" = "帮助";
@@ -122,10 +147,15 @@
 "Updates" = "更新";
 "Look for new versions" = "检查新版本";
 "When the app opens, it asks GitHub for the number of the newest version. Nothing else." = "打开 App 时，它只会向 GitHub 询问最新版本号，不做其他事。";
+"Look for mod updates on Nexus" = "在 Nexus 上检查模组更新";
+"For mods installed by hand. Nexus Mods gets their numbers and the fingerprint of the files you install, not who you are." = "适用于手动安装的模组。Nexus Mods 会收到模组编号和你所安装文件的指纹，但不会知道你是谁。";
 "Folders" = "文件夹";
 "Game and mods" = "游戏和模组";
 "Mods installed by hand" = "手动安装的模组";
 "Save backups" = "存档备份";
+"Downloads" = "下载";
+"Where your browser saves files. Mods from Nexus are picked up here." = "浏览器保存文件的位置。来自 Nexus 的模组会从这里取用。";
+"Change…" = "更改…";
 "About" = "关于";
 "An independent fan project, not affiliated with TaleWorlds Entertainment or Valve. Mount & Blade and Bannerlord are trademarks of TaleWorlds Entertainment." = "独立的爱好者项目，与 TaleWorlds Entertainment 和 Valve 无关联。Mount & Blade 和 Bannerlord 是 TaleWorlds Entertainment 的商标。";
 "Remove" = "移除";
@@ -134,6 +164,7 @@
 "Remove…" = "移除…";
 "Remove the game from this Mac?" = "要从这台 Mac 移除游戏吗？";
 "The space is free once you empty the Trash. Saves, settings and mod profiles stay, and come back if you install again." = "清倒废纸篓后空间才会释放。存档、设置和模组配置会保留，重新安装后会恢复。";
+"Choose" = "选取";
 
 /* HomeView */
 "No mods" = "没有模组";
@@ -154,6 +185,8 @@
 "Mods with a problem: %lld" = "有问题的模组：%lld";
 "Show" = "查看";
 "Mods are ready" = "模组已就绪";
+"Mod updates: %lld" = "模组更新：%lld";
+"On Nexus Mods, for mods you installed by hand." = "来自 Nexus Mods，适用于你手动安装的模组。";
 "Low Power Mode is on" = "低电量模式已打开";
 "It slows the game down a lot. Turn it off while you play." = "它会让游戏变慢很多。玩游戏时请将其关闭。";
 "BannerlordML %@ is available" = "BannerlordML %@ 已发布";
@@ -193,7 +226,6 @@
 "With mods: %lld" = "启用的模组：%lld";
 "Leave it on" = "保持启用";
 "Close" = "关闭";
-"Stop" = "停止";
 "Looking for the mod that crashes the game" = "正在查找导致游戏崩溃的模组";
 "%@ crashes the game" = "%@ 导致游戏崩溃";
 "The game starts with all your mods" = "启用所有模组时游戏可以启动";
@@ -236,23 +268,23 @@
 /* ModsView */
 "On, in load order" = "已启用（按加载顺序）";
 "No mods are on in this profile." = "此配置方案中没有启用任何模组。";
-"No mod matches your search." = "没有符合搜索条件的模组。";
 "Not installed" = "未安装";
-"Get it" = "获取";
 "Remove from profile" = "从配置方案中移除";
 "Off" = "已停用";
 "Libraries" = "前置库";
 "Other mods are built on these. Leave them on." = "其他模组依赖这些内容，请保持启用。";
 "Installing %@" = "正在安装 %@";
+"Search Nexus Mods without leaving the app" = "无需离开 App 即可搜索 Nexus Mods";
 "Workshop" = "创意工坊";
 "Opens Steam, where you can subscribe to mods" = "打开 Steam，在其中订阅模组";
 "Install…" = "安装…";
 "Install a file you downloaded. You can also drop it on the window." = "安装下载好的文件。你也可以将其拖到窗口上。";
 "Two ways to add mods" = "添加模组的两种方式";
 "Subscribe on the Steam Workshop. Steam downloads the mod and it appears here." = "在 Steam 创意工坊订阅。Steam 下载模组后，它会显示在这里。";
-"Or download a mod from Nexus Mods and drop the file on this window." = "或者从 Nexus Mods 下载模组，再将文件拖到此窗口。";
+"Or get one from Nexus Mods. You can also drop any mod archive on this window." = "或者从 Nexus Mods 获取。你也可以将任何模组压缩包拖到此窗口。";
 "Open the Workshop in Steam" = "在 Steam 中打开创意工坊";
-"Open Nexus Mods" = "打开 Nexus Mods";
+"Update to %@" = "更新到 %@";
+"Opens the download on Nexus Mods and installs it once it is in your Downloads folder" = "在 Nexus Mods 上打开下载，文件进入“下载”文件夹后即会安装";
 "Not confirmed for this version" = "尚未确认兼容此版本";
 "Open the mod's page" = "打开模组页面";
 "Move to Trash" = "移到废纸篓";
@@ -355,7 +387,6 @@
 "Bring Bannerlord to your Mac" = "在 Mac 上玩 Bannerlord";
 "You need the game in your Steam account. This app takes care of the rest." = "只需你的 Steam 账户中拥有这款游戏，其余的交给本 App。";
 "Location: %@" = "位置：%@";
-"Change…" = "更改…";
 "%lld GB free. The rest of your Mac stays as it is." = "可用空间 %lld GB。Mac 上的其他内容保持原样。";
 "Stopping" = "正在停止";
 "Stop watching" = "停止监视";
@@ -364,10 +395,8 @@
 "Choose a disk formatted as APFS. exFAT and network drives cannot hold the game environment." = "请选取 APFS 格式的磁盘。exFAT 和网络驱动器无法存放游戏环境。";
 "Install Rosetta and continue" = "安装 Rosetta 并继续";
 "Continue anyway" = "仍要继续";
-"Try again" = "重试";
 "Install" = "安装";
 "Choose where to keep the game. It needs about 85 GB." = "选取游戏的存放位置。需要约 85 GB 空间。";
-"Choose" = "选取";
 "Show the Steam window" = "显示 Steam 窗口";
 "Show the install question again" = "重新显示安装提示";
 "Steam sign-in" = "登录 Steam";

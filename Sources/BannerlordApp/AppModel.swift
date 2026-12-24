@@ -5,7 +5,7 @@ import BannerlordKit
 @MainActor @Observable
 final class AppModel {
     enum Phase: Equatable { case idle, starting(Engine.Step?), running }
-    enum Page: String, Hashable, CaseIterable { case home, mods, saves, performance, help, settings }
+    enum Page: String, Hashable, CaseIterable { case home, mods, find, saves, performance, help, settings }
     enum Fix { case steam, quitSteamForMac, downloads, report }
     struct Notice: Identifiable { let id = UUID(); var title: String; var text = ""; var fix: Fix? }
 
@@ -30,6 +30,15 @@ final class AppModel {
     private(set) var cheats: Bool?
     private(set) var isLowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
     @ObservationIgnored private var bannerColors: [Int: UInt32] = [:]
+    /// Where mods installed by hand came from, which of them have a newer file, and which downloads are on their way.
+    private(set) var links: [String: NexusLink] = [:]
+    private(set) var modUpdates: [String: Nexus.File] = [:]
+    private(set) var awaited: [Int: (name: String, since: Date)] = [:]
+    var watchNexus = UserDefaults.standard.object(forKey: "watchNexus") as? Bool ?? true { didSet { UserDefaults.standard.set(watchNexus, forKey: "watchNexus"); if !watchNexus { modUpdates = [:] } else { Task { await lookForModUpdates() } } } }
+    /// Where the browser saves files.
+    var downloadsFolder = UserDefaults.standard.string(forKey: "downloadsFolder").map { URL(fileURLWithPath: $0) } ?? FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0] { didSet { UserDefaults.standard.set(downloadsFolder.path, forKey: "downloadsFolder") } }
+    let nexus = Nexus(appVersion: AppModel.version)
+    @ObservationIgnored private var downloads: Task<Void, Never>?
     /// The search for a crashing mod, while it runs and until its answer is put away.
     struct Hunt: Equatable { var expected: Int; var start = 0; var testing = 0; var outcome: CrashHunt.Outcome?; var failure: String? }
     private(set) var hunt: Hunt?
@@ -55,7 +64,7 @@ final class AppModel {
             ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appending(path: "Resources/engine.sh")
         engine = Engine(paths: paths, script: script)
         setup = SetupModel(paths: paths, engine: engine, script: script.deletingLastPathComponent().appending(path: "setup.sh"))
-        store = ProfileStore.load(paths, defaultName: L("Main campaign"))
+        store = ProfileStore.load(paths, defaultName: L("Main campaign")); links = NexusLink.load(paths)
         let screen = NSScreen.screens.first   // the one with the menu bar: the game opens there
         mac = .current(displayWidth: Int(screen?.frame.width ?? 1440), displayHeight: Int(screen?.frame.height ?? 900), refreshRate: screen?.maximumFramesPerSecond ?? 60)
         reload()
@@ -118,6 +127,53 @@ final class AppModel {
         store.active.enabled = enabled.filter { !ids.contains($0) } + ids; changed()
     }
 
+    // MARK: Nexus Mods
+
+    /// Opens the mod's files in the browser and waits for the download to appear. Nexus asks people to download on its own site.
+    func getFromNexus(_ mod: Int, name: String) {
+        NSWorkspace.shared.open(Nexus.filesPage(mod)); awaited[mod] = (name, Date().addingTimeInterval(-2)); watchDownloads()
+    }
+    func stopWaiting(_ mod: Int) { awaited[mod] = nil }
+    func isInstalled(_ mod: Nexus.Mod) -> Bool { library.mods.contains { nexusID($0) == mod.modId || SaveFile.key($0.name) == SaveFile.key(mod.name) } }
+    func nexusID(_ mod: ModInfo) -> Int? { links[mod.id]?.mod ?? Nexus.modID(page: mod.url) }
+    func updateFromNexus(_ mod: ModInfo) { if let id = nexusID(mod) { getFromNexus(id, name: mod.name) } }
+
+    private func watchDownloads() {
+        guard downloads == nil else { return }; let folder = downloadsFolder
+        downloads = Task {
+            defer { downloads = nil }
+            var sizes: [URL: Int] = [:]
+            while !awaited.isEmpty, !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1.5))
+                for (mod, wait) in awaited {
+                    if Date().timeIntervalSince(wait.since) > 3600 { awaited[mod] = nil; continue }
+                    let found: URL?
+                    do { found = try await Task.detached { try Nexus.arrival(of: mod, in: folder, since: wait.since) }.value }
+                    catch { awaited = [:]; notice = Notice(title: L("The Downloads folder could not be read"), text: L("Drop the downloaded file on this window instead. You can allow access in System Settings, under Privacy & Security.")); return }
+                    guard let file = found, let size = (try? file.resourceValues(forKeys: [.fileSizeKey]))?.fileSize else { continue }
+                    guard sizes[file] == size else { sizes[file] = size; continue }        // still growing, or just seen
+                    guard phase == .idle, installing == nil else { continue }               // after the game, or after the mod before it
+                    awaited[mod] = nil; install([file])
+                }
+            }
+        }
+    }
+
+    /// Notes which Nexus file these came from: by its fingerprint, else by the number in its name.
+    private func remember(_ file: URL, _ mods: [ModInfo]) async {
+        var link = Nexus.modID(fileName: file.lastPathComponent).map { NexusLink(mod: $0) }
+        if watchNexus, !file.hasDirectoryPath, let md5 = await Task.detached(operation: { try? Nexus.md5(file) }).value, let known = try? await nexus.recognize(md5: md5), let id = known.modId { link = NexusLink(mod: id, file: known.fileId, date: known.date) }
+        for m in mods { links[m.id] = link }; try? NexusLink.save(links, paths)
+    }
+
+    /// Only for mods installed by hand: Steam updates its own.
+    func lookForModUpdates() async {
+        guard watchNexus, setup.isReady else { return }
+        let mine = library.mods.filter { $0.source == .manual && !$0.isLibrary }.compactMap { m in nexusID(m).map { (m, links[m.id] ?? NexusLink(mod: $0)) } }
+        guard !mine.isEmpty, let files = try? await nexus.files(of: mine.map(\.1.mod)) else { if mine.isEmpty { modUpdates = [:] }; return }
+        modUpdates = mine.reduce(into: [:]) { all, m in if let list = files[m.1.mod], let new = Nexus.newer(than: m.1, version: m.0.version, in: list) { all[m.0.id] = new } }
+    }
+
     // MARK: Banners
 
     /// The profile's banner, in the colours the clan really has. A profile named after a character belongs to that campaign.
@@ -127,12 +183,12 @@ final class AppModel {
     // MARK: Shared lists
 
     func shareList() {
-        let list = SharedList(name: store.active.name, library: library, order: plan.order), panel = NSSavePanel()
+        let list = SharedList(name: store.active.name, library: library, order: plan.order, links: links), panel = NSSavePanel()
         panel.nameFieldStringValue = store.active.name.replacingOccurrences(of: "/", with: "-") + "." + SharedList.fileExtension
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do { try list.data().write(to: url, options: .atomic) } catch { notice = Notice(title: L("The mod list could not be saved"), text: error.localizedDescription) }
     }
-    func copyList() { copy(SharedList(name: store.active.name, library: library, order: plan.order).text) }
+    func copyList() { copy(SharedList(name: store.active.name, library: library, order: plan.order, links: links).text) }
     func openList() {
         let panel = NSOpenPanel(); panel.allowedContentTypes = UTType(filenameExtension: SharedList.fileExtension).map { [$0] } ?? []
         if panel.runModal() == .OK, let url = panel.url { openList(url) }
@@ -177,9 +233,11 @@ final class AppModel {
                     let p = paths, items = try await Task.detached { try ModInstaller(p).install(file) }.value
                     await refresh()
                     for item in items { set(item.mod, on: true); done.append(item.replaced ? L("%@ (updated)", item.mod.name) : item.mod.name) }
+                    await remember(file, items.map(\.mod))
                 } catch { failed.append("\(file.lastPathComponent): \(explain(error))") }
             }
             installing = nil
+            await lookForModUpdates()
             if !failed.isEmpty { notice = Notice(title: L("Some files were not installed"), text: failed.joined(separator: "\n")) }
             else if !done.isEmpty { notice = Notice(title: L("Installed and turned on"), text: done.joined(separator: "\n")) }
         }
@@ -188,7 +246,7 @@ final class AppModel {
 
     func remove(_ mod: ModInfo) {
         guard phase == .idle else { return }
-        do { try ModInstaller(paths).remove(mod); store.profiles.indices.forEach { i in store.profiles[i].enabled.removeAll { $0 == mod.id } }; reload(); changed() }
+        do { try ModInstaller(paths).remove(mod); store.profiles.indices.forEach { i in store.profiles[i].enabled.removeAll { $0 == mod.id } }; links[mod.id] = nil; modUpdates[mod.id] = nil; try? NexusLink.save(links, paths); reload(); changed() }
         catch { notice = Notice(title: L("Could not remove it"), text: explain(error)) }
     }
 
@@ -325,6 +383,7 @@ final class AppModel {
     /// Asks once when the app opens, then once a day.
     func watchReleases() async {
         while !Task.isCancelled {
+            await lookForModUpdates()
             if lookForReleases { release = await AppRelease.latest(Links.latestRelease, newerThan: Self.version) }
             try? await Task.sleep(for: .seconds(86_400))
         }

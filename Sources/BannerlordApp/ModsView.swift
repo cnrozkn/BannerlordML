@@ -27,6 +27,7 @@ struct ModsView: View {
                                 HStack(spacing: 10) {
                                     Text(want.map { "\($0.name) \($0.version)" } ?? id).foregroundStyle(Color.muted); Spacer()
                                     if let item = want?.workshop { Button(L("Get it")) { model.openSteam(item: item) }.disabled(model.phase != .idle) }
+                                    else if let page = want?.page, let mod = Nexus.modID(page: page) { Button(L("Get it")) { model.getFromNexus(mod, name: want?.name ?? id) }.disabled(model.awaited[mod] != nil) }
                                     else if let page = want?.page { Link(L("Get it"), destination: page).foregroundStyle(Color.brass) }
                                     Button(L("Remove from profile")) { model.forget(id) }
                                 }
@@ -52,6 +53,7 @@ struct ModsView: View {
             Text(L("Mods")).font(.title(28)).accessibilityAddTraits(.isHeader)
             Spacer()
             if let file = model.installing { ProgressView().controlSize(.small); Text(L("Installing %@", file)).foregroundStyle(Color.muted).lineLimit(1) }
+            Button { model.page = .find } label: { Label("Nexus", systemImage: "sparkle.magnifyingglass") }.help(L("Search Nexus Mods without leaving the app"))
             Button { model.openSteam() } label: { Label(L("Workshop"), systemImage: "bag") }.help(L("Opens Steam, where you can subscribe to mods"))
             Button { model.chooseArchive() } label: { Label(L("Install…"), systemImage: "plus") }.help(L("Install a file you downloaded. You can also drop it on the window."))
         }.fixedSize(horizontal: false, vertical: true); SearchField(text: $search) }.padding(.horizontal, 24).padding(.top, 30).padding(.bottom, 14)
@@ -61,8 +63,8 @@ struct ModsView: View {
         VStack(alignment: .leading, spacing: 14) {
             Text(L("Two ways to add mods")).font(.title(22))
             Text(L("Subscribe on the Steam Workshop. Steam downloads the mod and it appears here.")).foregroundStyle(Color.muted)
-            Text(L("Or download a mod from Nexus Mods and drop the file on this window.")).foregroundStyle(Color.muted)
-            HStack { Button(L("Open the Workshop in Steam")) { model.openSteam() }.buttonStyle(.borderedProminent); Link(L("Open Nexus Mods"), destination: URL(string: "https://www.nexusmods.com/mountandblade2bannerlord")!).foregroundStyle(Color.brass) }.controlSize(.large).padding(.top, 4)
+            Text(L("Or get one from Nexus Mods. You can also drop any mod archive on this window.")).foregroundStyle(Color.muted)
+            HStack { Button(L("Open the Workshop in Steam")) { model.openSteam() }.buttonStyle(.borderedProminent); Button(L("Search Nexus Mods")) { model.page = .find } }.controlSize(.large).padding(.top, 4)
         }.frame(maxWidth: 460, maxHeight: .infinity, alignment: .leading).padding(24)
     }
 }
@@ -78,6 +80,10 @@ struct ModRow: View {
                 Text(mod.version + ", " + mod.sourceText).font(.callout).foregroundStyle(Color.muted)
             }
             Spacer(minLength: 8)
+            if let new = model.modUpdates[mod.id] {
+                if let id = model.nexusID(mod), model.awaited[id] != nil { ProgressView().controlSize(.small) }
+                else { Button(L("Update to %@", new.version)) { model.updateFromNexus(mod) }.controlSize(.small).help(L("Opens the download on Nexus Mods and installs it once it is in your Downloads folder")) }
+            }
             if let issue = model.issues(mod).max(by: { $0.weight < $1.weight }) { Label(issue.short(model), systemImage: issue.symbol).font(.callout).foregroundStyle(issue.color).lineLimit(1) }
             else if model.toWatch.contains(mod) { Label(L("Not confirmed for this version"), systemImage: "questionmark.circle").font(.callout).foregroundStyle(Color.caution).lineLimit(1) }
         }.padding(.vertical, 4).alignmentGuide(.listRowSeparatorLeading) { _ in 0 }.contextMenu { ModActions(mod: mod) }
@@ -88,7 +94,7 @@ struct ModActions: View {
     @Environment(AppModel.self) private var model
     let mod: ModInfo
     var body: some View {
-        if let url = mod.pageURL { Link(L("Open the mod's page"), destination: url) }
+        if let url = mod.source == .manual ? model.nexusID(mod).map(Nexus.page) ?? mod.pageURL : mod.pageURL { Link(L("Open the mod's page"), destination: url) }
         Button(L("Show in Finder")) { model.reveal(mod.folder) }
         if mod.source == .manual { Button(L("Move to Trash"), role: .destructive) { model.remove(mod) }.disabled(model.phase != .idle) }
         else if case let .workshop(item) = mod.source { Button(L("Open in Steam to unsubscribe")) { model.openSteam(item: item) } }
