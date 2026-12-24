@@ -18,8 +18,11 @@ steam_running()  { server_running && wine tasklist 2>/dev/null | LC_ALL=C grep -
 game_running()   { pgrep -f 'Win64_Shipping_Client.(Bannerlord(\.BLSE\.[A-Za-z]+)?|TaleWorlds\.MountAndBlade\.Launcher)\.exe' >/dev/null 2>&1; }
 # Programs of this environment that outlived its server. They never end by themselves and keep the processor busy.
 # ps shows the same C:\ paths for every Wine setup, so they are told apart by the server folder they have open.
+# One that was still starting has no such folder yet, but its command still names our runtime. Only asked once the server is gone.
 leftovers() {
-  local id all; id=$(printf 'server-%x-%x' $(stat -f '%d %i' "$WINEPREFIX" 2>/dev/null)); all=$(pgrep -u $UID -f '\.exe' | paste -sd, -)
+  local id all p c
+  ps -xww -o pid=,command= | while read -r p c; do [[ "$c" == "$RUNTIME/"*bin/wine\ * ]] && print -r -- "$p"; done
+  id=$(printf 'server-%x-%x' $(stat -f '%d %i' "$WINEPREFIX" 2>/dev/null)); all=$(pgrep -u $UID -f '\.exe' | paste -sd, -)
   [ -n "$all" ] || return 0
   lsof -n -P -w -Fpn -p "$all" 2>/dev/null | awk -v id="/$id/" '/^p/ {p=substr($0,2)} /^n/ && index($0,id) && !seen[p]++ {print p}'
 }

@@ -98,7 +98,7 @@ case "${1:-}" in
   update)  game_running && exit 10; start_steam window "steam://open/downloads" ;;
   verify)  game_running && exit 10; start_steam window "steam://validate/$APPID" ;;
   install) game_running && exit 10; start_steam window "steam://install/$APPID" ;;
-  close)   for exe in Bannerlord.BLSE.Standalone.exe Bannerlord.exe; do wine taskkill /f /im "$exe" >/dev/null 2>&1 || true; done ;;
+  close)   wine taskkill /f /im Bannerlord.BLSE.Standalone.exe /im Bannerlord.exe >/dev/null 2>&1 || true ;;   # one call: a second one would start while the first one's end stops the server, and hang
   stop)    game_running && exit 10; stop_wine ;;
   status)
     steam_running && echo "steam=$(mode)" || echo "steam=off"
