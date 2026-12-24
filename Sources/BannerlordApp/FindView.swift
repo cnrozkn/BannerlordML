@@ -87,6 +87,7 @@ private struct Results<Item: Identifiable & Sendable, Row: View, Help: View>: Vi
 /// Picture, name, facts and a warning; the buttons differ per site.
 private struct FoundMod<Buttons: View>: View {
     let picture: URL?, name: String, facts: String, warning: String?, summary: String
+    var note: String?
     @ViewBuilder let buttons: Buttons
     var body: some View {
         HStack(alignment: .top, spacing: 16) {
@@ -96,6 +97,7 @@ private struct FoundMod<Buttons: View>: View {
                 Text(name).font(.body.weight(.semibold)).lineLimit(2)
                 Text(facts).font(.callout).foregroundStyle(Color.muted)
                 if let warning { Label(warning, systemImage: "clock.badge.exclamationmark").font(.callout).foregroundStyle(Color.caution) }
+                if let note { Label(note, systemImage: "plus.circle.fill").font(.callout).foregroundStyle(Color.good).fixedSize(horizontal: false, vertical: true) }
                 if !summary.isEmpty { Text(summary).foregroundStyle(Color.muted).lineLimit(2).padding(.top, 1) }
             }.frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .trailing, spacing: 8) { buttons }.fixedSize()
@@ -109,7 +111,7 @@ private struct WorkshopRow: View {
     let mod: Workshop.Mod
     var body: some View {
         let mine = model.library.mods.first { $0.source == .workshop(mod.id) }, behind = mod.isBehind(model.library.gameVersion)
-        FoundMod(picture: mod.preview, name: mod.title, facts: facts(behind), warning: behind ? L("Built for %@", mod.newest?.short ?? "") : FoundMod<EmptyView>.old(mod.updated), summary: mod.summary) {
+        FoundMod(picture: mod.preview, name: mod.title, facts: facts(behind), warning: behind ? L("Built for %@", mod.newest?.short ?? "") : FoundMod<EmptyView>.old(mod.updated), summary: mod.summary, note: model.cameAlong[mod.id].map { L("Came with it: %@", $0.joined(separator: ", ")) }) {
             if let change = model.changing[mod.id] { HStack(spacing: 8) { ProgressView().controlSize(.small); Text(change == .add ? L("Adding") : L("Removing")).foregroundStyle(Color.muted) } }
             else if let mine {
                 Label(L("Installed"), systemImage: "checkmark.circle.fill").foregroundStyle(Color.good).font(.callout)

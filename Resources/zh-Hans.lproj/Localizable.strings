@@ -467,3 +467,31 @@
 "The map ran at %lld FPS" = "地图以 %lld FPS 运行";
 "With up to %1$lld soldiers instead of %2$lld they should run smoother." = "将士兵上限从 %2$lld 减到 %1$lld，战斗应该会更流畅。";
 "Your Mac has power to spare" = "你的 Mac 还有余力";
+
+/* Chronicle, going back */
+"%@ gold" = "%@ 金币";
+"%@ troops" = "%@ 名士兵";
+"%@. If something breaks, go back to the earlier version in Mods." = "%@。如果出现问题，请在“模组”中返回之前的版本。";
+"Came with it: %@" = "一起添加的：%@";
+"Campaign" = "战役";
+"Chronicle" = "编年史";
+"Day %1$lld to %2$lld" = "第 %1$lld 天到第 %2$lld 天";
+"Money" = "金币";
+"Gold, troops and fiefs are drawn here, day by day." = "金币、士兵和领地会在这里逐日绘制。";
+"Fiefs" = "领地";
+"Go back to %@" = "返回 %@";
+"Pinned" = "已固定";
+"Mods updated by Steam: %lld" = "Steam 更新的模组：%lld";
+"Remove %@?" = "要移除 %@ 吗？";
+"Save as picture…" = "存储为图片…";
+"Saves made with this mod: %1$lld, the newest from %2$@. They may not open without it." = "使用此模组的存档：%1$lld 个，最新的是 %2$@。没有它可能无法打开。";
+"Steam updated it since your last session. If it makes trouble, go back." = "上次游玩之后 Steam 更新了它。如果有问题，请返回之前的版本。";
+"The earlier version could not be put back" = "无法恢复之前的版本";
+"The picture could not be saved" = "无法存储图片";
+"Troops" = "士兵";
+"Updated" = "已更新";
+"Updated since your last good session: %@" = "上次正常游玩之后更新的：%@";
+"Use Steam's version" = "使用 Steam 的版本";
+"You are using %1$@. Steam has %2$@." = "你在使用 %1$@，Steam 上是 %2$@。";
+"Your chronicle starts with your next saves" = "编年史从你接下来的存档开始";
+"first fief" = "第一块领地";

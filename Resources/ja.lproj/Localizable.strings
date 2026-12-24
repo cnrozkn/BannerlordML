@@ -467,3 +467,31 @@
 "The map ran at %lld FPS" = "マップは%lld FPSで動きました";
 "With up to %1$lld soldiers instead of %2$lld they should run smoother." = "兵士を最大%2$lld人から%1$lld人に減らすと、よりなめらかに動くはずです。";
 "Your Mac has power to spare" = "Macの性能にまだ余裕があります";
+
+/* Chronicle, going back */
+"%@ gold" = "%@ゴールド";
+"%@ troops" = "兵士%@人";
+"%@. If something breaks, go back to the earlier version in Mods." = "%@。問題が起きたら、Modのページで前のバージョンに戻せます。";
+"Came with it: %@" = "一緒に追加: %@";
+"Campaign" = "キャンペーン";
+"Chronicle" = "年代記";
+"Day %1$lld to %2$lld" = "%1$lld日目から%2$lld日目";
+"Money" = "ゴールド";
+"Gold, troops and fiefs are drawn here, day by day." = "ゴールド、兵士、領土の移り変わりが、ここに日ごとに描かれます。";
+"Fiefs" = "領土";
+"Go back to %@" = "%@に戻す";
+"Pinned" = "固定中";
+"Mods updated by Steam: %lld" = "Steamが更新したMod: %lld";
+"Remove %@?" = "%@を削除しますか?";
+"Save as picture…" = "画像として保存…";
+"Saves made with this mod: %1$lld, the newest from %2$@. They may not open without it." = "このModを使ったセーブ: %1$lld件、最新は%2$@。Modがないと開けないことがあります。";
+"Steam updated it since your last session. If it makes trouble, go back." = "前回のプレイ以降にSteamが更新しました。問題があれば元に戻せます。";
+"The earlier version could not be put back" = "前のバージョンに戻せませんでした";
+"The picture could not be saved" = "画像を保存できませんでした";
+"Troops" = "兵士";
+"Updated" = "更新済み";
+"Updated since your last good session: %@" = "前回問題なく遊べたとき以降の更新: %@";
+"Use Steam's version" = "Steamのバージョンを使う";
+"You are using %1$@. Steam has %2$@." = "使用中は%1$@、Steam側は%2$@です。";
+"Your chronicle starts with your next saves" = "年代記は次のセーブから始まります";
+"first fief" = "最初の領土";

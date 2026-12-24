@@ -467,3 +467,31 @@
 "The map ran at %lld FPS" = "La carte tournait à %lld FPS";
 "With up to %1$lld soldiers instead of %2$lld they should run smoother." = "Avec %1$lld soldats au maximum au lieu de %2$lld, elles devraient être plus fluides.";
 "Your Mac has power to spare" = "Votre Mac a de la puissance en réserve";
+
+/* Chronicle, going back */
+"%@ gold" = "%@ pièces d’or";
+"%@ troops" = "%@ soldats";
+"%@. If something breaks, go back to the earlier version in Mods." = "%@. En cas de problème, revenez à la version précédente dans Mods.";
+"Came with it: %@" = "Ajouté avec lui : %@";
+"Campaign" = "Campagne";
+"Chronicle" = "Chronique";
+"Day %1$lld to %2$lld" = "Du jour %1$lld au jour %2$lld";
+"Money" = "Or";
+"Gold, troops and fiefs are drawn here, day by day." = "L’or, les troupes et les fiefs sont tracés ici, jour après jour.";
+"Fiefs" = "Fiefs";
+"Go back to %@" = "Revenir à %@";
+"Pinned" = "Épinglé";
+"Mods updated by Steam: %lld" = "Mods mis à jour par Steam : %lld";
+"Remove %@?" = "Supprimer %@ ?";
+"Save as picture…" = "Enregistrer comme image…";
+"Saves made with this mod: %1$lld, the newest from %2$@. They may not open without it." = "Sauvegardes faites avec ce mod : %1$lld, la plus récente de %2$@. Elles pourraient ne pas s’ouvrir sans lui.";
+"Steam updated it since your last session. If it makes trouble, go back." = "Steam l’a mis à jour depuis votre dernière session. S’il pose problème, revenez en arrière.";
+"The earlier version could not be put back" = "Impossible de rétablir la version précédente";
+"The picture could not be saved" = "Impossible d’enregistrer l’image";
+"Troops" = "Troupes";
+"Updated" = "Mis à jour";
+"Updated since your last good session: %@" = "Mis à jour depuis votre dernière session réussie : %@";
+"Use Steam's version" = "Utiliser la version de Steam";
+"You are using %1$@. Steam has %2$@." = "Vous utilisez la version %1$@. Steam propose la %2$@.";
+"Your chronicle starts with your next saves" = "Votre chronique commence avec vos prochaines sauvegardes";
+"first fief" = "premier fief";

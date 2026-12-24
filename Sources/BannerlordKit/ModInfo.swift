@@ -125,6 +125,8 @@ public struct Library: Sendable {
     public var mods: [ModInfo] = []
     /// Ids found both in Modules and in the Workshop; the copy in Modules is the one listed.
     public var duplicates: Set<String> = []
+    /// The Workshop copies of those, which the game does not load.
+    public var shadowed: [ModInfo] = []
     public var gameVersion: ModVersion?
 
     public init(official: [ModInfo] = [], mods: [ModInfo] = [], duplicates: Set<String> = [], gameVersion: ModVersion? = nil) {
@@ -143,7 +145,7 @@ public struct Library: Sendable {
         }
         for folder in subfolders(paths.workshop) {
             guard let mod = ModInfo.parse(folder: folder, source: .workshop(folder.lastPathComponent)) else { continue }
-            if lib.mods.contains(where: { $0.id == mod.id }) { lib.duplicates.insert(mod.id) } else { lib.mods.append(mod) }
+            if lib.mods.contains(where: { $0.id == mod.id }) { lib.duplicates.insert(mod.id); lib.shadowed.append(mod) } else { lib.mods.append(mod) }
         }
         lib.official.removeAll { $0.isMultiplayerOnly }
         lib.mods.sort { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }

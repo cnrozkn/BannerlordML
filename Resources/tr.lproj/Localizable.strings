@@ -467,3 +467,31 @@
 "The map ran at %lld FPS" = "Harita %lld FPS ile çalıştı";
 "With up to %1$lld soldiers instead of %2$lld they should run smoother." = "En çok %2$lld yerine %1$lld askerle daha akıcı çalışması beklenir.";
 "Your Mac has power to spare" = "Mac'inde kullanılmayan güç var";
+
+/* Chronicle, going back */
+"%@ gold" = "%@ altın";
+"%@ troops" = "%@ asker";
+"%@. If something breaks, go back to the earlier version in Mods." = "%@. Sorun çıkarsa Modlar'dan önceki sürüme dön.";
+"Came with it: %@" = "Birlikte gelen: %@";
+"Campaign" = "Sefer";
+"Chronicle" = "Sefer Günlüğü";
+"Day %1$lld to %2$lld" = "%1$lld. günden %2$lld. güne";
+"Money" = "Altın";
+"Gold, troops and fiefs are drawn here, day by day." = "Altın, asker ve tımarların burada gün gün çizilir.";
+"Fiefs" = "Tımar";
+"Go back to %@" = "%@ sürümüne dön";
+"Pinned" = "Sabitlendi";
+"Mods updated by Steam: %lld" = "Steam'in güncellediği modlar: %lld";
+"Remove %@?" = "%@ kaldırılsın mı?";
+"Save as picture…" = "Resim Olarak Kaydet…";
+"Saves made with this mod: %1$lld, the newest from %2$@. They may not open without it." = "Bu modla yapılmış kayıt: %1$lld, en yenisi %2$@. Mod olmadan açılmayabilirler.";
+"Steam updated it since your last session. If it makes trouble, go back." = "Son oturumundan beri Steam onu güncelledi. Sorun çıkarırsa geri dön.";
+"The earlier version could not be put back" = "Önceki sürüm geri konamadı";
+"The picture could not be saved" = "Resim kaydedilemedi";
+"Troops" = "Asker";
+"Updated" = "Güncellendi";
+"Updated since your last good session: %@" = "Son sorunsuz oturumundan beri güncellenen: %@";
+"Use Steam's version" = "Steam'in sürümünü kullan";
+"You are using %1$@. Steam has %2$@." = "Kullandığın sürüm %1$@. Steam'deki %2$@.";
+"Your chronicle starts with your next saves" = "Günlüğün sonraki kayıtlarınla başlar";
+"first fief" = "ilk tımar";

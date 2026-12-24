@@ -10,6 +10,7 @@ struct SavesView: View {
                 if model.saves.isEmpty { Row(icon: "bookmark", title: L("No saves yet"), detail: L("Start a campaign and it shows up here."), last: true) { EmptyView() } }
                 ForEach(model.saves) { SaveRow(save: $0, last: $0 == model.saves.last) }
             }
+            if !model.saves.isEmpty { ChronicleView() }
             VStack(alignment: .leading, spacing: 10) {
                 Group2(title: L("Backups")) {
                     if model.backups.isEmpty { Row(icon: "clock.arrow.circlepath", title: L("No backups yet"), detail: L("One is made every time you press Play."), last: true) { EmptyView() } }
@@ -31,11 +32,11 @@ struct SaveRow: View {
     @Environment(AppModel.self) private var model
     let save: SaveFile, last: Bool
     var body: some View {
-        let c = model.comparison(save)
-        Row(banner: model.banner(of: save), title: save.character.isEmpty ? save.title : save.character, detail: save.facts + ", " + save.title + (save.wealth.map { "\n" + $0 } ?? "") + (c.olderGame ? "\n" + L("From game version %@", ModVersion(save.gameVersion)?.short ?? save.gameVersion) : ""), last: last) {
+        let c = model.comparison(save), hasOther = !c.off.isEmpty || !c.extra.isEmpty      // then the buttons need the room
+        Row(banner: model.banner(of: save), title: save.character.isEmpty ? save.title : save.character, detail: save.facts + ", " + save.title + (save.wealth.map { "\n" + $0 } ?? "") + (c.olderGame ? "\n" + L("From game version %@", ModVersion(save.gameVersion)?.short ?? save.gameVersion) : "") + (hasOther ? "\n" + verdict(c) : ""), last: last) {
             HStack(spacing: 12) {
-                Text(verdict(c)).font(.callout).foregroundStyle(c.missing.isEmpty && c.off.isEmpty ? Color.muted : .caution).help(explain(c))
-                if !c.off.isEmpty || !c.extra.isEmpty { Button(L("Use its mods")) { model.useMods(of: save) }.help(L("Opens a separate profile with this save's mods")) }
+                if !hasOther { Text(verdict(c)).font(.callout).foregroundStyle(c.missing.isEmpty && c.off.isEmpty ? Color.muted : .caution).help(explain(c)) }
+                if hasOther { Button(L("Use its mods")) { model.useMods(of: save) }.help(explain(c) + "\n" + L("Opens a separate profile with this save's mods")) }
                 if model.canContinue(save) { ContinueButton(save: save) }
             }
         }

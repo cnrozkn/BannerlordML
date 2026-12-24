@@ -6,7 +6,7 @@
 #                       again: close Steam first, for a download that got stuck
 #   install             have Steam ask whether to install Bannerlord (signed in)
 #   update | verify     show Steam's downloads, or have it check every game file
-#   workshop list | add ID.. | remove ID..    the account's Workshop mods, without showing Steam (game closed)
+#   workshop list | needs ID | add ID.. | remove ID..    the account's Workshop mods, without showing Steam (game closed)
 #   status              machine-readable state
 #   close               end the game at once, without saving
 #   stop                stop everything in this environment (game closed)
@@ -132,7 +132,7 @@ case "${1:-}" in
     exit $code ;;
   workshop)
     what="${2:-}"; shift $(( $# > 1 ? 2 : 1 ))
-    [[ "$what" == (list|add|remove) ]] || exit 2; for id in "$@"; do [[ "$id" == <-> ]] || exit 2; done
+    [[ "$what" == (list|needs|add|remove) ]] || exit 2; for id in "$@"; do [[ "$id" == <-> ]] || exit 2; done
     [ -x "$RUNTIME/bin/wine" ] && [ -f "$STEAM/steam.exe" ] || exit 15
     game_running && exit 10
     workshop_helper || exit 18
@@ -140,6 +140,7 @@ case "${1:-}" in
     wait_signed_in $n || exit 14
     cd "$BIN"; code=0
     MONO_PATH="$(z "$BIN")" SteamAppId=$APPID SteamGameId=$APPID wine "$(z "$RUN/workshop.exe")" "$what" "$@" 2>>"$LOGS/workshop.log" | tr -d '\r' | grep '^@' || code=$?
+    [ "$what" = needs ] && exit 0      # a mod that needs nothing has nothing to say
     exit $code ;;
   steam)   game_running && exit 10; start_steam window "${@:2}" ;;
   update)  game_running && exit 10; start_steam window "steam://open/downloads" ;;

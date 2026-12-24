@@ -31,6 +31,8 @@ struct MainView: View {
             }
         }
         .sheet(item: $editor) { ProfileEditor(target: $0) }
+        .confirmationDialog(L("Remove %@?", model.leaving?.mod.name ?? ""), isPresented: Binding(get: { model.leaving != nil }, set: { if !$0 { model.leaving = nil } }), titleVisibility: .visible, presenting: model.leaving) { l in Button(L("Remove"), role: .destructive) { model.leave(l) } }
+            message: { l in Text(L("Saves made with this mod: %1$lld, the newest from %2$@. They may not open without it.", l.saves.count, l.saves[0].character.isEmpty ? l.saves[0].title : l.saves[0].character)) }
         .sheet(isPresented: Binding(get: { model.hunt != nil }, set: { _ in })) { HuntView() }
         .alert(model.notice?.title ?? "", isPresented: Binding(get: { model.notice != nil }, set: { if !$0 { model.notice = nil } }), presenting: model.notice) { n in
             switch n.fix {

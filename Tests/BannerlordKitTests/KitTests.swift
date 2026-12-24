@@ -588,7 +588,7 @@ import Testing
         case "$*" in
           *mcs.exe*) : > '\(s.paths.home.path)/run/workshop.exe' ;;
           *steam.exe*) print '[2] [Logged On, 4, 3] ok' >> '\(log.path)' ;;
-          *workshop.exe*) print -r -- "noise"; [[ "$*" == *" 55" ]] && print "@failed 55 9\r" || print "@ok ${@[-1]} 1\r" ;;
+          *workshop.exe*) print -r -- "noise"; [[ "$*" == *" needs "* ]] && { print "@need 7\r\n@need 8\r"; exit }; [[ "$*" == *" 55" ]] && print "@failed 55 9\r" || print "@ok ${@[-1]} 1\r" ;;
         esac
         """, wine); try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: wine.path)
         for f in [s.paths.steam.appending(path: "steam.exe"), s.paths.runtime.appending(path: "share/wine/mono/wine-mono-9.4.0/lib/mono/4.5/mcs.exe")] { try put("", f) }
@@ -598,6 +598,7 @@ import Testing
         try put("library", s.paths.gameBin.appending(path: "Steamworks.NET.dll")); try await engine.workshop(.add, "3815085733"); try await engine.workshop(.remove, "3815085733")
         let seen = try String(contentsOf: calls, encoding: .utf8); #expect(seen.components(separatedBy: "mcs.exe").count == 2); #expect(seen.contains("workshop.exe add 3815085733")); #expect(seen.contains("workshop.exe remove 3815085733")); #expect(seen.contains("steam.exe -no-cef-sandbox -silent"))
         try put("newer library", s.paths.gameBin.appending(path: "Steamworks.NET.dll")); try await engine.workshop(.add, "1"); #expect(try String(contentsOf: calls, encoding: .utf8).components(separatedBy: "mcs.exe").count == 3)
+        #expect(try await engine.workshopNeeds("3") == ["7", "8"])
         await #expect(throws: Engine.Failure.unknown) { try await engine.workshop(.add, "55") }; await #expect(throws: (any Error).self) { try await engine.workshop(.add, "1; rm") }
     }
     @Test func namesAreReadable() { #expect(["Bannerlord.MoreTraitInfo", "RTSCamera", "MBFastDialogue", "True_Levies", "BetterTime"].map(ModInfo.readable) == ["More Trait Info", "RTS Camera", "MB Fast Dialogue", "True Levies", "Better Time"]) }
@@ -607,3 +608,44 @@ import Testing
         for o in Workshop.Order.allCases { #expect(try await w.search("", order: o, page: 2).mods.count > 20) }
     }
 }
+
+@Suite struct Campaigns {
+    private func mod(_ s: Sandbox, _ version: String, dll: String) throws -> ModInfo {
+        let f = s.paths.workshop.appending(path: "42"), bin = f.appending(path: "bin/Win64_Shipping_Client"); try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
+        try "<Module><Id value=\"Better\"/><Name value=\"Better\"/><Version value=\"\(version)\"/></Module>".write(to: f.appending(path: "SubModule.xml"), atomically: true, encoding: .utf8)
+        try dll.write(to: bin.appending(path: "Better.dll"), atomically: true, encoding: .utf8); return try #require(Library.scan(s.paths).mods.first { $0.id == "Better" })
+    }
+    @Test func aBrokenUpdateCanBeUndone() throws {
+        let s = Sandbox(); var h = ModHistory(); try h.remember([try mod(s, "v1.0", dll: "one")], s.paths, now: Date(timeIntervalSince1970: 100)); #expect(h.changes(in: Library.scan(s.paths)).isEmpty)
+        let new = try mod(s, "v1.1", dll: "two"); #expect(h.changes(in: Library.scan(s.paths))["Better"]?.version == "v1.0"); let old = try #require(h.earlier(than: new)); #expect(old.version == "v1.0")
+        try h.goBack("Better", to: old, s.paths); var lib = Library.scan(s.paths), now = try #require(lib.mods.first { $0.id == "Better" })
+        #expect(now.version == "v1.0"); #expect(now.source == .manual); #expect(h.holds(now)); #expect(lib.shadowed.first?.version == "v1.1"); #expect(ModHistory.load(s.paths) == h)
+        #expect(try String(contentsOf: now.folder.appending(path: "bin/Win64_Shipping_Client/Better.dll"), encoding: .utf8) == "one")
+        try h.remember([now], s.paths); #expect(h.kept["Better"]?.count == 1)                                                  // Steam's versions only
+        try h.release("Better", s.paths); lib = Library.scan(s.paths); now = try #require(lib.mods.first { $0.id == "Better" }); #expect(now.version == "v1.1"); #expect(lib.shadowed.isEmpty); #expect(h.held.isEmpty)
+    }
+    @Test func keepsTwoVersionsAndSkipsHugeOnes() throws {
+        let s = Sandbox(); var h = ModHistory()
+        for (i, d) in ["a", "b", "c"].enumerated() { try h.remember([try mod(s, "v1", dll: d)], s.paths, now: Date(timeIntervalSince1970: Double(100 + i))) }      // the author never raised the number
+        #expect(h.kept["Better"]?.count == 2); #expect(try FileManager.default.contentsOfDirectory(atPath: s.paths.home.appending(path: "mod-history/Better").path).sorted() == ["101", "102"])
+        try h.remember([try mod(s, "v1", dll: "b")], s.paths, now: Date(timeIntervalSince1970: 200)); #expect(h.kept["Better"]?.map { $0.folder?.contains("101") } == [true, false])      // an old friend is not copied twice
+        var big = ModHistory(); try big.remember([try mod(s, "v1", dll: "x")], s.paths, largest: 3); let after = try mod(s, "v2", dll: "y"); #expect(big.changes(in: Library.scan(s.paths)).count == 1); #expect(big.earlier(than: after) == nil)
+    }
+    @Test func releasingNeverRemovesSomebodysOwnMod() throws {
+        let s = Sandbox(); s.module("Better", in: s.paths.modules); var h = ModHistory(); try h.release("Better", s.paths); #expect(Library.scan(s.paths).mods.count == 1); #expect(!h.holds(Library.scan(s.paths).mods[0]))
+    }
+    private func save(_ day: Int, _ at: Double, gold: Int = 0, troops: Int = 0, fiefs: Int = 0, level: Int = 1, game: String? = "G") -> SaveFile {
+        var f = SaveFile(url: URL(filePath: "/x.sav"), modified: Date(timeIntervalSince1970: at), character: "Edrica", level: level, day: day, gameVersion: "v1.5.7", modules: []); f.gold = gold; f.troops = troops; f.fiefs = fiefs; f.game = game; return f
+    }
+    @Test func theJournalFollowsTheCampaign() throws {
+        let s = Sandbox(); var j = Journal(); let first = j.note([save(1, 10, gold: 1000), save(5, 20, gold: 4000), save(9, 30, gold: 12_000, troops: 60)]), again = j.note([save(5, 20, gold: 4000), save(3, 5, game: nil)]); #expect(first); #expect(!again)
+        #expect(j.course("G").map(\.day) == [1, 5, 9]); j.note([save(6, 40, gold: 200_000, troops: 70, fiefs: 1)]); #expect(j.course("G").map(\.day) == [1, 5, 6]); #expect(j.campaigns["G"]?.count == 4)      // went back to day 5 and did better
+        let m = Journal.milestones(j.course("G")); #expect(m.map(\.day) == [6, 6, 6, 6]); #expect(Set(m.map(\.what)) == [.gold(10_000), .gold(100_000), .troops(50), .firstFief]); #expect(j.course(nil).isEmpty)
+        try FileManager.default.createDirectory(at: s.paths.home, withIntermediateDirectories: true); try j.save(s.paths); #expect(Journal.load(s.paths) == j)
+    }
+    @Test func savesKnowWhichModsTheyUse() {
+        var f = save(1, 1); f.modules = ["Native", "Better Time"]; #expect(f.uses(ModInfo(id: "BetterTime", name: "Better Time", version: "", source: .manual, folder: URL(filePath: "/")))); #expect(!f.uses(ModInfo(id: "X", name: "Other", version: "", source: .manual, folder: URL(filePath: "/"))))
+        #expect(f.isOlder(than: ModVersion("v1.6.0"))); #expect(!f.isOlder(than: ModVersion("v1.5.9")))
+    }
+}
+

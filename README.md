@@ -23,7 +23,7 @@ Bannerlord has no Mac version, and Steam on a Mac will not install it. Bannerlor
 ## What it does
 
 - **Sets the game up.** Wine, a graphics layer that turns DirectX into Metal, Steam for Windows, the game and mod support, in one go. Stop at any point; it continues from there.
-- **Finds mods.** Search the Steam Workshop inside the app and press **Add**: Steam downloads the mod out of sight, and it turns on by itself. Mods made for an older game say so before you add them. Nexus Mods is there too: press **Get it**, download on the mod's page, and the app installs the file as soon as it arrives. It also says when a mod from Nexus has an update.
+- **Finds mods.** Search the Steam Workshop inside the app and press **Add**: Steam downloads the mod out of sight, together with the mods it needs, and it turns on by itself. Mods made for an older game say so before you add them. Nexus Mods is there too: press **Get it**, download on the mod's page, and the app installs the file as soon as it arrives. It also says when a mod from Nexus has an update.
 - **Manages mods.** Turn them on and off, unsubscribe, or drop a `.zip`, `.7z` or `.rar` on the window. Load order follows the rules mods declare, and you can drag to change the rest.
 - **Warns before you play.** Missing requirements, conflicts, mods built for an older game, and mods we have seen crash on a Mac.
 - **Keeps campaigns apart.** Each profile has its own mods and its own banner, in the colors your clan has in the game.
@@ -31,6 +31,8 @@ Bannerlord has no Mac version, and Steam on a Mac will not install it. Bannerlor
 - **Protects your saves.** They are backed up before every start, and each one shows how its mods differ from yours.
 - **Goes straight back in.** Press **Continue** next to a save and the game opens in that campaign.
 - **Tunes the graphics.** Three presets worked out from your chip, memory and display. After you play, the app shows your frame rate on the map and in battles. If it was slow, it suggests one change that fits what it measured, and the next session shows whether that helped.
+- **Protects your campaign.** Steam updates mods without asking. The app keeps the versions your last good session ran with, says what changed, and goes back to the earlier one with a click. It asks before you remove a mod your saves use.
+- **Keeps a chronicle.** Gold, troops and fiefs of each campaign, day by day, with a picture of it to share.
 - **Explains crashes.** It reads the game's log and names the mod that looks responsible. If the log says nothing, **Help → Find it** starts the game with fewer and fewer mods until it knows which one stops it.
 - **Knows the Mac side.** It tells you when Low Power Mode slows the game down and why F1 to F9 change the brightness instead of giving orders.
 

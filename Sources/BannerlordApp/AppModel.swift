@@ -44,9 +44,19 @@ final class AppModel {
     var findText = UserDefaults.standard.string(forKey: "startSearch") ?? ""
     /// Workshop mods on their way in or out, by their number there.
     private(set) var changing: [String: Engine.WorkshopChange] = [:]
+    /// Names of the mods that came along because this one needs them.
+    private(set) var cameAlong: [String: [String]] = [:]
+    /// Versions that worked, and which mods are not what they were then.
+    private(set) var history = ModHistory()
+    private(set) var updated: [String: ModHistory.Kept] = [:]
+    private(set) var journal = Journal()
+    /// Waits for a yes: there are saves that use this mod.
+    struct Leaving: Identifiable { var mod: ModInfo, saves: [SaveFile]; var id: String { mod.id } }
+    var leaving: Leaving?
     @ObservationIgnored private var lastChange: Task<Void, Never>?
     /// Steam was started for the Workshop only, so it closes again afterwards.
     @ObservationIgnored private var steamIsOurs = false
+    @ObservationIgnored private var arriving: [String: [String]] = [:]
     @ObservationIgnored private var downloads: Task<Void, Never>?
     /// The search for a crashing mod, while it runs and until its answer is put away.
     struct Hunt: Equatable { var expected: Int; var start = 0; var testing = 0; var outcome: CrashHunt.Outcome?; var failure: String? }
@@ -95,7 +105,7 @@ final class AppModel {
     /// In the profile, but no longer on disk.
     var gone: [String] { enabled.filter { id in !library.mods.contains { $0.id == id } } }
     func forget(_ id: String) { store.active.enabled.removeAll { $0 == id }; changed() }
-    func issues(_ mod: ModInfo) -> [ModIssue] { plan.issues[mod.id] ?? [] }
+    func issues(_ mod: ModInfo) -> [ModIssue] { (plan.issues[mod.id] ?? []).filter { $0 != .duplicate || !history.holds(mod) } }
     func name(_ id: String) -> String { library.mod(id)?.name ?? id }
     var blockers: Int { plan.issues.values.filter { $0.contains(where: \.blocksLaunch) }.count }
 
@@ -104,10 +114,14 @@ final class AppModel {
     /// The same work off the main thread, for the regular check: thousands of mod files on a slow disk would stall the window.
     func refresh() async { let p = paths; apply(await Task.detached { Self.scan(p) }.value) }
 
-    private typealias Scan = (Library, [SaveFile], [SaveBackup], GameUpdate, GameSettings?)
-    nonisolated private static func scan(_ p: Paths) -> Scan { (Library.scan(p), SaveFile.all(p), SaveBackup.all(p), GameUpdate.read(p), GameSettings.read(p)) }
+    private struct Scan: Sendable { var library: Library, saves: [SaveFile], backups: [SaveBackup], update: GameUpdate, settings: GameSettings?, history: ModHistory, updated: [String: ModHistory.Kept], journal: Journal }
+    nonisolated private static func scan(_ p: Paths) -> Scan {
+        let library = Library.scan(p), saves = SaveFile.all(p), history = ModHistory.load(p)
+        return Scan(library: library, saves: saves, backups: SaveBackup.all(p), update: GameUpdate.read(p), settings: GameSettings.read(p), history: history, updated: history.changes(in: library), journal: note(saves, p))
+    }
+    nonisolated private static func note(_ saves: [SaveFile], _ p: Paths) -> Journal { var j = Journal.load(p); if j.note(saves) { try? j.save(p) }; return j }
     private func apply(_ s: Scan) {
-        (library, saves, backups, update, settings) = s
+        library = s.library; saves = s.saves; backups = s.backups; update = s.update; settings = s.settings; history = s.history; updated = s.updated; journal = s.journal
         if bannerColors.isEmpty { bannerColors = BannerColors.read(paths) }
         cheats = GameSettings.cheats(paths); isLowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
         plan = LoadPlan.make(library: library, enabled: enabled)
@@ -144,13 +158,19 @@ final class AppModel {
         let free = freeSpace(paths.home)
         guard size / 1_000_000_000 + 2 < free else { notice = Notice(title: L("Not enough free space"), text: L("%1$@ needs %2$@, and this disk has %3$lld GB.", name, Int64(size).formatted(.byteCount(style: .file)), free)); return }
         change(item, .add) { [self] in
+            let wanted = [item] + (arriving[item] ?? []); arriving[item] = nil
             // Steam puts a finished download in place in one go. Large ones take hours, and the app may be closed meanwhile.
-            while !library.mods.contains(where: { $0.source == .workshop(item) }) { try await Task.sleep(for: .seconds(1.5)); if phase == .idle { await refresh() } }
-            for mod in library.mods where mod.source == .workshop(item) { set(mod, on: true) }
+            while !wanted.allSatisfy({ w in library.mods.contains { $0.source == .workshop(w) } || library.shadowed.contains { $0.source == .workshop(w) } }) { try await Task.sleep(for: .seconds(1.5)); if phase == .idle { await refresh() } }
+            for mod in library.mods where wanted.contains(where: { mod.source == .workshop($0) }) { set(mod, on: true) }
         }
     }
-    func unsubscribe(_ mod: ModInfo) {
-        guard case let .workshop(item) = mod.source else { return }
+    /// What this mod needs and is not here yet. Steam's page asks about these too; without them the mod would only complain.
+    private func missingNeeds(_ item: String) async throws -> [Workshop.Mod] {
+        let needs = try await engine.workshopNeeds(item).filter { n in !library.mods.contains { $0.source == .workshop(n) } }; if needs.isEmpty { return [] }
+        return try await workshop.details(needs).filter { n in !library.mods.contains { SaveFile.key($0.name) == SaveFile.key(n.title) } }
+    }
+    func unsubscribe(_ mod: ModInfo, sure: Bool = false) {
+        guard case let .workshop(item) = mod.source, sure || mayLeave(mod) else { return }
         change(item, .remove) { [self] in
             store.profiles.indices.forEach { i in store.profiles[i].enabled.removeAll { $0 == mod.id } }; changed()
             for _ in 0..<40 where FileManager.default.fileExists(atPath: mod.folder.path) { try await Task.sleep(for: .seconds(1.5)) }
@@ -166,6 +186,12 @@ final class AppModel {
             await before?.value
             do {
                 if await Task.detached(operation: { e.isSteamOff() }).value { steamIsOurs = true }
+                if what == .add {
+                    // Not worth failing for: the mod list names whatever is still missing.
+                    let needs = (try? await missingNeeds(item)) ?? []
+                    for n in needs { try await e.workshop(.add, n.id) }
+                    arriving[item] = needs.map(\.id); cameAlong[item] = needs.isEmpty ? nil : needs.map(\.title)
+                }
                 try await e.workshop(what, item); return true
             } catch let f as Engine.Failure where f != .unknown { notice = message(f) }
             catch { notice = Notice(title: L("Steam did not make the change"), text: L("Check your connection, then try again.")) }
@@ -182,6 +208,23 @@ final class AppModel {
         guard steamIsOurs, changing.isEmpty, phase == .idle, !keepSteam, !setup.isRunning else { return }
         steamIsOurs = false; _ = try? engine.quitSteam()
     }
+
+    // MARK: Going back
+
+    /// False when saves use this mod; then the main window asks first.
+    private func mayLeave(_ mod: ModInfo) -> Bool {
+        let used = saves.filter { $0.uses(mod) && !$0.isOlder(than: library.gameVersion) }; if used.isEmpty { return true }
+        leaving = Leaving(mod: mod, saves: used); return false
+    }
+    func leave(_ l: Leaving) { if l.mod.source == .manual { remove(l.mod, sure: true) } else { unsubscribe(l.mod, sure: true) } }
+
+    func goBack(_ mod: ModInfo) {
+        guard phase == .idle, let old = history.earlier(than: mod) else { return }
+        do { try history.goBack(mod.id, to: old, paths); reload(); if crash?.culprit == mod.id { crash = nil } } catch { notice = Notice(title: L("The earlier version could not be put back"), text: error.localizedDescription) }
+    }
+    func useSteams(_ mod: ModInfo) { guard phase == .idle else { return }; try? history.release(mod.id, paths); reload() }
+    /// Steam's own version of a mod that is held back.
+    func steams(_ mod: ModInfo) -> String? { library.shadowed.first { $0.id == mod.id }?.version }
 
     // MARK: Nexus Mods
 
@@ -300,8 +343,8 @@ final class AppModel {
     }
     private(set) var installing: String?
 
-    func remove(_ mod: ModInfo) {
-        guard phase == .idle else { return }
+    func remove(_ mod: ModInfo, sure: Bool = false) {
+        guard phase == .idle, sure || mayLeave(mod) else { return }
         do { try ModInstaller(paths).remove(mod); store.profiles.indices.forEach { i in store.profiles[i].enabled.removeAll { $0 == mod.id } }; links[mod.id] = nil; modUpdates[mod.id] = nil; try? NexusLink.save(links, paths); reload(); changed() }
         catch { notice = Notice(title: L("Could not remove it"), text: explain(error)) }
     }
@@ -451,7 +494,10 @@ final class AppModel {
     func watch() async {
         // `open -a BannerlordML --args -play mods` starts the game straight away, `-play mods -save save001` in that campaign,
         // `-play find` starts the search for a crashing mod. `-addMod` and `-dropMod` with a number change a Workshop mod.
+        // `-savePicture FILE` writes the newest campaign's picture.
+        if let file = UserDefaults.standard.string(forKey: "savePicture"), let save = saves.first(where: { journal.course($0.game).count > 1 }) { try? Poster(save: save, banner: banner(of: save), course: journal.course(save.game)).png?.write(to: URL(fileURLWithPath: file)) }
         if setup.isReady, let item = UserDefaults.standard.string(forKey: "addMod") { subscribe(item, name: item) }
+        if setup.isReady, let id = UserDefaults.standard.string(forKey: "goBack"), let mod = library.mods.first(where: { $0.id == id }) { goBack(mod) }       // `-goBack ID`: to the version kept of it
         if setup.isReady, let item = UserDefaults.standard.string(forKey: "dropMod"), let mod = library.mods.first(where: { $0.source == .workshop(item) }) { unsubscribe(mod) }
         if setup.isReady, let how = UserDefaults.standard.string(forKey: "play"), !Engine.isGameRunning() { if how == "find" { findCrashingMod() } else { let name = UserDefaults.standard.string(forKey: "save"); launch(withMods: how != "plain", save: name.flatMap { n in saves.first { $0.title == n } }) } }
         var tick = 0
@@ -466,6 +512,7 @@ final class AppModel {
             } else if running { phase = .running; loaded = true }
             else if phase == .running { ended(status: 0) }
             tick += 1
+            if tick % 40 == 0, phase == .running { let p = paths; journal = await Task.detached { Self.note(SaveFile.all(p), p) }.value }     // the game overwrites its autosaves
             if tick % 6 == 0, phase == .idle, setup.isReady { await refresh() }   // a Workshop download or an update may have finished
             try? await Task.sleep(for: .seconds(1.5))
         }
@@ -481,6 +528,10 @@ final class AppModel {
         // Gone before the menu and nothing in the log: a crash below the game's own error handling. Say so instead of going quiet.
         else if crash == nil { notice = Notice(title: L("The game closed before it reached the menu"), text: L("Try once without mods. If it happens again, copy the report and open an issue."), fix: .report) }
         if crash != nil { page = .home }
+        else if loaded {        // it went well: these versions are worth coming back to
+            let good = active, p = paths
+            Task { await Task.detached { var h = ModHistory.load(p); try? h.remember(good, p) }.value; await refresh() }
+        }
     }
 
     private func message(_ f: Engine.Failure) -> Notice {

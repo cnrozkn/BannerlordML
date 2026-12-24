@@ -76,7 +76,7 @@ struct ModRow: View {
             Toggle(mod.name, isOn: Binding(get: { model.isOn(mod) }, set: { model.set(mod, on: $0) })).toggleStyle(.switch).controlSize(.small).labelsHidden()
             VStack(alignment: .leading, spacing: 2) {
                 Text(mod.name).lineLimit(1)
-                Text(mod.version + ", " + mod.sourceText).font(.callout).foregroundStyle(Color.muted)
+                Text(mod.version + ", " + (model.history.holds(mod) ? L("Workshop") : mod.sourceText)).font(.callout).foregroundStyle(Color.muted)
             }
             Spacer(minLength: 8)
             if let new = model.modUpdates[mod.id] {
@@ -85,6 +85,8 @@ struct ModRow: View {
             }
             if case let .workshop(item) = mod.source, model.changing[item] != nil { ProgressView().controlSize(.small) }
             if let issue = model.issues(mod).max(by: { $0.weight < $1.weight }) { Label(issue.short(model), systemImage: issue.symbol).font(.callout).foregroundStyle(issue.color).lineLimit(1) }
+            else if model.history.holds(mod) { Label(L("Pinned"), systemImage: "pin.fill").font(.callout).foregroundStyle(Color.brass).lineLimit(1) }
+            else if model.updated[mod.id] != nil { Label(L("Updated"), systemImage: "arrow.triangle.2.circlepath").font(.callout).foregroundStyle(Color.brass).lineLimit(1) }
             else if model.toWatch.contains(mod) { Label(L("Not confirmed for this version"), systemImage: "questionmark.circle").font(.callout).foregroundStyle(Color.caution).lineLimit(1) }
         }.padding(.vertical, 4).alignmentGuide(.listRowSeparatorLeading) { _ in 0 }.contextMenu { ModActions(mod: mod) }
     }
@@ -96,7 +98,8 @@ struct ModActions: View {
     var body: some View {
         if let url = mod.source == .manual ? model.nexusID(mod).map(Nexus.page) ?? mod.pageURL : mod.pageURL { Link(L("Open the mod's page"), destination: url) }
         Button(L("Show in Finder")) { model.reveal(mod.folder) }
-        if mod.source == .manual { Button(L("Move to Trash"), role: .destructive) { model.remove(mod) }.disabled(model.phase != .idle) }
+        if model.history.holds(mod) { Button(L("Use Steam's version")) { model.useSteams(mod) }.disabled(model.phase != .idle) }
+        else if mod.source == .manual { Button(L("Move to Trash"), role: .destructive) { model.remove(mod) }.disabled(model.phase != .idle) }
         else if case let .workshop(item) = mod.source { Button(L("Unsubscribe"), role: .destructive) { model.unsubscribe(mod) }.disabled(model.phase != .idle || model.changing[item] != nil) }
     }
 }
@@ -109,7 +112,7 @@ struct ModDetails: View {
             VStack(alignment: .leading, spacing: 22) {
                 VStack(alignment: .leading, spacing: 5) {
                     HStack(alignment: .top) { Text(mod.name).font(.title3.weight(.semibold)).fixedSize(horizontal: false, vertical: true); Spacer(); Button(action: close) { Image(systemName: "xmark") }.buttonStyle(.plain).foregroundStyle(Color.muted).accessibilityLabel(L("Close")) }
-                    Text(mod.version + ", " + mod.sourceText).foregroundStyle(Color.muted)
+                    Text(mod.version + ", " + (model.history.holds(mod) ? L("Workshop") : mod.sourceText)).foregroundStyle(Color.muted)
                     if let i = model.plan.order.firstIndex(of: mod.id) { Text(L("Loads at position %lld", i + 1)).foregroundStyle(Color.muted) }
                 }
                 ForEach(model.issues(mod), id: \.self) { issue in
@@ -117,6 +120,13 @@ struct ModDetails: View {
                         Label(issue.long(model), systemImage: issue.symbol).foregroundStyle(issue.color).fixedSize(horizontal: false, vertical: true)
                         if case let .disabled(id) = issue, let need = model.library.mods.first(where: { $0.id == id }) { Button(L("Turn on %@", need.name)) { model.set(need, on: true) } }
                         if case let .missing(id) = issue { Button(L("Search the Steam Workshop")) { model.find(.workshop, ModInfo.readable(id)) } }
+                    }
+                }
+                if model.history.holds(mod) { Label(model.steams(mod).map { L("You are using %1$@. Steam has %2$@.", mod.version, $0) } ?? L("Pinned"), systemImage: "pin.fill").foregroundStyle(Color.brass).fixedSize(horizontal: false, vertical: true) }
+                else if let old = model.history.earlier(than: mod) {
+                    VStack(alignment: .leading, spacing: 9) {
+                        if model.updated[mod.id] != nil { Label(L("Steam updated it since your last session. If it makes trouble, go back."), systemImage: "arrow.triangle.2.circlepath").foregroundStyle(Color.brass).fixedSize(horizontal: false, vertical: true) }
+                        Button(L("Go back to %@", old.label(than: mod))) { model.goBack(mod) }.disabled(model.phase != .idle)
                     }
                 }
                 let needs = mod.required.filter { id in !model.library.official.contains { $0.id == id } }

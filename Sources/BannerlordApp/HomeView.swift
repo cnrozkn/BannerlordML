@@ -78,6 +78,8 @@ struct HomeView: View {
             if model.blockers > 0 { Row(icon: "exclamationmark.octagon.fill", tint: .alarm, title: L("Mods with a problem: %lld", model.blockers)) { Button(L("Show")) { model.page = .mods } } }
             else { Row(icon: "checkmark.circle.fill", tint: .good, title: L("Mods are ready"), detail: model.setup.state.modSupport ? nil : L("Mod support is missing")) { EmptyView() } }
             if !model.modUpdates.isEmpty { Row(icon: "arrow.down.circle.fill", tint: .brass, title: L("Mod updates: %lld", model.modUpdates.count), detail: L("On Nexus Mods, for mods you installed by hand.")) { Button(L("Show")) { model.page = .mods } } }
+            let new = model.active.filter { model.updated[$0.id] != nil }
+            if !new.isEmpty { Row(icon: "arrow.triangle.2.circlepath", tint: .brass, title: L("Mods updated by Steam: %lld", new.count), detail: L("%@. If something breaks, go back to the earlier version in Mods.", new.map(\.name).joined(separator: ", "))) { Button(L("Show")) { model.page = .mods } } }
             if model.isLowPower { Row(icon: "battery.25percent", tint: .caution, title: L("Low Power Mode is on"), detail: L("It slows the game down a lot. Turn it off while you play.")) { Button(L("Settings")) { NSWorkspace.shared.open(Links.batterySettings) } } }
             if let new = model.release { Row(icon: "arrow.down.circle.fill", tint: .brass, title: L("BannerlordML %@ is available", new.version), detail: L("Fixes after a game update come this way.")) { Link(L("Download"), destination: new.page).foregroundStyle(Color.brass) } }
             if model.setup.isOutdated { Row(icon: "arrow.down.circle.fill", tint: .brass, title: L("A newer game environment is available"), detail: L("Came with an update of this app.")) { Button(L("Update")) { model.setup.repair() }.disabled(model.phase != .idle) } }
@@ -134,13 +136,16 @@ struct CrashBanner: View {
     let crash: CrashReport
     @State private var copied = false
     var body: some View {
-        let mod = crash.culprit.flatMap { id in model.library.mods.first { $0.id == id } }
+        let mod = crash.culprit.flatMap { id in model.library.mods.first { $0.id == id } }, new = model.active.filter { model.updated[$0.id] != nil }
+        let old = mod.flatMap { m in model.updated[m.id].flatMap { _ in model.history.earlier(than: m) } }
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: "exclamationmark.octagon.fill").foregroundStyle(Color.alarm).font(.title2)
             VStack(alignment: .leading, spacing: 10) {
                 Text(mod.map { L("%@ seems to have crashed the game", $0.name) } ?? L("The game crashed")).font(.headline)
                 Text((crash.duringStartup ? L("It happened while starting.") : L("It happened while playing.")) + " " + crash.message).font(.callout).foregroundStyle(Color.muted).lineLimit(3).textSelection(.enabled)
+                if !new.isEmpty { Label(L("Updated since your last good session: %@", new.map(\.name).joined(separator: ", ")), systemImage: "arrow.triangle.2.circlepath").font(.callout).foregroundStyle(Color.caution).fixedSize(horizontal: false, vertical: true) }
                 HStack {
+                    if let mod, let old { Button(L("Go back to %@", old.label(than: mod))) { model.goBack(mod) }.buttonStyle(.borderedProminent) }
                     if crash.duringStartup, mod == nil, !model.active.isEmpty { Button(L("Find the mod")) { model.findCrashingMod() }.buttonStyle(.borderedProminent) }
                     if let mod, model.isOn(mod) { Button(L("Turn off %@", mod.name)) { model.set(mod, on: false); model.crash = nil }.buttonStyle(.borderedProminent) }
                     Button(copied ? L("Copied") : L("Copy report")) { model.copyReport(); copied = true }
@@ -149,6 +154,11 @@ struct CrashBanner: View {
             }
         }.padding(18).frame(maxWidth: .infinity, alignment: .leading).background(Color.alarm.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
     }
+}
+
+extension ModHistory.Kept {
+    /// Its version, or the day it is from when the author did not raise the number.
+    func label(than mod: ModInfo) -> String { version == mod.version || version.isEmpty ? date.formatted(date: .abbreviated, time: .omitted) : version }
 }
 
 extension SaveFile {

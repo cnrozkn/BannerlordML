@@ -467,3 +467,31 @@
 "The map ran at %lld FPS" = "El mapa fue a %lld FPS";
 "With up to %1$lld soldiers instead of %2$lld they should run smoother." = "Con hasta %1$lld soldados en vez de %2$lld deberían ir más fluidas.";
 "Your Mac has power to spare" = "A tu Mac le sobra potencia";
+
+/* Chronicle, going back */
+"%@ gold" = "%@ de oro";
+"%@ troops" = "%@ tropas";
+"%@. If something breaks, go back to the earlier version in Mods." = "%@. Si algo falla, vuelve a la versión anterior en Mods.";
+"Came with it: %@" = "Ha venido con él: %@";
+"Campaign" = "Campaña";
+"Chronicle" = "Crónica";
+"Day %1$lld to %2$lld" = "Del día %1$lld al %2$lld";
+"Money" = "Oro";
+"Gold, troops and fiefs are drawn here, day by day." = "El oro, las tropas y los feudos se dibujan aquí día a día.";
+"Fiefs" = "Feudos";
+"Go back to %@" = "Volver a %@";
+"Pinned" = "Fijado";
+"Mods updated by Steam: %lld" = "Mods actualizados por Steam: %lld";
+"Remove %@?" = "¿Eliminar %@?";
+"Save as picture…" = "Guardar como imagen…";
+"Saves made with this mod: %1$lld, the newest from %2$@. They may not open without it." = "Partidas hechas con este mod: %1$lld, la más reciente de %2$@. Puede que no se abran sin él.";
+"Steam updated it since your last session. If it makes trouble, go back." = "Steam lo ha actualizado desde tu última sesión. Si da problemas, vuelve atrás.";
+"The earlier version could not be put back" = "No se ha podido recuperar la versión anterior";
+"The picture could not be saved" = "No se ha podido guardar la imagen";
+"Troops" = "Tropas";
+"Updated" = "Actualizado";
+"Updated since your last good session: %@" = "Actualizados desde tu última sesión sin problemas: %@";
+"Use Steam's version" = "Usar la versión de Steam";
+"You are using %1$@. Steam has %2$@." = "Usas la %1$@. Steam tiene la %2$@.";
+"Your chronicle starts with your next saves" = "Tu crónica empieza con tus próximas partidas guardadas";
+"first fief" = "primer feudo";

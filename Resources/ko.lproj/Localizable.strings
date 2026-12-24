@@ -467,3 +467,31 @@
 "The map ran at %lld FPS" = "지도는 %lld FPS로 실행되었습니다";
 "With up to %1$lld soldiers instead of %2$lld they should run smoother." = "병사를 최대 %2$lld명에서 %1$lld명으로 줄이면 더 부드러워질 것입니다.";
 "Your Mac has power to spare" = "Mac의 성능에 여유가 있습니다";
+
+/* Chronicle, going back */
+"%@ gold" = "골드 %@";
+"%@ troops" = "병력 %@명";
+"%@. If something breaks, go back to the earlier version in Mods." = "%@. 문제가 생기면 모드 페이지에서 이전 버전으로 돌아가세요.";
+"Came with it: %@" = "함께 추가됨: %@";
+"Campaign" = "캠페인";
+"Chronicle" = "연대기";
+"Day %1$lld to %2$lld" = "%1$lld일째부터 %2$lld일째까지";
+"Money" = "골드";
+"Gold, troops and fiefs are drawn here, day by day." = "골드, 병력, 봉지가 날짜별로 여기에 그려집니다.";
+"Fiefs" = "봉지";
+"Go back to %@" = "%@(으)로 되돌리기";
+"Pinned" = "고정됨";
+"Mods updated by Steam: %lld" = "Steam이 업데이트한 모드: %lld";
+"Remove %@?" = "%@을(를) 제거할까요?";
+"Save as picture…" = "그림으로 저장…";
+"Saves made with this mod: %1$lld, the newest from %2$@. They may not open without it." = "이 모드로 만든 저장: %1$lld개, 최신은 %2$@. 모드가 없으면 열리지 않을 수 있습니다.";
+"Steam updated it since your last session. If it makes trouble, go back." = "마지막 세션 이후 Steam이 업데이트했습니다. 문제가 있으면 되돌리세요.";
+"The earlier version could not be put back" = "이전 버전으로 되돌릴 수 없습니다";
+"The picture could not be saved" = "그림을 저장할 수 없습니다";
+"Troops" = "병력";
+"Updated" = "업데이트됨";
+"Updated since your last good session: %@" = "마지막 정상 세션 이후 업데이트됨: %@";
+"Use Steam's version" = "Steam 버전 사용";
+"You are using %1$@. Steam has %2$@." = "사용 중인 버전은 %1$@, Steam 버전은 %2$@입니다.";
+"Your chronicle starts with your next saves" = "연대기는 다음 저장부터 시작됩니다";
+"first fief" = "첫 봉지";

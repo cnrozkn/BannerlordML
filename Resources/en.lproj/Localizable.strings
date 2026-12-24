@@ -20,6 +20,7 @@
 "Mods cannot be installed while the game runs." = "Mods cannot be installed while the game runs.";
 "Steam did not make the change" = "Steam did not make the change";
 "Check your connection, then try again." = "Check your connection, then try again.";
+"The earlier version could not be put back" = "The earlier version could not be put back";
 "The Downloads folder could not be read" = "The Downloads folder could not be read";
 "Drop the downloaded file on this window instead. You can allow access in System Settings, under Privacy & Security." = "Drop the downloaded file on this window instead. You can allow access in System Settings, under Privacy & Security.";
 "The mod list could not be saved" = "The mod list could not be saved";
@@ -68,6 +69,23 @@
 "The game environment is incomplete" = "The game environment is incomplete";
 "Copy the report and open an issue, so it can be fixed." = "Copy the report and open an issue, so it can be fixed.";
 
+/* ChronicleView */
+"Chronicle" = "Chronicle";
+"Your chronicle starts with your next saves" = "Your chronicle starts with your next saves";
+"Gold, troops and fiefs are drawn here, day by day." = "Gold, troops and fiefs are drawn here, day by day.";
+"Campaign" = "Campaign";
+"Day %1$lld to %2$lld" = "Day %1$lld to %2$lld";
+"Save as picture…" = "Save as picture…";
+"day %lld" = "day %lld";
+"Money" = "Money";
+"Troops" = "Troops";
+"Fiefs" = "Fiefs";
+"level %lld" = "level %lld";
+"%@ gold" = "%@ gold";
+"%@ troops" = "%@ troops";
+"first fief" = "first fief";
+"The picture could not be saved" = "The picture could not be saved";
+
 /* FindView */
 "Find mods" = "Find mods";
 "Source" = "Source";
@@ -92,6 +110,7 @@
 "Show more" = "Show more";
 "Old. It may not work with today's game." = "Old. It may not work with today's game.";
 "Built for %@" = "Built for %@";
+"Came with it: %@" = "Came with it: %@";
 "Adding" = "Adding";
 "Removing" = "Removing";
 "Installed" = "Installed";
@@ -204,6 +223,8 @@
 "Mods are ready" = "Mods are ready";
 "Mod updates: %lld" = "Mod updates: %lld";
 "On Nexus Mods, for mods you installed by hand." = "On Nexus Mods, for mods you installed by hand.";
+"Mods updated by Steam: %lld" = "Mods updated by Steam: %lld";
+"%@. If something breaks, go back to the earlier version in Mods." = "%@. If something breaks, go back to the earlier version in Mods.";
 "Low Power Mode is on" = "Low Power Mode is on";
 "It slows the game down a lot. Turn it off while you play." = "It slows the game down a lot. Turn it off while you play.";
 "BannerlordML %@ is available" = "BannerlordML %@ is available";
@@ -236,11 +257,11 @@
 "The game crashed" = "The game crashed";
 "It happened while starting." = "It happened while starting.";
 "It happened while playing." = "It happened while playing.";
+"Updated since your last good session: %@" = "Updated since your last good session: %@";
+"Go back to %@" = "Go back to %@";
 "Find the mod" = "Find the mod";
 "Turn off %@" = "Turn off %@";
 "Dismiss" = "Dismiss";
-"level %lld" = "level %lld";
-"day %lld" = "day %lld";
 "Gold: %@" = "Gold: %@";
 "troops: %@" = "troops: %@";
 "fiefs: %@" = "fiefs: %@";
@@ -263,6 +284,8 @@
 
 /* MainView */
 "Drop to install the mod" = "Drop to install the mod";
+"Remove %@?" = "Remove %@?";
+"Saves made with this mod: %1$lld, the newest from %2$@. They may not open without it." = "Saves made with this mod: %1$lld, the newest from %2$@. They may not open without it.";
 "Show downloads in Steam" = "Show downloads in Steam";
 "Quit Steam and play" = "Quit Steam and play";
 "Play anyway" = "Play anyway";
@@ -304,16 +327,21 @@
 "Two ways to add mods" = "Two ways to add mods";
 "Add one from the Steam Workshop. Steam downloads it in the background." = "Add one from the Steam Workshop. Steam downloads it in the background.";
 "Or get one from Nexus Mods. You can also drop any mod archive on this window." = "Or get one from Nexus Mods. You can also drop any mod archive on this window.";
+"Workshop" = "Workshop";
 "Update to %@" = "Update to %@";
 "Opens the download on Nexus Mods and installs it once it is in your Downloads folder" = "Opens the download on Nexus Mods and installs it once it is in your Downloads folder";
+"Pinned" = "Pinned";
+"Updated" = "Updated";
 "Not confirmed for this version" = "Not confirmed for this version";
 "Open the mod's page" = "Open the mod's page";
+"Use Steam's version" = "Use Steam's version";
 "Move to Trash" = "Move to Trash";
 "Loads at position %lld" = "Loads at position %lld";
 "Turn on %@" = "Turn on %@";
+"You are using %1$@. Steam has %2$@." = "You are using %1$@. Steam has %2$@.";
+"Steam updated it since your last session. If it makes trouble, go back." = "Steam updated it since your last session. If it makes trouble, go back.";
 "Needs" = "Needs";
 "part of the game" = "part of the game";
-"Workshop" = "Workshop";
 "installed by hand" = "installed by hand";
 "Needs %@" = "Needs %@";
 "%@ is off" = "%@ is off";

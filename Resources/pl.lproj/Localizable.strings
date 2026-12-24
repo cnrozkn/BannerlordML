@@ -467,3 +467,31 @@
 "The map ran at %lld FPS" = "Mapa działała w %lld FPS";
 "With up to %1$lld soldiers instead of %2$lld they should run smoother." = "Przy maksymalnie %1$lld żołnierzach zamiast %2$lld powinny działać płynniej.";
 "Your Mac has power to spare" = "Twój Mac ma zapas mocy";
+
+/* Chronicle, going back */
+"%@ gold" = "złoto: %@";
+"%@ troops" = "żołnierze: %@";
+"%@. If something breaks, go back to the earlier version in Mods." = "%@. Jeśli coś przestanie działać, wróć do wcześniejszej wersji w Modach.";
+"Came with it: %@" = "Dodane razem z nim: %@";
+"Campaign" = "Kampania";
+"Chronicle" = "Kronika";
+"Day %1$lld to %2$lld" = "Od dnia %1$lld do %2$lld";
+"Money" = "Złoto";
+"Gold, troops and fiefs are drawn here, day by day." = "Złoto, żołnierze i lenna są tu rysowane dzień po dniu.";
+"Fiefs" = "Lenna";
+"Go back to %@" = "Wróć do %@";
+"Pinned" = "Przypięty";
+"Mods updated by Steam: %lld" = "Mody zaktualizowane przez Steam: %lld";
+"Remove %@?" = "Usunąć %@?";
+"Save as picture…" = "Zapisz jako obraz…";
+"Saves made with this mod: %1$lld, the newest from %2$@. They may not open without it." = "Zapisy z tym modem: %1$lld, najnowszy to %2$@. Bez niego mogą się nie otworzyć.";
+"Steam updated it since your last session. If it makes trouble, go back." = "Steam zaktualizował go od ostatniej sesji. Jeśli sprawia kłopoty, wróć do poprzedniej wersji.";
+"The earlier version could not be put back" = "Nie udało się przywrócić wcześniejszej wersji";
+"The picture could not be saved" = "Nie udało się zapisać obrazu";
+"Troops" = "Żołnierze";
+"Updated" = "Zaktualizowany";
+"Updated since your last good session: %@" = "Zaktualizowane od ostatniej udanej sesji: %@";
+"Use Steam's version" = "Użyj wersji ze Steam";
+"You are using %1$@. Steam has %2$@." = "Używasz %1$@. Steam ma %2$@.";
+"Your chronicle starts with your next saves" = "Kronika zacznie się od następnych zapisów";
+"first fief" = "pierwsze lenno";

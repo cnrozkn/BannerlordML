@@ -44,13 +44,18 @@ public struct Engine: Sendable {
     /// Subscribes to a Workshop mod or drops it, without Steam's window. Steam then downloads or deletes the files on its own.
     /// Opens Steam if need be, which takes a while; only a missing sign-in makes it show itself.
     public func workshop(_ change: WorkshopChange, _ item: String) async throws {
-        let p = Process(), out = Pipe(); p.executableURL = URL(fileURLWithPath: "/bin/zsh"); p.arguments = [script.path, "workshop", change.rawValue, item]
+        guard try await askWorkshop(change.rawValue, item).contains(where: { $0.hasPrefix("@ok \(item) ") }) else { throw Failure.unknown }
+    }
+    /// The Workshop mods this one requires, and those they require.
+    public func workshopNeeds(_ item: String) async throws -> [String] { try await askWorkshop("needs", item).compactMap { $0.hasPrefix("@need ") ? String($0.dropFirst(6)) : nil } }
+    private func askWorkshop(_ what: String, _ item: String) async throws -> [String] {
+        let p = Process(), out = Pipe(); p.executableURL = URL(fileURLWithPath: "/bin/zsh"); p.arguments = [script.path, "workshop", what, item]
         p.standardInput = FileHandle.nullDevice; p.standardOutput = out; p.standardError = FileHandle.nullDevice; p.environment = ProcessInfo.processInfo.environment.merging(["APP_HOME": paths.home.path]) { $1 }
         let (status, answer) = try await Task.detached { () -> (Int32, String) in
             let e = try Ending(starting: p), data = out.fileHandleForReading.readDataToEndOfFile(); return (e.wait(), String(decoding: data, as: UTF8.self))
         }.value
         if let f = Failure(rawValue: status) { throw f }
-        guard answer.split(whereSeparator: \.isNewline).contains(where: { $0.hasPrefix("@ok \(item) ") }) else { throw Failure.unknown }
+        return answer.split(whereSeparator: \.isNewline).map(String.init)
     }
     public func showWorkshop() throws -> Process { try plain(["steam", "steam://url/SteamWorkshopPage/\(Paths.appID)"]) }
     /// Opens Steam with the game already requested: once somebody signs in, the download starts without a question or a window.

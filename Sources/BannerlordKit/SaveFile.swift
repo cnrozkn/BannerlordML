@@ -13,6 +13,8 @@ public struct SaveFile: Identifiable, Hashable, Sendable {
     public var gold: Int?
     public var troops: Int?
     public var fiefs: Int?
+    /// The campaign it belongs to. Older games did not write one.
+    public var game: String?
     /// The clan's banner in the game: numbers of its cloth and its sign in the game's colour table.
     public var clothColor: Int?
     public var signColor: Int?
@@ -34,7 +36,7 @@ public struct SaveFile: Identifiable, Hashable, Sendable {
         var save = SaveFile(url: url, modified: date, character: list["CharacterName"] ?? "", level: list["MainHeroLevel"].flatMap { Int($0) },
                         day: list["DayLong"].flatMap { Double($0) }.map { Int($0) }, gameVersion: list["ApplicationVersion"] ?? "",
                         modules: (list["Modules"] ?? "").split(separator: ";").map(String.init))
-        save.gold = list["MainHeroGold"].flatMap { Int($0) }; save.troops = list["MainPartyHealthyMemberCount"].flatMap { Int($0) }; save.fiefs = list["ClanFiefs"].flatMap { Int($0) }
+        save.gold = list["MainHeroGold"].flatMap { Int($0) }; save.troops = list["MainPartyHealthyMemberCount"].flatMap { Int($0) }; save.fiefs = list["ClanFiefs"].flatMap { Int($0) }; save.game = list["UniqueGameId"].flatMap { $0.isEmpty ? nil : $0 }
         if banner.count >= 10 { save.clothColor = banner[1] }; if banner.count >= 20 { save.signColor = banner[11] }
         return save
     }
@@ -57,6 +59,10 @@ public struct SaveFile: Identifiable, Hashable, Sendable {
         name.lowercased().replacingOccurrences(of: #"\s*(for\s+)?\[?[ve]\d+(\.\d+)+\]?\s*$"#, with: "", options: .regularExpression)
     }
 
+    public func uses(_ mod: ModInfo) -> Bool { let k = [Self.key(mod.name), Self.key(mod.id)]; return modules.contains { k.contains(Self.key($0)) } }
+    /// From a game this one cannot go on with.
+    public func isOlder(than game: ModVersion?) -> Bool { if let a = ModVersion(gameVersion), let game { a.majorMinor.lexicographicallyPrecedes(game.majorMinor) } else { false } }
+
     public func compare(library: Library, enabled: [String]) -> Comparison {
         var result = Comparison()
         let official = Set(library.official.map { Self.key($0.name) } + library.official.map { Self.key($0.id) })
@@ -66,7 +72,7 @@ public struct SaveFile: Identifiable, Hashable, Sendable {
             if !enabled.contains(mod.id) { result.off.append(mod.id) }
         }
         result.extra = enabled.filter { id in library.mods.first { $0.id == id }.map { !savedKeys.contains(Self.key($0.name)) && !savedKeys.contains(Self.key($0.id)) } ?? false }
-        if let a = ModVersion(gameVersion), let b = library.gameVersion { result.olderGame = a.majorMinor.lexicographicallyPrecedes(b.majorMinor) }
+        result.olderGame = isOlder(than: library.gameVersion)
         return result
     }
 }

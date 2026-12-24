@@ -467,3 +467,31 @@
 "The map ran at %lld FPS" = "Карта шла с частотой %lld FPS";
 "With up to %1$lld soldiers instead of %2$lld they should run smoother." = "Если солдат будет не более %1$lld вместо %2$lld, битвы должны идти плавнее.";
 "Your Mac has power to spare" = "У вашего Mac есть запас мощности";
+
+/* Chronicle, going back */
+"%@ gold" = "золото: %@";
+"%@ troops" = "воины: %@";
+"%@. If something breaks, go back to the earlier version in Mods." = "%@. Если что-то сломается, вернитесь к прежней версии в разделе модов.";
+"Came with it: %@" = "Добавлено вместе с ним: %@";
+"Campaign" = "Кампания";
+"Chronicle" = "Летопись";
+"Day %1$lld to %2$lld" = "С %1$lld-го по %2$lld-й день";
+"Money" = "Золото";
+"Gold, troops and fiefs are drawn here, day by day." = "Золото, воины и владения рисуются здесь день за днём.";
+"Fiefs" = "Владения";
+"Go back to %@" = "Вернуться к %@";
+"Pinned" = "Закреплён";
+"Mods updated by Steam: %lld" = "Моды, обновлённые Steam: %lld";
+"Remove %@?" = "Удалить %@?";
+"Save as picture…" = "Сохранить как картинку…";
+"Saves made with this mod: %1$lld, the newest from %2$@. They may not open without it." = "Сохранения с этим модом: %1$lld, последнее — %2$@. Без него они могут не открыться.";
+"Steam updated it since your last session. If it makes trouble, go back." = "Steam обновил его после вашей последней игры. Если он мешает, вернитесь назад.";
+"The earlier version could not be put back" = "Не удалось вернуть прежнюю версию";
+"The picture could not be saved" = "Не удалось сохранить картинку";
+"Troops" = "Воины";
+"Updated" = "Обновлён";
+"Updated since your last good session: %@" = "Обновлено после последней удачной игры: %@";
+"Use Steam's version" = "Использовать версию Steam";
+"You are using %1$@. Steam has %2$@." = "У вас %1$@. В Steam — %2$@.";
+"Your chronicle starts with your next saves" = "Летопись начнётся со следующих сохранений";
+"first fief" = "первое владение";

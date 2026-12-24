@@ -11,6 +11,8 @@ How the app finds, adds and removes Workshop mods without showing Steam's window
 
 ## Adding and removing
 
+Before a mod is added, `engine.sh workshop needs ID` asks Steam which mods it requires, and what those require. The ones that are not installed are added first. Steam's web pages would know too, but they turn away whoever asks often.
+
 Only Steam can change a subscription. `engine.sh workshop add|remove ID`:
 
 1. opens Steam silently if it is closed. It shows itself only when somebody has to sign in.
@@ -21,4 +23,8 @@ Steam downloads or deletes the files on its own. The app waits for the mod's fol
 
 `Workshop.cs` must not call `SteamAPI.RunCallbacks`: it wakes Steam's network code, which fails under Wine, writes a crash report and holds the program for 12 seconds. It asks for its answer with `IsAPICallCompleted` instead.
 
-To try it without clicking: `BannerlordML -addMod ID` and `BannerlordML -dropMod ID`.
+## Going back
+
+After a session that reached the menu and did not crash, the app copies the Workshop mods that were on into `mod-history` (`ModHistory`). On APFS a copy takes no room until Steam replaces the original. The newest two versions of a mod are kept; mods over 2 GB are only watched. Going back puts the kept copy into the game's `Modules` folder, which the game prefers over the Workshop, so Steam cannot touch it.
+
+To try it without clicking: `BannerlordML -goBack MODULE_ID`, `BannerlordML -addMod ID` and `BannerlordML -dropMod ID`.

@@ -23,7 +23,7 @@ Bannerlord'un Mac sürümü yok, Mac'teki Steam de onu kurmuyor. BannerlordML, W
 ## Ne yapar
 
 - **Oyunu kurar.** Wine, DirectX'i Metal'e çeviren grafik katmanı, Windows için Steam, oyun ve mod desteği tek seferde kurulur. İstediğin an durdur, kaldığı yerden sürer.
-- **Mod bulur.** Steam Atölyesi'nde uygulamanın içinden ara, **Ekle**'ye bas: Steam modu görünmeden indirir, mod kendiliğinden açılır. Oyunun eski sürümü için yapılmış modları eklemeden önce söyler. Nexus Mods da orada: **Edin**'e bas, modun sayfasından indir; dosya gelir gelmez uygulama kurar. Nexus'tan gelen bir modun güncellemesi çıkınca da söyler.
+- **Mod bulur.** Steam Atölyesi'nde uygulamanın içinden ara, **Ekle**'ye bas: Steam modu, ihtiyaç duyduğu modlarla birlikte görünmeden indirir; mod kendiliğinden açılır. Oyunun eski sürümü için yapılmış modları eklemeden önce söyler. Nexus Mods da orada: **Edin**'e bas, modun sayfasından indir; dosya gelir gelmez uygulama kurar. Nexus'tan gelen bir modun güncellemesi çıkınca da söyler.
 - **Modları yönetir.** Modları açıp kapat, abonelikten çık ya da bir `.zip`, `.7z`, `.rar` dosyasını pencereye bırak. Yüklenme sırası modların bildirdiği kurallardan çıkar, gerisini sürükleyerek değiştirebilirsin.
 - **Oynamadan önce uyarır.** Eksik gereksinimler, çakışmalar, eski oyun sürümü için yapılmış modlar ve Mac'te çöktüğünü gördüğümüz modlar.
 - **Seferleri ayrı tutar.** Her profilin kendi modları ve kendi sancağı vardır; sancak, oyundaki klanının renklerini taşır.
@@ -31,6 +31,8 @@ Bannerlord'un Mac sürümü yok, Mac'teki Steam de onu kurmuyor. BannerlordML, W
 - **Kayıtlarını korur.** Her başlangıçtan önce yedekler; her kaydın modlarının seninkinden farkını gösterir.
 - **Doğrudan sefere döner.** Kaydın yanındaki **Devam Et**'e bas, oyun o seferde açılsın.
 - **Grafikleri ayarlar.** İşlemcine, belleğine ve ekranına göre hesaplanan üç hazır ayar. Oynadıktan sonra haritadaki ve savaşlardaki kare hızını gösterir. Yavaşsa ölçtüğüne uyan tek bir değişiklik önerir; işe yarayıp yaramadığını bir sonraki oturum gösterir.
+- **Seferini korur.** Steam modları sormadan günceller. Uygulama son sorunsuz oturumundaki sürümleri saklar, neyin değiştiğini söyler ve tek tıkla önceki sürüme döner. Kayıtlarının kullandığı bir modu kaldırmadan önce sorar.
+- **Sefer günlüğü tutar.** Her seferin altını, askeri ve tımarı gün gün; paylaşmak için resmi de var.
 - **Çökmeleri açıklar.** Oyunun günlüğünü okur, sorumlu görünen modun adını verir. Günlük bir şey söylemiyorsa **Yardım → Bul**, oyunu giderek daha az modla başlatıp suçluyu bulur.
 - **Mac tarafını bilir.** Düşük Güç Modu oyunu yavaşlattığında ve F1–F9 emir vermek yerine parlaklığı değiştirdiğinde söyler.
 

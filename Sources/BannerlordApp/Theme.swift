@@ -189,9 +189,13 @@ struct BannerIcon: View {
 /// The home page's scene: your banner over a marching column at dusk. Drawn here, so nothing comes from the game.
 struct DuskScene: View {
     let banner: Banner
+    var moves = true
     @Environment(\.accessibilityReduceMotion) private var still
     @Environment(\.controlActiveState) private var window
     var body: some View {
+        if !moves { Canvas { c, s in paint(&c, s, 0.8) }.accessibilityHidden(true) } else { moving }
+    }
+    private var moving: some View {
         TimelineView(.animation(minimumInterval: 1 / 30, paused: still || window == .inactive)) { time in
             Canvas(rendersAsynchronously: true) { c, s in paint(&c, s, still ? 0.8 : time.date.timeIntervalSinceReferenceDate) }
         }.accessibilityHidden(true)
