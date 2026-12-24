@@ -32,7 +32,7 @@ struct SaveRow: View {
     let save: SaveFile, last: Bool
     var body: some View {
         let c = model.comparison(save)
-        Row(title: save.character.isEmpty ? save.title : save.character, detail: save.facts + ", " + save.title + (c.olderGame ? "\n" + L("From game version %@", ModVersion(save.gameVersion)?.short ?? save.gameVersion) : ""), last: last) {
+        Row(banner: model.banner(of: save), title: save.character.isEmpty ? save.title : save.character, detail: save.facts + ", " + save.title + (save.wealth.map { "\n" + $0 } ?? "") + (c.olderGame ? "\n" + L("From game version %@", ModVersion(save.gameVersion)?.short ?? save.gameVersion) : ""), last: last) {
             HStack(spacing: 12) {
                 Text(verdict(c)).font(.callout).foregroundStyle(c.missing.isEmpty && c.off.isEmpty ? Color.muted : .caution).help(explain(c))
                 if !c.off.isEmpty || !c.extra.isEmpty { Button(L("Use its mods")) { model.useMods(of: save) }.help(L("Opens a separate profile with this save's mods")) }

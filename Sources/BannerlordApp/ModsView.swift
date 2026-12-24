@@ -22,7 +22,15 @@ struct ModsView: View {
                             ForEach(on) { ModRow(mod: $0).tag($0.id) }.onMove(perform: search.isEmpty ? { model.move($0, $1, in: on) } : nil)
                         }
                         if !model.gone.isEmpty, search.isEmpty {
-                            Section(L("No longer installed")) { ForEach(model.gone, id: \.self) { id in HStack { Text(id).foregroundStyle(Color.muted); Spacer(); Button(L("Remove from profile")) { model.forget(id) } } } }
+                            Section(L("Not installed")) { ForEach(model.gone, id: \.self) { id in
+                                let want = model.wanted(id)
+                                HStack(spacing: 10) {
+                                    Text(want.map { "\($0.name) \($0.version)" } ?? id).foregroundStyle(Color.muted); Spacer()
+                                    if let item = want?.workshop { Button(L("Get it")) { model.openSteam(item: item) }.disabled(model.phase != .idle) }
+                                    else if let page = want?.page { Link(L("Get it"), destination: page).foregroundStyle(Color.brass) }
+                                    Button(L("Remove from profile")) { model.forget(id) }
+                                }
+                            } }
                         }
                         if !off.isEmpty { Section(L("Off")) { ForEach(off) { ModRow(mod: $0).tag($0.id) } } }
                         if !libs.isEmpty {

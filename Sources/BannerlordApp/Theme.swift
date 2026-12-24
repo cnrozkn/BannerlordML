@@ -112,6 +112,7 @@ struct Group2<Content: View>: View {
 /// One line of a group: a fact on the left, its control or state on the right.
 struct Row<Trailing: View>: View {
     var icon: String?
+    var banner: Banner?
     var tint = Color.muted
     let title: String
     var detail: String?
@@ -120,6 +121,7 @@ struct Row<Trailing: View>: View {
     var body: some View {
         HStack(spacing: 14) {
             if let icon { Image(systemName: icon).font(.system(size: 15, weight: .medium)).foregroundStyle(tint).frame(width: 22) }
+            if let banner { BannerIcon(banner: banner, size: 28).frame(width: 22) }
             VStack(alignment: .leading, spacing: 3) {
                 Text(title).foregroundStyle(Color.cream)
                 if let detail { Text(detail).font(.callout).foregroundStyle(Color.muted).fixedSize(horizontal: false, vertical: true) }
@@ -127,7 +129,7 @@ struct Row<Trailing: View>: View {
             Spacer(minLength: 16); HStack(spacing: 10) { trailing }.fixedSize().layoutPriority(2)   // long languages wrap the text, never the button
         }
         .padding(.horizontal, 16).padding(.vertical, 12).frame(minHeight: 50)
-        .overlay(alignment: .bottom) { if !last { Rectangle().fill(Color.line).frame(height: 1).padding(.leading, icon == nil ? 16 : 52) } }
+        .overlay(alignment: .bottom) { if !last { Rectangle().fill(Color.line).frame(height: 1).padding(.leading, icon == nil && banner == nil ? 16 : 52) } }
     }
 }
 
@@ -157,11 +159,11 @@ struct BannerCloth {
                 }; p.closeSubpath()
             }
         }
-        let cream = Color(hex: 0xF1E5CC)
-        let cloth = shape([(0, 0), (1, 0), (1, 1), (0.5, 0.78), (0, 1)]); c.fill(cloth, with: .color(border ? cream : banner.field.color))
+        let cream = banner.sign.map { Color(hex: $0) } ?? Color(hex: 0xF1E5CC), color = banner.cloth.map { Color(hex: $0) } ?? banner.field.color
+        let cloth = shape([(0, 0), (1, 0), (1, 1), (0.5, 0.78), (0, 1)]); c.fill(cloth, with: .color(border ? cream : color))
         let m = border ? 0.075 : 0.0, field = shape([(m, m * 0.85), (1 - m, m * 0.85), (1 - m, 1 - m * 1.35), (0.5, 0.78 - m * 0.75), (m, 1 - m * 1.35)])
         c.drawLayer { l in
-            l.clip(to: field); l.fill(field, with: .color(banner.field.color)); let ink = GraphicsContext.Shading.color(cream)
+            l.clip(to: field); l.fill(field, with: .color(color)); let ink = GraphicsContext.Shading.color(cream)
             switch banner.charge {
             case .chevron: l.fill(shape([(0, 0.52), (0.5, 0.26), (1, 0.52), (1, 0.70), (0.5, 0.44), (0, 0.70)]), with: ink)
             case .cross: l.fill(shape([(0.41, 0), (0.59, 0), (0.59, 1), (0.41, 1)]), with: ink); l.fill(shape([(0, 0.33), (1, 0.33), (1, 0.47), (0, 0.47)]), with: ink)

@@ -14,6 +14,11 @@
 /* AppModel */
 "Main campaign" = "メインキャンペーン";
 "Could not save the profile" = "プロファイルを保存できませんでした";
+"The mod list could not be saved" = "Modリストを保存できませんでした";
+"This is not a mod list" = "これはModリストではありません";
+"The file is damaged, or was made for something else." = "ファイルが壊れているか、別の用途で作られたものです。";
+"Mods still to get: %lld" = "まだ入手していないMod: %lld";
+"They are in the list, each with a button to get it. A mod turns on by itself once it is installed." = "リストに表示され、それぞれに入手用のボタンがあります。インストールするとModは自動でオンになります。";
 "Choose the mod archives you downloaded" = "ダウンロードしたMODのアーカイブを選択してください";
 "Quit the game first" = "先にゲームを終了してください";
 "Mods cannot be installed while the game runs." = "ゲームの実行中はMODをインストールできません。";
@@ -40,6 +45,7 @@
 "The game did not start" = "ゲームが起動しませんでした";
 "Steam's window cannot be shown while the game runs." = "ゲームの実行中はSteamのウインドウを表示できません。";
 "Steam did not open" = "Steamが開きませんでした";
+"One Steam account cannot stay online in two places. Quit Steam for Mac, then try again." = "1つのSteamアカウントは同時に2か所でオンラインにできません。Mac版Steamを終了してから、もう一度お試しください。";
 "Start the game once first" = "先にゲームを一度起動してください";
 "Bannerlord creates its settings file the first time it runs." = "Bannerlordは初回の起動時に設定ファイルを作成します。";
 "The game could not be removed" = "ゲームを削除できませんでした";
@@ -65,9 +71,13 @@
 "Mod support" = "MODサポート";
 "BLSE or a library is missing. Repair puts it back." = "BLSEまたはライブラリがありません。「修復」で元に戻せます。";
 "Steam was connected last time" = "前回はSteamに接続できました";
+"Steam is not signed in" = "Steamにサインインしていません";
 "Open Steam and sign in." = "Steamを開いてサインインしてください。";
 "Steam for Mac is closed" = "Mac版Steamは終了しています";
 "With the same account it disconnects the game." = "同じアカウントを使うと、ゲームの接続が切れます。";
+"On Apple keyboards, F1 to F9 change brightness and sound" = "Appleのキーボードでは、F1〜F9で明るさや音量が変わります";
+"Battles use them to command troops. Hold fn with them, or turn on standard function keys in Keyboard settings." = "戦闘では兵士への命令に使います。fnを押しながら使うか、キーボード設定で標準のファンクションキーをオンにしてください。";
+"Settings" = "設定";
 "%lld GB free" = "空き容量%lld GB";
 "Below 10 GB, updates and saves can fail." = "10 GB未満では、アップデートやセーブに失敗することがあります。";
 "Fix something" = "トラブルを解決";
@@ -81,6 +91,10 @@
 "Sign in, subscribe to mods, see downloads." = "サインイン、MODのサブスクライブ、ダウンロードの確認ができます。";
 "Quit Steam" = "Steamを終了";
 "Open Steam" = "Steamを開く";
+"The game crashes at startup" = "ゲームが起動時にクラッシュする";
+"Find the mod that causes it" = "原因のModを見つける";
+"Starts the game several times with fewer and fewer mods, up to the main menu. About a minute per start; leave the Mac alone meanwhile." = "Modを減らしながら、メインメニューまでゲームを数回起動します。1回につき約1分です。その間はMacを操作しないでください。";
+"Find it" = "見つける";
 "Still stuck?" = "解決しませんか？";
 "Report a problem" = "問題を報告";
 "Copy the report, then paste it into a new issue on GitHub. It holds your Mac model, versions and mod list, not your name or account." = "レポートをコピーして、GitHubの新しいissueに貼り付けてください。Macの機種、各バージョン、MODの一覧が含まれます。名前やアカウントは含まれません。";
@@ -91,13 +105,20 @@
 "Show in Finder" = "Finderに表示";
 "Repair the setup?" = "セットアップを修復しますか？";
 "It can download up to 300 MB. Steam closes if it is open." = "最大300 MBをダウンロードすることがあります。Steamが開いている場合は終了します。";
-"Settings" = "設定";
 "Language" = "言語";
 "App language" = "アプリの言語";
 "Follows your Mac. You can choose another one for this app in System Settings." = "Macの設定に従います。このアプリだけ別の言語にするには、システム設定で選択してください。";
 "Open System Settings" = "システム設定を開く";
 "Keep Steam running after the game" = "ゲーム終了後もSteamを起動したままにする";
 "Off, it quits shortly after you stop playing. On, the next start is faster." = "オフの場合、プレイを終えるとまもなくSteamが終了します。オンの場合、次回の起動が速くなります。";
+"Cheats" = "チート";
+"Cheat keys" = "チートキー";
+"The game's own. Achievements stay off in campaigns where you use them." = "ゲームに備わっているキーです。使ったキャンペーンでは実績がオフのままになります。";
+"Restores your health in battle" = "戦闘中に体力を全回復します";
+"Knocks out every enemy in battle" = "戦闘中の敵をすべて倒します";
+"Shows every party on the campaign map" = "キャンペーンマップのすべての部隊を表示します";
+"click" = "クリック";
+"Takes you to that place on the campaign map at once" = "キャンペーンマップのその場所へすぐに移動します";
 "Updates" = "アップデート";
 "Look for new versions" = "新しいバージョンを確認";
 "When the app opens, it asks GitHub for the number of the newest version. Nothing else." = "アプリを開いたときに、最新バージョンの番号をGitHubに問い合わせます。それ以外は何もしません。";
@@ -133,6 +154,8 @@
 "Mods with a problem: %lld" = "問題のあるMOD：%lld";
 "Show" = "表示";
 "Mods are ready" = "MODの準備ができています";
+"Low Power Mode is on" = "低電力モードがオンです";
+"It slows the game down a lot. Turn it off while you play." = "ゲームがとても遅くなります。プレイ中はオフにしてください。";
 "BannerlordML %@ is available" = "BannerlordML %@を利用できます";
 "Fixes after a game update come this way." = "ゲームのアップデート後の修正はここから届きます。";
 "Download" = "ダウンロード";
@@ -155,10 +178,31 @@
 "The game crashed" = "ゲームがクラッシュしました";
 "It happened while starting." = "起動中に発生しました。";
 "It happened while playing." = "プレイ中に発生しました。";
+"Find the mod" = "Modを見つける";
 "Turn off %@" = "%@をオフにする";
 "Dismiss" = "閉じる";
 "level %lld" = "レベル%lld";
 "day %lld" = "%lld日目";
+"Gold: %@" = "ゴールド: %@";
+"troops: %@" = "兵士: %@";
+"fiefs: %@" = "領土: %@";
+
+/* HuntView */
+"Start %1$lld of about %2$lld" = "起動 %1$lld回目 / 約%2$lld回";
+"Without mods" = "Modなし";
+"With mods: %lld" = "オンのMod: %lld";
+"Leave it on" = "オンのままにする";
+"Close" = "閉じる";
+"Stop" = "中止";
+"Looking for the mod that crashes the game" = "ゲームをクラッシュさせるModを探しています";
+"%@ crashes the game" = "%@がゲームをクラッシュさせています";
+"The game starts with all your mods" = "すべてのModでゲームが起動します";
+"The game crashes without mods too" = "Modなしでもゲームがクラッシュします";
+"The search could not go on. Try again in a moment." = "続けられませんでした。少し待ってからもう一度お試しください。";
+"The game opens and closes by itself. Leave the Mac alone until an answer is here." = "ゲームは自動で開いたり閉じたりします。結果が出るまでMacを操作しないでください。";
+"It starts with everything that loads before this mod, and crashes as soon as this one is on." = "このModより前に読み込まれるものだけなら起動し、このModをオンにするとクラッシュします。";
+"No mod stops it from starting. If it crashes while you play, the home page shows what the game's log says about it." = "起動を妨げるModはありません。プレイ中にクラッシュした場合は、ゲームのログの内容がホームに表示されます。";
+"No mod is to blame. Choose Repair in Help. If that changes nothing, copy the report and open an issue." = "Modが原因ではありません。ヘルプで「修復」を選んでください。変わらない場合は、レポートをコピーして問題を報告してください。";
 
 /* MainView */
 "Drop to install the mod" = "ドロップしてMODをインストール";
@@ -169,6 +213,9 @@
 "Cancel" = "キャンセル";
 "Edit banner and name…" = "軍旗と名前を編集…";
 "New profile…" = "新規プロファイル…";
+"Share the mod list…" = "Modリストを共有…";
+"Copy the mod list as text" = "Modリストをテキストとしてコピー";
+"Open a mod list…" = "Modリストを開く…";
 "Delete this profile" = "このプロファイルを削除";
 "Profile" = "プロファイル";
 "Home" = "ホーム";
@@ -180,6 +227,7 @@
 "Name" = "名前";
 "Second campaign" = "2つ目のキャンペーン";
 "Color" = "色";
+"Use my clan's colors from the game" = "ゲーム内の自分のクランの色を使う";
 "Sign" = "図柄";
 "Start with the mods that are on now" = "現在オンのMODを引き継ぐ";
 "Create" = "作成";
@@ -189,7 +237,8 @@
 "On, in load order" = "オン（読み込み順）";
 "No mods are on in this profile." = "このプロファイルでオンになっているMODはありません。";
 "No mod matches your search." = "検索条件に一致するMODはありません。";
-"No longer installed" = "インストールされていないMOD";
+"Not installed" = "未インストール";
+"Get it" = "入手";
 "Remove from profile" = "プロファイルから取り除く";
 "Off" = "オフ";
 "Libraries" = "ライブラリ";
@@ -208,7 +257,6 @@
 "Open the mod's page" = "MODのページを開く";
 "Move to Trash" = "ゴミ箱に入れる";
 "Open in Steam to unsubscribe" = "Steamで開いてサブスクライブを解除";
-"Close" = "閉じる";
 "Loads at position %lld" = "読み込み順：%lld番目";
 "Turn on %@" = "%@をオンにする";
 "Needs" = "必要なMOD";
@@ -292,6 +340,8 @@
 "Opening Steam" = "Steamを開いています";
 "Steam is updating itself" = "Steamがアップデート中です";
 "Sign in to your account in the Steam window" = "Steamのウインドウでアカウントにサインインしてください";
+"%@ per second" = "毎秒%@";
+"%1$@ per second, about %2$@ left" = "毎秒%1$@、残り約%2$@";
 "Steam is downloading the game. Keep your Mac plugged in and its lid open." = "Steamがゲームをダウンロードしています。Macは電源に接続し、ふたを開けたままにしてください。";
 "Press Install in the Steam window" = "Steamのウインドウで「インストール」を押してください";
 "Press Install in the Steam window and keep the folder it suggests. No Install button? Then this account may not own Bannerlord." = "Steamのウインドウで「インストール」を押し、表示されたフォルダはそのままにしてください。ボタンがない場合、このアカウントはBannerlordを持っていない可能性があります。";
@@ -309,7 +359,6 @@
 "%lld GB free. The rest of your Mac stays as it is." = "空き容量%lld GB。Macのほかの部分は変わりません。";
 "Stopping" = "停止しています";
 "Stop watching" = "監視を停止";
-"Stop" = "中止";
 "Not now" = "今はしない";
 "This folder cannot be used" = "このフォルダは使用できません";
 "Choose a disk formatted as APFS. exFAT and network drives cannot hold the game environment." = "APFSでフォーマットされたディスクを選択してください。exFATやネットワークドライブにはゲーム環境を置けません。";

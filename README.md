@@ -25,11 +25,13 @@ Bannerlord has no Mac version, and Steam on a Mac will not install it. Bannerlor
 - **Sets the game up.** Wine, a graphics layer that turns DirectX into Metal, Steam for Windows, the game and mod support, in one go. Stop at any point; it continues from there.
 - **Manages mods.** Subscribe on the Steam Workshop, or drop a `.zip`, `.7z` or `.rar` from Nexus on the window. Load order follows the rules mods declare, and you can drag to change the rest.
 - **Warns before you play.** Missing requirements, conflicts, mods built for an older game, and mods we have seen crash on a Mac.
-- **Keeps campaigns apart.** Each profile has its own mods and its own banner.
+- **Keeps campaigns apart.** Each profile has its own mods and its own banner, in the colors your clan has in the game.
+- **Shares mod lists.** Save a profile's mods as a small file or as text. Whoever opens it gets the same profile, with links to the mods they still need.
 - **Protects your saves.** They are backed up before every start, and each one shows how its mods differ from yours.
 - **Goes straight back in.** Press **Continue** next to a save and the game opens in that campaign.
 - **Tunes the graphics.** Three presets worked out from your chip, memory and display. After you play, the app shows your frame rate on the map and in battles.
-- **Explains crashes.** It reads the game's log and names the mod that looks responsible.
+- **Explains crashes.** It reads the game's log and names the mod that looks responsible. If the log says nothing, **Help → Find it** starts the game with fewer and fewer mods until it knows which one stops it.
+- **Knows the Mac side.** It tells you when Low Power Mode slows the game down and why F1 to F9 change the brightness instead of giving orders.
 
 | | |
 |---|---|

@@ -27,6 +27,13 @@ final class AppModel {
     private(set) var session: PlaySession?
     var lookForReleases = UserDefaults.standard.object(forKey: "lookForReleases") as? Bool ?? true { didSet { UserDefaults.standard.set(lookForReleases, forKey: "lookForReleases"); if !lookForReleases { release = nil } } }
     private(set) var release: AppRelease?
+    private(set) var cheats: Bool?
+    private(set) var isLowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+    @ObservationIgnored private var bannerColors: [Int: UInt32] = [:]
+    /// The search for a crashing mod, while it runs and until its answer is put away.
+    struct Hunt: Equatable { var expected: Int; var start = 0; var testing = 0; var outcome: CrashHunt.Outcome?; var failure: String? }
+    private(set) var hunt: Hunt?
+    @ObservationIgnored private var hunting: Task<Void, Never>?
     private(set) var isRemoving = false
     var keepSteam = UserDefaults.standard.bool(forKey: "keepSteam") { didSet { UserDefaults.standard.set(keepSteam, forKey: "keepSteam") } }
     private(set) var update = GameUpdate.none
@@ -83,6 +90,8 @@ final class AppModel {
     nonisolated private static func scan(_ p: Paths) -> Scan { (Library.scan(p), SaveFile.all(p), SaveBackup.all(p), GameUpdate.read(p), GameSettings.read(p)) }
     private func apply(_ s: Scan) {
         (library, saves, backups, update, settings) = s
+        if bannerColors.isEmpty { bannerColors = BannerColors.read(paths) }
+        cheats = GameSettings.cheats(paths); isLowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
         plan = LoadPlan.make(library: library, enabled: enabled)
         let known = UserDefaults.standard.string(forKey: "lastPlayedVersion"), now = library.gameVersion?.short
         updatedFrom = known != nil && now != nil && known != now ? known : nil
@@ -109,6 +118,37 @@ final class AppModel {
         store.active.enabled = enabled.filter { !ids.contains($0) } + ids; changed()
     }
 
+    // MARK: Banners
+
+    /// The profile's banner, in the colours the clan really has. A profile named after a character belongs to that campaign.
+    func banner(_ p: Profile) -> Banner { p.banner.followsClan ? p.banner.flying(saves.first { $0.character == p.name } ?? saves.first { !comparison($0).olderGame } ?? saves.first, bannerColors) : p.banner }
+    func banner(of save: SaveFile) -> Banner { Banner(field: .black, charge: .chevron).flying(save, bannerColors) }
+
+    // MARK: Shared lists
+
+    func shareList() {
+        let list = SharedList(name: store.active.name, library: library, order: plan.order), panel = NSSavePanel()
+        panel.nameFieldStringValue = store.active.name.replacingOccurrences(of: "/", with: "-") + "." + SharedList.fileExtension
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do { try list.data().write(to: url, options: .atomic) } catch { notice = Notice(title: L("The mod list could not be saved"), text: error.localizedDescription) }
+    }
+    func copyList() { copy(SharedList(name: store.active.name, library: library, order: plan.order).text) }
+    func openList() {
+        let panel = NSOpenPanel(); panel.allowedContentTypes = UTType(filenameExtension: SharedList.fileExtension).map { [$0] } ?? []
+        if panel.runModal() == .OK, let url = panel.url { openList(url) }
+    }
+    /// Becomes a profile of its own. Mods that are not installed wait there with a link to get them.
+    func openList(_ url: URL) {
+        guard let data = try? Data(contentsOf: url), let list = SharedList.read(data) else { notice = Notice(title: L("This is not a mod list"), text: L("The file is damaged, or was made for something else.")); return }
+        store.add(name: list.name.isEmpty ? url.deletingPathExtension().lastPathComponent : list.name, copying: false)
+        store.active.wanted = list.missing(in: library); page = .mods
+        enableOnly(list.mods.map(\.id).filter { id in library.mods.contains { $0.id == id } } + ModInfo.libraries.filter { id in library.mods.contains { $0.id == id } })   // with what they need
+        store.active.enabled += store.active.wanted.map(\.id); changed()
+        let n = store.active.wanted.count
+        if n > 0 { notice = Notice(title: L("Mods still to get: %lld", n), text: L("They are in the list, each with a button to get it. A mod turns on by itself once it is installed.")) }
+    }
+    func wanted(_ id: String) -> SharedList.Item? { store.active.wanted.first { $0.id == id } }
+
     // MARK: Profiles
 
     func select(_ id: UUID) { store.activeID = id; changed() }
@@ -125,7 +165,9 @@ final class AppModel {
         if panel.runModal() == .OK { install(panel.urls) }
     }
 
-    func install(_ files: [URL]) {
+    func install(_ dropped: [URL]) {
+        let lists = dropped.filter { $0.pathExtension.lowercased() == SharedList.fileExtension }, files = dropped.filter { !lists.contains($0) }
+        lists.forEach(openList); guard !files.isEmpty else { return }
         guard phase == .idle, installing == nil else { notice = Notice(title: L("Quit the game first"), text: L("Mods cannot be installed while the game runs.")); return }
         Task {
             var done: [String] = [], failed: [String] = []
@@ -215,7 +257,47 @@ final class AppModel {
         do { _ = try action() } catch { notice = Notice(title: L("Steam did not open"), text: error.localizedDescription) }
     }
 
+    // MARK: The search for a crashing mod
+
+    func findCrashingMod() {
+        guard phase == .idle, hunt == nil else { return }
+        if update != .none { notice = message(.updateWaiting); return }
+        if SteamForMac.isRunning { notice = Notice(title: L("Steam for Mac is open"), text: L("One Steam account cannot stay online in two places. Quit Steam for Mac, then try again.")); return }
+        let suspects = CrashHunt.suspects(plan: plan, library: library), libraries = plan.order.filter(ModInfo.libraries.contains)
+        phase = .starting(nil); crash = nil; hunt = Hunt(expected: CrashHunt.expectedStarts(suspects.count))
+        hunting = Task {
+            do { let outcome = try await CrashHunt.run(suspects) { try await self.startsToMenu(libraries + $0, suspects: $0.count) }; hunt?.outcome = outcome }
+            catch let f as Engine.Failure { hunt?.failure = message(f).title }
+            catch is CancellationError { hunt = nil }
+            catch { hunt?.failure = error.localizedDescription }
+            process = nil; phase = .idle; hunting = nil
+            if !keepSteam { _ = try? engine.quitSteam() }
+        }
+    }
+    func stopHunt() { hunting?.cancel(); if hunting == nil { hunt = nil } }
+
+    /// One start: true once the main menu is there, false when the game crashes or never gets that far.
+    private func startsToMenu(_ ids: [String], suspects: Int) async throws -> Bool {
+        hunt?.start += 1; hunt?.testing = suspects
+        let e = engine, p = paths, begun = Date(), mods = library.mods.filter { ids.contains($0.id) }
+        let run = try engine.launch(plan: LoadPlan.make(library: library, enabled: ids), library: library, withMods: true, stats: .off, keepSteam: true)
+        defer { _ = try? e.closeGame() }
+        var fine: Bool?
+        while fine == nil {
+            try await Task.sleep(for: .seconds(1))
+            let (menu, crashed) = await Task.detached { (e.reachedMenu(since: begun), CrashReport.latest(p, enabled: mods, since: begun) != nil) }.value
+            if crashed { fine = false } else if menu { try await Task.sleep(for: .seconds(3)); fine = await Task.detached { CrashReport.latest(p, enabled: mods, since: begun) == nil }.value }
+            else if !run.isRunning { if let f = Engine.Failure(rawValue: run.terminationStatus) { throw f }; fine = false }
+            else if Date().timeIntervalSince(begun) > 240 { fine = false }
+        }
+        _ = try? e.closeGame()
+        for _ in 0..<40 { if await Task.detached(operation: { !Engine.isGameRunning() }).value, !run.isRunning { break }; try await Task.sleep(for: .milliseconds(500)) }   // the next start needs an empty stage
+        return fine!
+    }
+
     // MARK: Performance and help
+
+    func setCheats(_ on: Bool) { guard phase == .idle else { return }; do { try GameSettings.setCheats(on, paths); cheats = GameSettings.cheats(paths) } catch { notice = Notice(title: L("The settings could not be saved"), text: error.localizedDescription) } }
 
     func apply(_ new: GameSettings) {
         guard phase == .idle else { return }
@@ -250,10 +332,12 @@ final class AppModel {
 
     /// Follows the game: started here, or already running when the app opened.
     func watch() async {
-        // `open -a BannerlordML --args -play mods` starts the game straight away, `-play mods -save save001` in that campaign.
-        if setup.isReady, let how = UserDefaults.standard.string(forKey: "play"), !Engine.isGameRunning() { let name = UserDefaults.standard.string(forKey: "save"); launch(withMods: how != "plain", save: name.flatMap { n in saves.first { $0.title == n } }) }
+        // `open -a BannerlordML --args -play mods` starts the game straight away, `-play mods -save save001` in that campaign,
+        // `-play find` starts the search for a crashing mod.
+        if setup.isReady, let how = UserDefaults.standard.string(forKey: "play"), !Engine.isGameRunning() { if how == "find" { findCrashingMod() } else { let name = UserDefaults.standard.string(forKey: "save"); launch(withMods: how != "plain", save: name.flatMap { n in saves.first { $0.title == n } }) } }
         var tick = 0
         while !Task.isCancelled {
+            if hunt != nil, hunting != nil { try? await Task.sleep(for: .seconds(1)); continue }   // it starts and ends the game itself
             let running = await Task.detached { Engine.isGameRunning() }.value
             if running { sawGame = true }
             if let p = process {

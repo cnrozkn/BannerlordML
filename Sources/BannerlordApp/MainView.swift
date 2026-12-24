@@ -30,6 +30,7 @@ struct MainView: View {
             }
         }
         .sheet(item: $editor) { ProfileEditor(target: $0) }
+        .sheet(isPresented: Binding(get: { model.hunt != nil }, set: { _ in })) { HuntView() }
         .alert(model.notice?.title ?? "", isPresented: Binding(get: { model.notice != nil }, set: { if !$0 { model.notice = nil } }), presenting: model.notice) { n in
             switch n.fix {
             case .steam: Button(L("Open Steam")) { model.openSteam() }
@@ -49,10 +50,15 @@ struct MainView: View {
                 Divider()
                 Button(L("Edit banner and name…")) { editor = .init(new: false, name: model.store.active.name, banner: model.store.active.banner) }
                 Button(L("New profile…")) { editor = .init(new: true, name: "", banner: .next(after: model.store.profiles.map(\.banner))) }
+                Divider()
+                Button(L("Share the mod list…")) { model.shareList() }.disabled(model.active.isEmpty)
+                Button(L("Copy the mod list as text")) { model.copyList() }.disabled(model.active.isEmpty)
+                Button(L("Open a mod list…")) { model.openList() }
+                Divider()
                 Button(L("Delete this profile"), role: .destructive) { model.deleteActiveProfile() }.disabled(model.store.profiles.count < 2)
             } label: {
                 HStack(spacing: 11) {
-                    BannerIcon(banner: model.store.active.banner, size: 34)
+                    BannerIcon(banner: model.banner(model.store.active), size: 34)
                     VStack(alignment: .leading, spacing: 1) { Text(model.store.active.name).font(.body.weight(.semibold)).lineLimit(1); Text(L("Profile")).font(.caption).foregroundStyle(Color.muted) }
                     Spacer(minLength: 0); Image(systemName: "chevron.up.chevron.down").font(.caption).foregroundStyle(Color.muted)
                 }.padding(10).contentShape(Rectangle())
@@ -87,23 +93,28 @@ struct ProfileEditor: View {
     @Environment(\.dismiss) private var dismiss
     @State var target: Target
     @State private var copying = true
+    /// Clan colours come from the campaign this profile would follow.
+    private var clan: Banner { model.banner(Profile(name: target.name, enabled: [], banner: Banner())) }
+    private func preview(_ b: Banner) -> Banner { var b = b; if b.followsClan { b.cloth = clan.cloth; b.sign = clan.sign }; return b }
+    private func chosen(_ f: Banner.Field) -> Bool { target.banner.field == f && !(target.banner.followsClan && clan.cloth != nil) }
     var body: some View {
         HStack(alignment: .top, spacing: 30) {
-            BannerIcon(banner: target.banner, size: 190).padding(.top, 6)
+            BannerIcon(banner: preview(target.banner), size: 190).padding(.top, 6)
             VStack(alignment: .leading, spacing: 18) {
                 Text(target.new ? L("New profile") : L("Edit profile")).font(.title(22))
                 TextField(L("Name"), text: $target.name, prompt: Text(L("Second campaign"))).textFieldStyle(.roundedBorder)
                 VStack(alignment: .leading, spacing: 8) {
                     Text(L("Color")).font(.callout).foregroundStyle(Color.muted)
                     HStack(spacing: 9) { ForEach(Banner.Field.allCases, id: \.self) { f in
-                        Button { target.banner.field = f } label: { RoundedRectangle(cornerRadius: 6).fill(f.color).frame(width: 30, height: 30).overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(target.banner.field == f ? Color.cream : .line, lineWidth: target.banner.field == f ? 2 : 1)) }
-                            .buttonStyle(.plain).accessibilityLabel(f.name).accessibilityAddTraits(target.banner.field == f ? .isSelected : [])
+                        Button { target.banner.field = f; target.banner.followsClan = false } label: { RoundedRectangle(cornerRadius: 6).fill(f.color).frame(width: 30, height: 30).overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(chosen(f) ? Color.cream : .line, lineWidth: chosen(f) ? 2 : 1)) }
+                            .buttonStyle(.plain).accessibilityLabel(f.name).accessibilityAddTraits(chosen(f) ? .isSelected : [])
                     } }
+                    if clan.cloth != nil { Toggle(L("Use my clan's colors from the game"), isOn: $target.banner.followsClan) }
                 }
                 VStack(alignment: .leading, spacing: 8) {
                     Text(L("Sign")).font(.callout).foregroundStyle(Color.muted)
                     HStack(spacing: 9) { ForEach(Banner.Charge.allCases, id: \.self) { c in
-                        Button { target.banner.charge = c } label: { BannerIcon(banner: Banner(field: target.banner.field, charge: c), size: 38).padding(6).overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(target.banner.charge == c ? Color.cream : .line, lineWidth: target.banner.charge == c ? 2 : 1)) }
+                        Button { target.banner.charge = c } label: { BannerIcon(banner: preview(Banner(field: target.banner.field, charge: c, followsClan: target.banner.followsClan)), size: 38).padding(6).overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(target.banner.charge == c ? Color.cream : .line, lineWidth: target.banner.charge == c ? 2 : 1)) }
                             .buttonStyle(.plain).accessibilityLabel(c.name).accessibilityAddTraits(target.banner.charge == c ? .isSelected : [])
                     } }
                 }

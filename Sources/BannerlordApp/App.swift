@@ -34,6 +34,7 @@ struct BannerlordMLApp: App {
                 .id(ObjectIdentifier(model)).environment(model).environment(root)
                 .tint(.brass).foregroundStyle(Color.cream).menuStyle(.button).buttonStyle(.bordered).preferredColorScheme(.dark)
                 .frame(minWidth: 900, minHeight: 600)
+                .onOpenURL { if $0.isFileURL { root.model.install([$0]) } }
                 .onAppear { delegate.setup = { [root] in root.model.setup } }
                 .task(id: ObjectIdentifier(model)) { await model.watch() }
                 .task(id: ObjectIdentifier(model)) { await model.watchReleases() }
@@ -57,6 +58,8 @@ struct BannerlordMLApp: App {
 enum Links {
     static let project = URL(string: "https://github.com/cnrozkn/BannerlordML")!
     static let issues = URL(string: "https://github.com/cnrozkn/BannerlordML/issues/new/choose")!
+    static let batterySettings = URL(string: "x-apple.systempreferences:com.apple.Battery-Settings.extension")!
+    static let keyboardSettings = URL(string: "x-apple.systempreferences:com.apple.Keyboard-Settings.extension")!
     /// Another address can be set for tests: `-releases https://…`
     static var latestRelease: URL { UserDefaults.standard.string(forKey: "releases").flatMap(URL.init) ?? URL(string: "https://api.github.com/repos/cnrozkn/BannerlordML/releases/latest")! }
 }

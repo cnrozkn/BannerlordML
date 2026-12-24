@@ -14,6 +14,11 @@
 /* AppModel */
 "Main campaign" = "Main campaign";
 "Could not save the profile" = "Could not save the profile";
+"The mod list could not be saved" = "The mod list could not be saved";
+"This is not a mod list" = "This is not a mod list";
+"The file is damaged, or was made for something else." = "The file is damaged, or was made for something else.";
+"Mods still to get: %lld" = "Mods still to get: %lld";
+"They are in the list, each with a button to get it. A mod turns on by itself once it is installed." = "They are in the list, each with a button to get it. A mod turns on by itself once it is installed.";
 "Choose the mod archives you downloaded" = "Choose the mod archives you downloaded";
 "Quit the game first" = "Quit the game first";
 "Mods cannot be installed while the game runs." = "Mods cannot be installed while the game runs.";
@@ -40,6 +45,7 @@
 "The game did not start" = "The game did not start";
 "Steam's window cannot be shown while the game runs." = "Steam's window cannot be shown while the game runs.";
 "Steam did not open" = "Steam did not open";
+"One Steam account cannot stay online in two places. Quit Steam for Mac, then try again." = "One Steam account cannot stay online in two places. Quit Steam for Mac, then try again.";
 "Start the game once first" = "Start the game once first";
 "Bannerlord creates its settings file the first time it runs." = "Bannerlord creates its settings file the first time it runs.";
 "The game could not be removed" = "The game could not be removed";
@@ -65,9 +71,13 @@
 "Mod support" = "Mod support";
 "BLSE or a library is missing. Repair puts it back." = "BLSE or a library is missing. Repair puts it back.";
 "Steam was connected last time" = "Steam was connected last time";
+"Steam is not signed in" = "Steam is not signed in";
 "Open Steam and sign in." = "Open Steam and sign in.";
 "Steam for Mac is closed" = "Steam for Mac is closed";
 "With the same account it disconnects the game." = "With the same account it disconnects the game.";
+"On Apple keyboards, F1 to F9 change brightness and sound" = "On Apple keyboards, F1 to F9 change brightness and sound";
+"Battles use them to command troops. Hold fn with them, or turn on standard function keys in Keyboard settings." = "Battles use them to command troops. Hold fn with them, or turn on standard function keys in Keyboard settings.";
+"Settings" = "Settings";
 "%lld GB free" = "%lld GB free";
 "Below 10 GB, updates and saves can fail." = "Below 10 GB, updates and saves can fail.";
 "Fix something" = "Fix something";
@@ -81,6 +91,10 @@
 "Sign in, subscribe to mods, see downloads." = "Sign in, subscribe to mods, see downloads.";
 "Quit Steam" = "Quit Steam";
 "Open Steam" = "Open Steam";
+"The game crashes at startup" = "The game crashes at startup";
+"Find the mod that causes it" = "Find the mod that causes it";
+"Starts the game several times with fewer and fewer mods, up to the main menu. About a minute per start; leave the Mac alone meanwhile." = "Starts the game several times with fewer and fewer mods, up to the main menu. About a minute per start; leave the Mac alone meanwhile.";
+"Find it" = "Find it";
 "Still stuck?" = "Still stuck?";
 "Report a problem" = "Report a problem";
 "Copy the report, then paste it into a new issue on GitHub. It holds your Mac model, versions and mod list, not your name or account." = "Copy the report, then paste it into a new issue on GitHub. It holds your Mac model, versions and mod list, not your name or account.";
@@ -91,13 +105,20 @@
 "Show in Finder" = "Show in Finder";
 "Repair the setup?" = "Repair the setup?";
 "It can download up to 300 MB. Steam closes if it is open." = "It can download up to 300 MB. Steam closes if it is open.";
-"Settings" = "Settings";
 "Language" = "Language";
 "App language" = "App language";
 "Follows your Mac. You can choose another one for this app in System Settings." = "Follows your Mac. You can choose another one for this app in System Settings.";
 "Open System Settings" = "Open System Settings";
 "Keep Steam running after the game" = "Keep Steam running after the game";
 "Off, it quits shortly after you stop playing. On, the next start is faster." = "Off, it quits shortly after you stop playing. On, the next start is faster.";
+"Cheats" = "Cheats";
+"Cheat keys" = "Cheat keys";
+"The game's own. Achievements stay off in campaigns where you use them." = "The game's own. Achievements stay off in campaigns where you use them.";
+"Restores your health in battle" = "Restores your health in battle";
+"Knocks out every enemy in battle" = "Knocks out every enemy in battle";
+"Shows every party on the campaign map" = "Shows every party on the campaign map";
+"click" = "click";
+"Takes you to that place on the campaign map at once" = "Takes you to that place on the campaign map at once";
 "Updates" = "Updates";
 "Look for new versions" = "Look for new versions";
 "When the app opens, it asks GitHub for the number of the newest version. Nothing else." = "When the app opens, it asks GitHub for the number of the newest version. Nothing else.";
@@ -133,6 +154,8 @@
 "Mods with a problem: %lld" = "Mods with a problem: %lld";
 "Show" = "Show";
 "Mods are ready" = "Mods are ready";
+"Low Power Mode is on" = "Low Power Mode is on";
+"It slows the game down a lot. Turn it off while you play." = "It slows the game down a lot. Turn it off while you play.";
 "BannerlordML %@ is available" = "BannerlordML %@ is available";
 "Fixes after a game update come this way." = "Fixes after a game update come this way.";
 "Download" = "Download";
@@ -155,10 +178,31 @@
 "The game crashed" = "The game crashed";
 "It happened while starting." = "It happened while starting.";
 "It happened while playing." = "It happened while playing.";
+"Find the mod" = "Find the mod";
 "Turn off %@" = "Turn off %@";
 "Dismiss" = "Dismiss";
 "level %lld" = "level %lld";
 "day %lld" = "day %lld";
+"Gold: %@" = "Gold: %@";
+"troops: %@" = "troops: %@";
+"fiefs: %@" = "fiefs: %@";
+
+/* HuntView */
+"Start %1$lld of about %2$lld" = "Start %1$lld of about %2$lld";
+"Without mods" = "Without mods";
+"With mods: %lld" = "With mods: %lld";
+"Leave it on" = "Leave it on";
+"Close" = "Close";
+"Stop" = "Stop";
+"Looking for the mod that crashes the game" = "Looking for the mod that crashes the game";
+"%@ crashes the game" = "%@ crashes the game";
+"The game starts with all your mods" = "The game starts with all your mods";
+"The game crashes without mods too" = "The game crashes without mods too";
+"The search could not go on. Try again in a moment." = "The search could not go on. Try again in a moment.";
+"The game opens and closes by itself. Leave the Mac alone until an answer is here." = "The game opens and closes by itself. Leave the Mac alone until an answer is here.";
+"It starts with everything that loads before this mod, and crashes as soon as this one is on." = "It starts with everything that loads before this mod, and crashes as soon as this one is on.";
+"No mod stops it from starting. If it crashes while you play, the home page shows what the game's log says about it." = "No mod stops it from starting. If it crashes while you play, the home page shows what the game's log says about it.";
+"No mod is to blame. Choose Repair in Help. If that changes nothing, copy the report and open an issue." = "No mod is to blame. Choose Repair in Help. If that changes nothing, copy the report and open an issue.";
 
 /* MainView */
 "Drop to install the mod" = "Drop to install the mod";
@@ -169,6 +213,9 @@
 "Cancel" = "Cancel";
 "Edit banner and name…" = "Edit banner and name…";
 "New profile…" = "New profile…";
+"Share the mod list…" = "Share the mod list…";
+"Copy the mod list as text" = "Copy the mod list as text";
+"Open a mod list…" = "Open a mod list…";
 "Delete this profile" = "Delete this profile";
 "Profile" = "Profile";
 "Home" = "Home";
@@ -180,6 +227,7 @@
 "Name" = "Name";
 "Second campaign" = "Second campaign";
 "Color" = "Color";
+"Use my clan's colors from the game" = "Use my clan's colors from the game";
 "Sign" = "Sign";
 "Start with the mods that are on now" = "Start with the mods that are on now";
 "Create" = "Create";
@@ -189,7 +237,8 @@
 "On, in load order" = "On, in load order";
 "No mods are on in this profile." = "No mods are on in this profile.";
 "No mod matches your search." = "No mod matches your search.";
-"No longer installed" = "No longer installed";
+"Not installed" = "Not installed";
+"Get it" = "Get it";
 "Remove from profile" = "Remove from profile";
 "Off" = "Off";
 "Libraries" = "Libraries";
@@ -208,7 +257,6 @@
 "Open the mod's page" = "Open the mod's page";
 "Move to Trash" = "Move to Trash";
 "Open in Steam to unsubscribe" = "Open in Steam to unsubscribe";
-"Close" = "Close";
 "Loads at position %lld" = "Loads at position %lld";
 "Turn on %@" = "Turn on %@";
 "Needs" = "Needs";
@@ -292,6 +340,8 @@
 "Opening Steam" = "Opening Steam";
 "Steam is updating itself" = "Steam is updating itself";
 "Sign in to your account in the Steam window" = "Sign in to your account in the Steam window";
+"%@ per second" = "%@ per second";
+"%1$@ per second, about %2$@ left" = "%1$@ per second, about %2$@ left";
 "Steam is downloading the game. Keep your Mac plugged in and its lid open." = "Steam is downloading the game. Keep your Mac plugged in and its lid open.";
 "Press Install in the Steam window" = "Press Install in the Steam window";
 "Press Install in the Steam window and keep the folder it suggests. No Install button? Then this account may not own Bannerlord." = "Press Install in the Steam window and keep the folder it suggests. No Install button? Then this account may not own Bannerlord.";
@@ -309,7 +359,6 @@
 "%lld GB free. The rest of your Mac stays as it is." = "%lld GB free. The rest of your Mac stays as it is.";
 "Stopping" = "Stopping";
 "Stop watching" = "Stop watching";
-"Stop" = "Stop";
 "Not now" = "Not now";
 "This folder cannot be used" = "This folder cannot be used";
 "Choose a disk formatted as APFS. exFAT and network drives cannot hold the game environment." = "Choose a disk formatted as APFS. exFAT and network drives cannot hold the game environment.";

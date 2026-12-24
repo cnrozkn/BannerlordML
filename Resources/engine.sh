@@ -5,6 +5,7 @@
 #   install             ask Steam to install Bannerlord (signed in)
 #   update | verify     show Steam's downloads, or have it check every game file
 #   status              machine-readable state
+#   close               end the game at once, without saving
 #   stop                stop everything in this environment (game closed)
 # Lines that start with "@" are progress for the app. Exit codes are listed in Engine.swift.
 #
@@ -97,11 +98,12 @@ case "${1:-}" in
   update)  game_running && exit 10; start_steam window "steam://open/downloads" ;;
   verify)  game_running && exit 10; start_steam window "steam://validate/$APPID" ;;
   install) game_running && exit 10; start_steam window "steam://install/$APPID" ;;
+  close)   for exe in Bannerlord.BLSE.Standalone.exe Bannerlord.exe; do wine taskkill /f /im "$exe" >/dev/null 2>&1 || true; done ;;
   stop)    game_running && exit 10; stop_wine ;;
   status)
     steam_running && echo "steam=$(mode)" || echo "steam=off"
     signed_in && echo "account=yes" || echo "account=no"
     m="$STEAM/steamapps/appmanifest_$APPID.acf"
     [ -f "$m" ] && tr -d '\r' < "$m" | awk -F'"' '/"(StateFlags|BytesToDownload|BytesDownloaded|BytesToStage|BytesStaged)"/ && !s[$2]++ {print $2"="$4}' || true ;;
-  *) sed -n '2,9p' "$0"; exit 2 ;;
+  *) sed -n '2,10p' "$0"; exit 2 ;;
 esac

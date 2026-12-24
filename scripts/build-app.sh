@@ -16,6 +16,8 @@ cat > "$app/Contents/Info.plist" <<P
 <key>CFBundleName</key><string>BannerlordML</string><key>CFBundlePackageType</key><string>APPL</string><key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundleShortVersionString</key><string>$VERSION</string><key>CFBundleVersion</key><string>$VERSION</string>
 <key>CFBundleDevelopmentRegion</key><string>en</string><key>CFBundleLocalizations</key><array>$(printf "<string>%s</string>" $languages)</array>
+<key>UTExportedTypeDeclarations</key><array><dict><key>UTTypeIdentifier</key><string>io.github.cnrozkn.bannerlordml.modlist</string><key>UTTypeDescription</key><string>BannerlordML mod list</string><key>UTTypeConformsTo</key><array><string>public.json</string></array><key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>bannerlordml</string></array></dict></dict></array>
+<key>CFBundleDocumentTypes</key><array><dict><key>CFBundleTypeName</key><string>BannerlordML mod list</string><key>CFBundleTypeRole</key><string>Editor</string><key>LSHandlerRank</key><string>Owner</string><key>LSItemContentTypes</key><array><string>io.github.cnrozkn.bannerlordml.modlist</string></array></dict></array>
 <key>LSMinimumSystemVersion</key><string>15.0</string><key>LSArchitecturePriority</key><array><string>arm64</string></array>
 <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
 </dict></plist>

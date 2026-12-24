@@ -5,12 +5,14 @@ public struct Profile: Codable, Identifiable, Hashable, Sendable {
     public var name: String
     public var enabled: [String]
     public var banner: Banner
+    /// What a shared list named, to get the ones that are not installed.
+    public var wanted: [SharedList.Item] = []
     public init(name: String, enabled: [String], banner: Banner = Banner()) { self.name = name; self.enabled = enabled; self.banner = banner }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decode(UUID.self, forKey: .id); name = try c.decode(String.self, forKey: .name); enabled = try c.decode([String].self, forKey: .enabled)
-        banner = (try? c.decode(Banner.self, forKey: .banner)) ?? Banner()
+        banner = (try? c.decode(Banner.self, forKey: .banner)) ?? Banner(); wanted = (try? c.decode([SharedList.Item].self, forKey: .wanted)) ?? []
     }
 }
 
@@ -19,10 +21,25 @@ public struct Banner: Codable, Hashable, Sendable {
     public enum Field: String, Codable, CaseIterable, Sendable { case red, blue, green, gold, purple, teal, black }
     public enum Charge: String, Codable, CaseIterable, Sendable { case chevron, cross, saltire, bend, bar, quarters }
     public var field: Field, charge: Charge
-    public init(field: Field = .red, charge: Charge = .chevron) { self.field = field; self.charge = charge }
+    /// Flies the clan colours of the newest campaign instead of `field`.
+    public var followsClan = true
+    /// Those colours, filled in for drawing. Never stored.
+    public var cloth: UInt32?, sign: UInt32?
+    public init(field: Field = .red, charge: Charge = .chevron, followsClan: Bool = true) { self.field = field; self.charge = charge; self.followsClan = followsClan }
+
+    private enum CodingKeys: String, CodingKey { case field, charge, followsClan }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self); field = try c.decode(Field.self, forKey: .field); charge = try c.decode(Charge.self, forKey: .charge)
+        followsClan = try c.decodeIfPresent(Bool.self, forKey: .followsClan) ?? (field == .red && charge == .chevron)   // from before: whoever chose colours keeps them
+    }
+    /// In the colours of this save, if it has any the game knows.
+    public func flying(_ save: SaveFile?, _ table: [Int: UInt32]) -> Banner {
+        guard let save, let cloth = save.clothColor.flatMap({ table[$0] }) else { return self }
+        var b = self; b.cloth = cloth; b.sign = save.signColor.flatMap { table[$0] } ?? 0xF1E5CC; return b
+    }
     /// The first colours nobody uses yet.
     public static func next(after used: [Banner]) -> Banner {
-        let i = used.count; return Banner(field: Field.allCases.first { f in !used.contains { $0.field == f } } ?? Field.allCases[i % Field.allCases.count], charge: Charge.allCases[i % Charge.allCases.count])
+        let i = used.count; return Banner(field: Field.allCases.first { f in !used.contains { $0.field == f } } ?? Field.allCases[i % Field.allCases.count], charge: Charge.allCases[i % Charge.allCases.count], followsClan: used.isEmpty)
     }
 }
 

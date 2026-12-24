@@ -14,6 +14,11 @@
 /* AppModel */
 "Main campaign" = "主要戰役";
 "Could not save the profile" = "無法儲存設定檔";
+"The mod list could not be saved" = "無法儲存模組列表";
+"This is not a mod list" = "這不是模組列表";
+"The file is damaged, or was made for something else." = "檔案已損毀，或用於其他用途。";
+"Mods still to get: %lld" = "尚未取得的模組：%lld";
+"They are in the list, each with a button to get it. A mod turns on by itself once it is installed." = "它們已在列表中，每個都有取得按鈕。模組安裝後會自動啟用。";
 "Choose the mod archives you downloaded" = "選擇下載好的模組壓縮檔";
 "Quit the game first" = "請先結束遊戲";
 "Mods cannot be installed while the game runs." = "遊戲執行時無法安裝模組。";
@@ -40,6 +45,7 @@
 "The game did not start" = "遊戲未能啟動";
 "Steam's window cannot be shown while the game runs." = "遊戲執行時無法顯示 Steam 視窗。";
 "Steam did not open" = "Steam 未能打開";
+"One Steam account cannot stay online in two places. Quit Steam for Mac, then try again." = "一個 Steam 帳號無法同時在兩處上線。請結束 Mac 版 Steam，然後再試一次。";
 "Start the game once first" = "請先啟動一次遊戲";
 "Bannerlord creates its settings file the first time it runs." = "Bannerlord 會在第一次執行時建立設定檔案。";
 "The game could not be removed" = "無法移除遊戲";
@@ -65,9 +71,13 @@
 "Mod support" = "模組支援";
 "BLSE or a library is missing. Repair puts it back." = "缺少 BLSE 或某個前置函式庫，使用「修復」即可補齊。";
 "Steam was connected last time" = "上次 Steam 連線成功";
+"Steam is not signed in" = "Steam 尚未登入";
 "Open Steam and sign in." = "請打開 Steam 並登入。";
 "Steam for Mac is closed" = "Steam Mac 版已結束";
 "With the same account it disconnects the game." = "若它使用同一個帳號，遊戲會斷線。";
+"On Apple keyboards, F1 to F9 change brightness and sound" = "在 Apple 鍵盤上，F1 到 F9 會調整亮度和聲音";
+"Battles use them to command troops. Hold fn with them, or turn on standard function keys in Keyboard settings." = "戰鬥中用這些按鍵指揮部隊。請同時按住 fn，或在鍵盤設定中開啟標準功能鍵。";
+"Settings" = "設定";
 "%lld GB free" = "可用空間 %lld GB";
 "Below 10 GB, updates and saves can fail." = "低於 10 GB 時，更新和存檔可能失敗。";
 "Fix something" = "解決問題";
@@ -81,6 +91,10 @@
 "Sign in, subscribe to mods, see downloads." = "登入、訂閱模組、查看下載項目。";
 "Quit Steam" = "結束 Steam";
 "Open Steam" = "打開 Steam";
+"The game crashes at startup" = "遊戲啟動時當機";
+"Find the mod that causes it" = "找出造成當機的模組";
+"Starts the game several times with fewer and fewer mods, up to the main menu. About a minute per start; leave the Mac alone meanwhile." = "用越來越少的模組多次啟動遊戲，直到主選單。每次約一分鐘，期間請不要使用 Mac。";
+"Find it" = "尋找";
 "Still stuck?" = "問題還是沒解決？";
 "Report a problem" = "回報問題";
 "Copy the report, then paste it into a new issue on GitHub. It holds your Mac model, versions and mod list, not your name or account." = "拷貝報告，然後貼到 GitHub 上的新議題中。報告包含你的 Mac 機型、版本資訊和模組清單，不含姓名或帳號。";
@@ -91,13 +105,20 @@
 "Show in Finder" = "顯示於 Finder";
 "Repair the setup?" = "要修復安裝嗎？";
 "It can download up to 300 MB. Steam closes if it is open." = "最多可能需要下載 300 MB。若 Steam 已打開，將會關閉。";
-"Settings" = "設定";
 "Language" = "語言";
 "App language" = "App 語言";
 "Follows your Mac. You can choose another one for this app in System Settings." = "依照 Mac 的語言設定。你可以在「系統設定」中為此 App 選擇其他語言。";
 "Open System Settings" = "打開系統設定";
 "Keep Steam running after the game" = "遊戲結束後讓 Steam 繼續執行";
 "Off, it quits shortly after you stop playing. On, the next start is faster." = "關閉時，Steam 會在你結束遊戲後不久結束。開啟時，下次啟動會更快。";
+"Cheats" = "作弊";
+"Cheat keys" = "作弊鍵";
+"The game's own. Achievements stay off in campaigns where you use them." = "遊戲內建的按鍵。在使用過它們的戰役中，成就會保持關閉。";
+"Restores your health in battle" = "在戰鬥中恢復全部生命值";
+"Knocks out every enemy in battle" = "擊倒戰鬥中的所有敵人";
+"Shows every party on the campaign map" = "在戰役地圖上顯示所有部隊";
+"click" = "點按";
+"Takes you to that place on the campaign map at once" = "立即前往戰役地圖上的該位置";
 "Updates" = "更新項目";
 "Look for new versions" = "檢查新版本";
 "When the app opens, it asks GitHub for the number of the newest version. Nothing else." = "打開 App 時，它只會向 GitHub 詢問最新版本號碼，不做其他事。";
@@ -133,6 +154,8 @@
 "Mods with a problem: %lld" = "有問題的模組：%lld";
 "Show" = "查看";
 "Mods are ready" = "模組已就緒";
+"Low Power Mode is on" = "低耗電模式已開啟";
+"It slows the game down a lot. Turn it off while you play." = "它會讓遊戲變慢很多。玩遊戲時請將其關閉。";
 "BannerlordML %@ is available" = "BannerlordML %@ 已推出";
 "Fixes after a game update come this way." = "遊戲更新後的修正會透過這裡提供。";
 "Download" = "下載";
@@ -155,10 +178,31 @@
 "The game crashed" = "遊戲當機了";
 "It happened while starting." = "發生在啟動過程中。";
 "It happened while playing." = "發生在遊玩過程中。";
+"Find the mod" = "找出模組";
 "Turn off %@" = "停用 %@";
 "Dismiss" = "忽略";
 "level %lld" = "等級 %lld";
 "day %lld" = "第 %lld 天";
+"Gold: %@" = "金幣：%@";
+"troops: %@" = "士兵：%@";
+"fiefs: %@" = "領地：%@";
+
+/* HuntView */
+"Start %1$lld of about %2$lld" = "第 %1$lld 次啟動，共約 %2$lld 次";
+"Without mods" = "無模組";
+"With mods: %lld" = "啟用的模組：%lld";
+"Leave it on" = "保持啟用";
+"Close" = "關閉";
+"Stop" = "停止";
+"Looking for the mod that crashes the game" = "正在尋找造成遊戲當機的模組";
+"%@ crashes the game" = "%@ 造成遊戲當機";
+"The game starts with all your mods" = "啟用所有模組時遊戲可以啟動";
+"The game crashes without mods too" = "沒有模組時遊戲也會當機";
+"The search could not go on. Try again in a moment." = "尋找無法繼續。請稍後再試。";
+"The game opens and closes by itself. Leave the Mac alone until an answer is here." = "遊戲會自動打開和關閉。在這裡出現結果之前，請不要使用 Mac。";
+"It starts with everything that loads before this mod, and crashes as soon as this one is on." = "載入此模組之前的所有內容時遊戲可以啟動，一啟用此模組就會當機。";
+"No mod stops it from starting. If it crashes while you play, the home page shows what the game's log says about it." = "沒有模組妨礙啟動。如果遊玩時當機，首頁會顯示遊戲記錄中的相關內容。";
+"No mod is to blame. Choose Repair in Help. If that changes nothing, copy the report and open an issue." = "問題不在模組。請在「輔助說明」中選擇「修復」。如果仍無變化，請拷貝報告並回報問題。";
 
 /* MainView */
 "Drop to install the mod" = "放開即可安裝模組";
@@ -169,6 +213,9 @@
 "Cancel" = "取消";
 "Edit banner and name…" = "編輯旗幟和名稱⋯";
 "New profile…" = "新增設定檔⋯";
+"Share the mod list…" = "分享模組列表…";
+"Copy the mod list as text" = "將模組列表拷貝為文字";
+"Open a mod list…" = "打開模組列表…";
 "Delete this profile" = "刪除此設定檔";
 "Profile" = "設定檔";
 "Home" = "首頁";
@@ -180,6 +227,7 @@
 "Name" = "名稱";
 "Second campaign" = "第二場戰役";
 "Color" = "底色";
+"Use my clan's colors from the game" = "使用遊戲中我的家族顏色";
 "Sign" = "圖案";
 "Start with the mods that are on now" = "沿用目前啟用的模組";
 "Create" = "建立";
@@ -189,7 +237,8 @@
 "On, in load order" = "已啟用（依載入順序）";
 "No mods are on in this profile." = "此設定檔中沒有啟用任何模組。";
 "No mod matches your search." = "沒有符合搜尋條件的模組。";
-"No longer installed" = "已不在安裝清單中";
+"Not installed" = "未安裝";
+"Get it" = "取得";
 "Remove from profile" = "從設定檔移除";
 "Off" = "已停用";
 "Libraries" = "前置函式庫";
@@ -208,7 +257,6 @@
 "Open the mod's page" = "打開模組頁面";
 "Move to Trash" = "丟到垃圾桶";
 "Open in Steam to unsubscribe" = "在 Steam 中打開以取消訂閱";
-"Close" = "關閉";
 "Loads at position %lld" = "載入順序：第 %lld 順位";
 "Turn on %@" = "啟用 %@";
 "Needs" = "必要項目";
@@ -292,6 +340,8 @@
 "Opening Steam" = "正在打開 Steam";
 "Steam is updating itself" = "Steam 正在自行更新";
 "Sign in to your account in the Steam window" = "請在 Steam 視窗中登入你的帳號";
+"%@ per second" = "每秒 %@";
+"%1$@ per second, about %2$@ left" = "每秒 %1$@，大約還需 %2$@";
 "Steam is downloading the game. Keep your Mac plugged in and its lid open." = "Steam 正在下載遊戲。請讓 Mac 保持接上電源，且不要闔上螢幕。";
 "Press Install in the Steam window" = "請在 Steam 視窗中按一下「安裝」";
 "Press Install in the Steam window and keep the folder it suggests. No Install button? Then this account may not own Bannerlord." = "在 Steam 視窗中按「安裝」，並保留它建議的資料夾。沒有「安裝」按鈕？那麼這個帳號可能沒有 Bannerlord。";
@@ -309,7 +359,6 @@
 "%lld GB free. The rest of your Mac stays as it is." = "可用空間 %lld GB。Mac 上的其他內容維持原狀。";
 "Stopping" = "正在停止";
 "Stop watching" = "停止監看";
-"Stop" = "停止";
 "Not now" = "稍後再說";
 "This folder cannot be used" = "無法使用此檔案夾";
 "Choose a disk formatted as APFS. exFAT and network drives cannot hold the game environment." = "請選擇 APFS 格式的磁碟。exFAT 和網路磁碟機無法存放遊戲環境。";

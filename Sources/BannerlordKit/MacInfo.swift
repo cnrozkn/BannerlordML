@@ -106,6 +106,10 @@ public struct GameSettings: Equatable, Sendable {
         try put(["Language=\(Self.languages[language] ?? "English")", "BattleSize=\(battleSize)"], paths.gameConfig)
     }
 
+    /// The game's own cheat keys. Not part of the presets, so switching it does not count as tuning.
+    public static func cheats(_ paths: Paths) -> Bool? { ConfigFile(paths.engineConfig, separator: " = ").map { $0["cheat_mode"].flatMap { Int($0) } ?? 0 != 0 } }
+    public static func setCheats(_ on: Bool, _ paths: Paths) throws { if var f = ConfigFile(paths.engineConfig, separator: " = ") { f["cheat_mode"] = on ? "1" : "0"; try f.save() } }
+
     /// Returns false when the game has not created its files yet: that happens on its first start.
     @discardableResult
     public func write(_ paths: Paths) throws -> Bool {

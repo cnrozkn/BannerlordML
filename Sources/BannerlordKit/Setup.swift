@@ -18,6 +18,7 @@ public struct SetupState: Equatable, Sendable {
     public var gameProgress: Double?
     /// What Steam has on disk so far. Moves while the last percent, which is not shown, still loads.
     public var gameBytes: Int?
+    public var gameTotal: Int?
     public var isComplete: Bool { environment && game && modSupport }
 
     public static func read(_ paths: Paths) -> SetupState {
@@ -29,7 +30,7 @@ public struct SetupState: Equatable, Sendable {
         s.game = (manifest?["StateFlags"] ?? 0) & 4 != 0 && fm.fileExists(atPath: paths.gameBin.appending(path: "Bannerlord.exe").path)
         if !s.game, let manifest {
             let bytes = allocatedSize(paths.downloading); s.gameStarted = true; s.gameBytes = bytes
-            if let total = ["BytesToStage", "BytesToDownload", "SizeOnDisk"].lazy.compactMap({ manifest[$0] }).first(where: { $0 > 0 }) { s.gameProgress = min(0.99, Double(bytes) / Double(total)) }
+            if let total = ["BytesToStage", "BytesToDownload", "SizeOnDisk"].lazy.compactMap({ manifest[$0] }).first(where: { $0 > 0 }) { s.gameTotal = total; s.gameProgress = min(0.99, Double(bytes) / Double(total)) }
         }
         s.modSupport = fm.fileExists(atPath: paths.blse.path) && Set(ModInfo.libraries).isSubset(of: Library.scan(paths).mods.map(\.id))
         return s

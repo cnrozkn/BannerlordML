@@ -10,6 +10,12 @@ public struct SaveFile: Identifiable, Hashable, Sendable {
     public var gameVersion: String
     /// Module *names* (not ids), as the game stores them.
     public var modules: [String]
+    public var gold: Int?
+    public var troops: Int?
+    public var fiefs: Int?
+    /// The clan's banner in the game: numbers of its cloth and its sign in the game's colour table.
+    public var clothColor: Int?
+    public var signColor: Int?
     public var id: URL { url }
     public var title: String { url.deletingPathExtension().lastPathComponent }
     public var isIronman: Bool { title.hasPrefix("Ironman") }
@@ -23,9 +29,14 @@ public struct SaveFile: Identifiable, Hashable, Sendable {
         guard (2...4_000_000).contains(length), let body = try? file.read(upToCount: length), body.count == length,
               let list = (try? JSONDecoder().decode(Header.self, from: body))?.List else { return nil }
         let date = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast
-        return SaveFile(url: url, modified: date, character: list["CharacterName"] ?? "", level: list["MainHeroLevel"].flatMap { Int($0) },
+        // Ten numbers for each layer: shape, two colours, then size and place. The first layer is the cloth, the next the sign.
+        let banner = (list["ClanBannerCode"] ?? "").split(separator: ".").map { Int($0) }
+        var save = SaveFile(url: url, modified: date, character: list["CharacterName"] ?? "", level: list["MainHeroLevel"].flatMap { Int($0) },
                         day: list["DayLong"].flatMap { Double($0) }.map { Int($0) }, gameVersion: list["ApplicationVersion"] ?? "",
                         modules: (list["Modules"] ?? "").split(separator: ";").map(String.init))
+        save.gold = list["MainHeroGold"].flatMap { Int($0) }; save.troops = list["MainPartyHealthyMemberCount"].flatMap { Int($0) }; save.fiefs = list["ClanFiefs"].flatMap { Int($0) }
+        if banner.count >= 10 { save.clothColor = banner[1] }; if banner.count >= 20 { save.signColor = banner[11] }
+        return save
     }
 
     public static func all(_ paths: Paths) -> [SaveFile] {
@@ -57,6 +68,14 @@ public struct SaveFile: Identifiable, Hashable, Sendable {
         result.extra = enabled.filter { id in library.mods.first { $0.id == id }.map { !savedKeys.contains(Self.key($0.name)) && !savedKeys.contains(Self.key($0.id)) } ?? false }
         if let a = ModVersion(gameVersion), let b = library.gameVersion { result.olderGame = a.majorMinor.lexicographicallyPrecedes(b.majorMinor) }
         return result
+    }
+}
+
+/// The game's table of banner colours, read from the installed game, never shipped with this app.
+public enum BannerColors {
+    public static func read(_ paths: Paths) -> [Int: UInt32] {
+        guard let text = try? String(contentsOf: paths.modules.appending(path: "Native/ModuleData/banner_icons.xml"), encoding: .utf8) else { return [:] }
+        return text.matches(of: #/<Color\s+id="(\d+)"\s+hex="0x[0-9A-Fa-f]{2}([0-9A-Fa-f]{6})"/#).reduce(into: [:]) { t, m in if let id = Int(m.1), let c = UInt32(m.2, radix: 16) { t[id] = c } }
     }
 }
 

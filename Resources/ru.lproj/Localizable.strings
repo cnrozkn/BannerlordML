@@ -14,6 +14,11 @@
 /* AppModel */
 "Main campaign" = "Основная кампания";
 "Could not save the profile" = "Не удалось сохранить профиль";
+"The mod list could not be saved" = "Не удалось сохранить список модов";
+"This is not a mod list" = "Это не список модов";
+"The file is damaged, or was made for something else." = "Файл повреждён или предназначен для чего-то другого.";
+"Mods still to get: %lld" = "Осталось получить модов: %lld";
+"They are in the list, each with a button to get it. A mod turns on by itself once it is installed." = "Они в списке, у каждого есть кнопка, чтобы его получить. Мод включится сам, как только будет установлен.";
 "Choose the mod archives you downloaded" = "Выберите скачанные архивы модов";
 "Quit the game first" = "Сначала завершите игру";
 "Mods cannot be installed while the game runs." = "Пока игра запущена, устанавливать моды нельзя.";
@@ -40,6 +45,7 @@
 "The game did not start" = "Игра не запустилась";
 "Steam's window cannot be shown while the game runs." = "Пока игра запущена, окно Steam показать нельзя.";
 "Steam did not open" = "Steam не открылся";
+"One Steam account cannot stay online in two places. Quit Steam for Mac, then try again." = "Один аккаунт Steam не может быть в сети в двух местах. Закройте Steam для Mac и попробуйте снова.";
 "Start the game once first" = "Сначала запустите игру один раз";
 "Bannerlord creates its settings file the first time it runs." = "Bannerlord создает файл настроек при первом запуске.";
 "The game could not be removed" = "Не удалось удалить игру";
@@ -65,9 +71,13 @@
 "Mod support" = "Поддержка модов";
 "BLSE or a library is missing. Repair puts it back." = "Не хватает BLSE или библиотеки. «Исправить» вернет их на место.";
 "Steam was connected last time" = "В прошлый раз Steam подключился";
+"Steam is not signed in" = "В Steam не выполнен вход";
 "Open Steam and sign in." = "Откройте Steam и войдите в аккаунт.";
 "Steam for Mac is closed" = "Steam для Mac закрыт";
 "With the same account it disconnects the game." = "Если в нем тот же аккаунт, он отключает игру от Steam.";
+"On Apple keyboards, F1 to F9 change brightness and sound" = "На клавиатурах Apple F1–F9 меняют яркость и звук";
+"Battles use them to command troops. Hold fn with them, or turn on standard function keys in Keyboard settings." = "В битвах ими командуют войсками. Нажимайте их вместе с fn или включите стандартные функциональные клавиши в настройках клавиатуры.";
+"Settings" = "Настройки";
 "%lld GB free" = "Свободно %lld ГБ";
 "Below 10 GB, updates and saves can fail." = "Если меньше 10 ГБ, обновления и сохранения могут не работать.";
 "Fix something" = "Устранение неполадок";
@@ -81,6 +91,10 @@
 "Sign in, subscribe to mods, see downloads." = "Вход в аккаунт, подписка на моды, загрузки.";
 "Quit Steam" = "Завершить Steam";
 "Open Steam" = "Открыть Steam";
+"The game crashes at startup" = "Игра вылетает при запуске";
+"Find the mod that causes it" = "Найти мод, который это вызывает";
+"Starts the game several times with fewer and fewer mods, up to the main menu. About a minute per start; leave the Mac alone meanwhile." = "Несколько раз запускает игру до главного меню, каждый раз с меньшим числом модов. Около минуты на запуск; не трогайте Mac в это время.";
+"Find it" = "Найти";
 "Still stuck?" = "Не помогло?";
 "Report a problem" = "Сообщить о проблеме";
 "Copy the report, then paste it into a new issue on GitHub. It holds your Mac model, versions and mod list, not your name or account." = "Скопируйте отчет и вставьте его в новый issue на GitHub. В нем есть модель вашего Mac, версии и список модов, но нет вашего имени и аккаунта.";
@@ -91,13 +105,20 @@
 "Show in Finder" = "Показать в Finder";
 "Repair the setup?" = "Исправить установку?";
 "It can download up to 300 MB. Steam closes if it is open." = "Возможно, придется скачать до 300 МБ. Если Steam открыт, он закроется.";
-"Settings" = "Настройки";
 "Language" = "Язык";
 "App language" = "Язык приложения";
 "Follows your Mac. You can choose another one for this app in System Settings." = "Такой же, как на вашем Mac. Для этого приложения можно выбрать другой язык в Системных настройках.";
 "Open System Settings" = "Открыть Системные настройки";
 "Keep Steam running after the game" = "Не завершать Steam после игры";
 "Off, it quits shortly after you stop playing. On, the next start is faster." = "Если выключено, Steam завершается вскоре после выхода из игры. Если включено, следующий запуск будет быстрее.";
+"Cheats" = "Читы";
+"Cheat keys" = "Клавиши читов";
+"The game's own. Achievements stay off in campaigns where you use them." = "Собственные клавиши игры. В кампаниях, где вы их используете, достижения отключены.";
+"Restores your health in battle" = "Восстанавливает ваше здоровье в битве";
+"Knocks out every enemy in battle" = "Сбивает с ног всех врагов в битве";
+"Shows every party on the campaign map" = "Показывает все отряды на карте кампании";
+"click" = "щелчок";
+"Takes you to that place on the campaign map at once" = "Сразу переносит вас в это место на карте кампании";
 "Updates" = "Обновления";
 "Look for new versions" = "Искать новые версии";
 "When the app opens, it asks GitHub for the number of the newest version. Nothing else." = "При запуске приложение спрашивает у GitHub номер последней версии. Больше ничего.";
@@ -133,6 +154,8 @@
 "Mods with a problem: %lld" = "Модов с проблемами: %lld";
 "Show" = "Показать";
 "Mods are ready" = "Моды готовы";
+"Low Power Mode is on" = "Включён режим энергосбережения";
+"It slows the game down a lot. Turn it off while you play." = "Он сильно замедляет игру. Выключайте его, когда играете.";
 "BannerlordML %@ is available" = "Вышла версия BannerlordML %@";
 "Fixes after a game update come this way." = "Так приходят исправления после обновлений игры.";
 "Download" = "Загрузить";
@@ -155,10 +178,31 @@
 "The game crashed" = "Игра вылетела";
 "It happened while starting." = "Это произошло при запуске.";
 "It happened while playing." = "Это произошло во время игры.";
+"Find the mod" = "Найти мод";
 "Turn off %@" = "Выключить «%@»";
 "Dismiss" = "Скрыть";
 "level %lld" = "уровень %lld";
 "day %lld" = "день %lld";
+"Gold: %@" = "Золото: %@";
+"troops: %@" = "воины: %@";
+"fiefs: %@" = "владения: %@";
+
+/* HuntView */
+"Start %1$lld of about %2$lld" = "Запуск %1$lld из примерно %2$lld";
+"Without mods" = "Без модов";
+"With mods: %lld" = "С модами: %lld";
+"Leave it on" = "Оставить включённым";
+"Close" = "Закрыть";
+"Stop" = "Остановить";
+"Looking for the mod that crashes the game" = "Идёт поиск мода, из-за которого игра вылетает";
+"%@ crashes the game" = "Игра вылетает из-за %@";
+"The game starts with all your mods" = "Игра запускается со всеми вашими модами";
+"The game crashes without mods too" = "Игра вылетает и без модов";
+"The search could not go on. Try again in a moment." = "Поиск не удалось продолжить. Попробуйте ещё раз чуть позже.";
+"The game opens and closes by itself. Leave the Mac alone until an answer is here." = "Игра открывается и закрывается сама. Не трогайте Mac, пока здесь не появится ответ.";
+"It starts with everything that loads before this mod, and crashes as soon as this one is on." = "Она запускается со всем, что загружается до этого мода, и вылетает, как только он включён.";
+"No mod stops it from starting. If it crashes while you play, the home page shows what the game's log says about it." = "Ни один мод не мешает запуску. Если игра вылетит во время игры, на главной странице будет видно, что говорит её журнал.";
+"No mod is to blame. Choose Repair in Help. If that changes nothing, copy the report and open an issue." = "Моды ни при чём. Выберите «Исправить» в справке. Если это не поможет, скопируйте отчёт и сообщите о проблеме.";
 
 /* MainView */
 "Drop to install the mod" = "Отпустите, чтобы установить мод";
@@ -169,6 +213,9 @@
 "Cancel" = "Отменить";
 "Edit banner and name…" = "Изменить знамя и название…";
 "New profile…" = "Новый профиль…";
+"Share the mod list…" = "Поделиться списком модов…";
+"Copy the mod list as text" = "Скопировать список модов как текст";
+"Open a mod list…" = "Открыть список модов…";
 "Delete this profile" = "Удалить этот профиль";
 "Profile" = "Профиль";
 "Home" = "Главная";
@@ -180,6 +227,7 @@
 "Name" = "Название";
 "Second campaign" = "Вторая кампания";
 "Color" = "Цвет";
+"Use my clan's colors from the game" = "Использовать цвета моего клана из игры";
 "Sign" = "Эмблема";
 "Start with the mods that are on now" = "Начать с модами, которые включены сейчас";
 "Create" = "Создать";
@@ -189,7 +237,8 @@
 "On, in load order" = "Включены, в порядке загрузки";
 "No mods are on in this profile." = "В этом профиле нет включенных модов.";
 "No mod matches your search." = "По вашему запросу модов не найдено.";
-"No longer installed" = "Больше не установлены";
+"Not installed" = "Не установлены";
+"Get it" = "Получить";
 "Remove from profile" = "Убрать из профиля";
 "Off" = "Выключены";
 "Libraries" = "Библиотеки";
@@ -208,7 +257,6 @@
 "Open the mod's page" = "Открыть страницу мода";
 "Move to Trash" = "Переместить в Корзину";
 "Open in Steam to unsubscribe" = "Открыть в Steam, чтобы отписаться";
-"Close" = "Закрыть";
 "Loads at position %lld" = "Место в порядке загрузки: %lld";
 "Turn on %@" = "Включить «%@»";
 "Needs" = "Требуется";
@@ -292,6 +340,8 @@
 "Opening Steam" = "Открытие Steam";
 "Steam is updating itself" = "Steam обновляется";
 "Sign in to your account in the Steam window" = "Войдите в свой аккаунт в окне Steam";
+"%@ per second" = "%@ в секунду";
+"%1$@ per second, about %2$@ left" = "%1$@ в секунду, осталось примерно %2$@";
 "Steam is downloading the game. Keep your Mac plugged in and its lid open." = "Steam скачивает игру. Не отключайте Mac от питания и не закрывайте крышку.";
 "Press Install in the Steam window" = "Нажмите «Установить» в окне Steam";
 "Press Install in the Steam window and keep the folder it suggests. No Install button? Then this account may not own Bannerlord." = "Нажмите «Установить» в окне Steam и оставьте предложенную папку. Нет такой кнопки? Возможно, на этом аккаунте нет Bannerlord.";
@@ -309,7 +359,6 @@
 "%lld GB free. The rest of your Mac stays as it is." = "Свободно %lld ГБ. Остальное на вашем Mac останется без изменений.";
 "Stopping" = "Остановка";
 "Stop watching" = "Не следить";
-"Stop" = "Остановить";
 "Not now" = "Не сейчас";
 "This folder cannot be used" = "Эту папку нельзя использовать";
 "Choose a disk formatted as APFS. exFAT and network drives cannot hold the game environment." = "Выберите диск в формате APFS. Игровую среду нельзя разместить на диске exFAT или сетевом диске.";

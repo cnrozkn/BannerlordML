@@ -16,6 +16,8 @@ final class SetupModel {
     private(set) var progress: Double?
     private(set) var detail: String?
     private(set) var problem: Problem?
+    /// "3.1 MB per second, about 4 hours left"
+    private(set) var pace: String?
     @ObservationIgnored var finished: () -> Void = {}
     @ObservationIgnored private let paths: Paths
     @ObservationIgnored private let engine: Engine
@@ -60,7 +62,7 @@ final class SetupModel {
             catch is CancellationError {} catch { problem = .failure(.unknown, free: nil) }
             await runner.settled()
             ProcessInfo.processInfo.endActivity(awake)
-            active = nil; progress = nil; detail = nil; isStopping = false; task = nil; state = SetupState.read(paths)
+            active = nil; progress = nil; detail = nil; pace = nil; NSApp.dockTile.badgeLabel = nil; isStopping = false; task = nil; state = SetupState.read(paths)
         }
     }
 
@@ -84,8 +86,11 @@ final class SetupModel {
         }
         if !state.game { try await signIn(); try await download() }
         if !state.modSupport || repairing { active = .mods; detail = nil; try await run("mods"); await refresh() }
-        if state.isComplete { repairing = false; finished(); isReady = true }
+        if state.isComplete { repairing = false; finished(); isReady = true; call() }
     }
+
+    /// The person is needed, or it is done: hours may have passed, so the Dock icon jumps until they look.
+    private func call() { if !NSApp.isActive { NSApp.requestUserAttention(.criticalRequest) } }
 
     private func signIn() async throws {
         active = .signIn; detail = L("Opening Steam"); progress = nil
@@ -93,19 +98,28 @@ final class SetupModel {
         let (open, size) = await Task.detached { (e.isSteamOpen(), SetupState.signInLogSize(p)) }.value
         try Task.checkCancellation()
         if !open || !SetupState.signedIn(paths) { showSteam() }
+        var asked = false
         while true {
             signedIn = SetupState.signedIn(paths, after: open ? 0 : size); if signedIn { return }
             progress = SetupState.steamUpdate(paths).flatMap { $0 < 1 ? $0 : nil }
             detail = progress != nil ? L("Steam is updating itself") : L("Sign in to your account in the Steam window")
+            if progress == nil, !asked, SetupState.signInLogSize(paths) > size { asked = true; call() }      // Steam has started talking, so its window is there
             try await Task.sleep(for: .seconds(2))
         }
     }
 
     private func download() async throws {
         active = .game; progress = nil; askSteamToInstall()
-        var bytes: Int?, moved = Date(); let began = Date()
+        var bytes: Int?, moved = Date(), rate = DownloadPace(); let began = Date()
+        if !state.gameStarted { call() }
         while !state.game {
-            progress = state.gameProgress
+            progress = state.gameProgress; NSApp.dockTile.badgeLabel = progress.map(percent)
+            if let have = state.gameBytes, state.gameStarted { rate.add(have) }
+            pace = rate.bytesPerSecond.map { speed in
+                let each = Int64(speed).formatted(.byteCount(style: .file))
+                guard let left = state.gameTotal.flatMap(rate.secondsLeft) else { return L("%@ per second", each) }
+                return L("%1$@ per second, about %2$@ left", each, Duration.seconds(max(60, left)).formatted(.units(allowed: [.hours, .minutes], width: .wide, maximumUnitCount: left > 36_000 ? 1 : 2)))
+            }
             if state.gameBytes != bytes { bytes = state.gameBytes; moved = Date(); if problem == .stalled { problem = nil } }
             else if state.gameStarted, problem == nil, Date().timeIntervalSince(moved) > 300 { problem = .stalled }       // only says so; goes on by itself when Steam does
             if state.gameStarted { detail = L("Steam is downloading the game. Keep your Mac plugged in and its lid open."); if case .elsewhere = problem { problem = nil } }
@@ -115,7 +129,7 @@ final class SetupModel {
             }
             try await Task.sleep(for: .seconds(4)); await refresh()
         }
-        problem = nil
+        problem = nil; pace = nil; NSApp.dockTile.badgeLabel = nil
     }
 
     private func refresh() async { let p = paths; state = await Task.detached { SetupState.read(p) }.value }
@@ -232,6 +246,7 @@ private struct StepRow: View {
                 }
                 if active {
                     if let p = setup.progress { ProgressView(value: p).tint(.brass) }
+                    if step == .game, let pace = setup.pace { Text(pace).monospacedDigit() }
                     if let d = setup.detail { Text(d).foregroundStyle(Color.muted).fixedSize(horizontal: false, vertical: true) }
                     if step == .signIn { Button(L("Show the Steam window")) { setup.showSteam() } }
                     if step == .game { Button(setup.state.gameStarted ? L("Show downloads in Steam") : L("Show the install question again")) { setup.state.gameStarted ? setup.showDownloads() : setup.askSteamToInstall() } }

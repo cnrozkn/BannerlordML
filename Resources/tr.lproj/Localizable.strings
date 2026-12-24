@@ -14,6 +14,11 @@
 /* AppModel */
 "Main campaign" = "Ana sefer";
 "Could not save the profile" = "Profil kaydedilemedi";
+"The mod list could not be saved" = "Mod listesi kaydedilemedi";
+"This is not a mod list" = "Bu bir mod listesi değil";
+"The file is damaged, or was made for something else." = "Dosya bozuk ya da başka bir iş için yapılmış.";
+"Mods still to get: %lld" = "Alınacak mod: %lld";
+"They are in the list, each with a button to get it. A mod turns on by itself once it is installed." = "Listede duruyorlar, her birinin yanında edinme düğmesi var. Bir mod kurulunca kendiliğinden açılır.";
 "Choose the mod archives you downloaded" = "İndirdiğin mod arşivlerini seç";
 "Quit the game first" = "Önce oyunu kapat";
 "Mods cannot be installed while the game runs." = "Oyun açıkken mod kurulamaz.";
@@ -40,6 +45,7 @@
 "The game did not start" = "Oyun başlamadı";
 "Steam's window cannot be shown while the game runs." = "Oyun açıkken Steam penceresi gösterilemez.";
 "Steam did not open" = "Steam açılmadı";
+"One Steam account cannot stay online in two places. Quit Steam for Mac, then try again." = "Bir Steam hesabı iki yerde birden çevrimiçi kalamaz. Mac için Steam'den çık, sonra yeniden dene.";
 "Start the game once first" = "Önce oyunu bir kez başlat";
 "Bannerlord creates its settings file the first time it runs." = "Bannerlord ayar dosyasını ilk çalışmasında oluşturur.";
 "The game could not be removed" = "Oyun kaldırılamadı";
@@ -65,9 +71,13 @@
 "Mod support" = "Mod desteği";
 "BLSE or a library is missing. Repair puts it back." = "BLSE ya da bir kütüphane eksik. Onar yerine koyar.";
 "Steam was connected last time" = "Steam son açılışta bağlandı";
+"Steam is not signed in" = "Steam'e giriş yapılmamış";
 "Open Steam and sign in." = "Steam'i aç ve giriş yap.";
 "Steam for Mac is closed" = "Mac için Steam kapalı";
 "With the same account it disconnects the game." = "Aynı hesapla açıksa oyunun bağlantısını koparır.";
+"On Apple keyboards, F1 to F9 change brightness and sound" = "Apple klavyelerinde F1–F9 parlaklığı ve sesi değiştirir";
+"Battles use them to command troops. Hold fn with them, or turn on standard function keys in Keyboard settings." = "Savaşta askerlere bu tuşlarla emir verilir. fn ile birlikte bas ya da Klavye ayarlarında standart işlev tuşlarını aç.";
+"Settings" = "Ayarlar";
 "%lld GB free" = "%lld GB boş";
 "Below 10 GB, updates and saves can fail." = "10 GB'ın altında güncellemeler ve kayıtlar yarım kalabilir.";
 "Fix something" = "Bir şeyi düzelt";
@@ -81,6 +91,10 @@
 "Sign in, subscribe to mods, see downloads." = "Giriş yap, modlara abone ol, indirmeleri gör.";
 "Quit Steam" = "Steam'i Kapat";
 "Open Steam" = "Steam'i Aç";
+"The game crashes at startup" = "Oyun açılışta çöküyor";
+"Find the mod that causes it" = "Buna yol açan modu bul";
+"Starts the game several times with fewer and fewer mods, up to the main menu. About a minute per start; leave the Mac alone meanwhile." = "Oyunu giderek daha az modla birkaç kez ana menüye kadar başlatır. Her başlatma yaklaşık bir dakika; bu sırada Mac'e dokunma.";
+"Find it" = "Bul";
 "Still stuck?" = "Hâlâ çözülmedi mi?";
 "Report a problem" = "Sorun bildir";
 "Copy the report, then paste it into a new issue on GitHub. It holds your Mac model, versions and mod list, not your name or account." = "Raporu kopyala, sonra GitHub'da yeni bir sorun kaydına yapıştır. İçinde Mac modelin, sürümler ve mod listen var; adın ve hesabın yok.";
@@ -91,13 +105,20 @@
 "Show in Finder" = "Finder'da Göster";
 "Repair the setup?" = "Kurulum onarılsın mı?";
 "It can download up to 300 MB. Steam closes if it is open." = "300 MB'a kadar indirme yapabilir. Steam açıksa kapanır.";
-"Settings" = "Ayarlar";
 "Language" = "Dil";
 "App language" = "Uygulama dili";
 "Follows your Mac. You can choose another one for this app in System Settings." = "Mac'inin dilini izler. Sistem Ayarları'nda bu uygulama için başka bir dil seçebilirsin.";
 "Open System Settings" = "Sistem Ayarları'nı Aç";
 "Keep Steam running after the game" = "Oyundan sonra Steam açık kalsın";
 "Off, it quits shortly after you stop playing. On, the next start is faster." = "Kapalıyken Steam, oyunu bıraktıktan kısa süre sonra kapanır. Açıkken sonraki başlangıç daha hızlı olur.";
+"Cheats" = "Hileler";
+"Cheat keys" = "Hile tuşları";
+"The game's own. Achievements stay off in campaigns where you use them." = "Oyunun kendi tuşları. Kullandığın seferlerde başarımlar kapalı kalır.";
+"Restores your health in battle" = "Savaşta canını doldurur";
+"Knocks out every enemy in battle" = "Savaştaki bütün düşmanları yere serer";
+"Shows every party on the campaign map" = "Sefer haritasında bütün birlikleri gösterir";
+"click" = "tık";
+"Takes you to that place on the campaign map at once" = "Sefer haritasında seni hemen o yere götürür";
 "Updates" = "Güncellemeler";
 "Look for new versions" = "Yeni sürümlere bak";
 "When the app opens, it asks GitHub for the number of the newest version. Nothing else." = "Uygulama açılırken GitHub'a en yeni sürümün numarasını sorar. Başka bir şey göndermez.";
@@ -133,6 +154,8 @@
 "Mods with a problem: %lld" = "Sorunlu mod: %lld";
 "Show" = "Göster";
 "Mods are ready" = "Modlar hazır";
+"Low Power Mode is on" = "Düşük Güç Modu açık";
+"It slows the game down a lot. Turn it off while you play." = "Oyunu çok yavaşlatır. Oynarken kapat.";
 "BannerlordML %@ is available" = "BannerlordML %@ çıktı";
 "Fixes after a game update come this way." = "Oyun güncellemesinden sonraki düzeltmeler bu yolla gelir.";
 "Download" = "İndir";
@@ -155,10 +178,31 @@
 "The game crashed" = "Oyun çöktü";
 "It happened while starting." = "Açılırken oldu.";
 "It happened while playing." = "Oynarken oldu.";
+"Find the mod" = "Modu bul";
 "Turn off %@" = "%@ modunu kapat";
 "Dismiss" = "Kapat";
 "level %lld" = "seviye %lld";
 "day %lld" = "%lld. gün";
+"Gold: %@" = "Altın: %@";
+"troops: %@" = "asker: %@";
+"fiefs: %@" = "tımar: %@";
+
+/* HuntView */
+"Start %1$lld of about %2$lld" = "Başlatma: %1$lld / yaklaşık %2$lld";
+"Without mods" = "Modsuz";
+"With mods: %lld" = "Açık mod: %lld";
+"Leave it on" = "Açık bırak";
+"Close" = "Kapat";
+"Stop" = "Durdur";
+"Looking for the mod that crashes the game" = "Oyunu çökerten mod aranıyor";
+"%@ crashes the game" = "Oyunu çökerten: %@";
+"The game starts with all your mods" = "Oyun bütün modlarınla açılıyor";
+"The game crashes without mods too" = "Oyun modsuz da çöküyor";
+"The search could not go on. Try again in a moment." = "Arama sürdürülemedi. Biraz sonra yeniden dene.";
+"The game opens and closes by itself. Leave the Mac alone until an answer is here." = "Oyun kendi kendine açılıp kapanır. Yanıt gelene kadar Mac'e dokunma.";
+"It starts with everything that loads before this mod, and crashes as soon as this one is on." = "Bu moddan önce yüklenenlerin hepsiyle açılıyor, bu mod açılınca hemen çöküyor.";
+"No mod stops it from starting. If it crashes while you play, the home page shows what the game's log says about it." = "Hiçbir mod açılışı engellemiyor. Oynarken çökerse ana sayfa, oyunun günlüğünde ne yazdığını gösterir.";
+"No mod is to blame. Choose Repair in Help. If that changes nothing, copy the report and open an issue." = "Suç modlarda değil. Yardım'da Onar'ı seç. Bir şey değişmezse raporu kopyala ve sorun bildir.";
 
 /* MainView */
 "Drop to install the mod" = "Modu kurmak için bırak";
@@ -169,6 +213,9 @@
 "Cancel" = "Vazgeç";
 "Edit banner and name…" = "Sancağı ve adı düzenle…";
 "New profile…" = "Yeni profil…";
+"Share the mod list…" = "Mod listesini paylaş…";
+"Copy the mod list as text" = "Mod listesini metin olarak kopyala";
+"Open a mod list…" = "Mod listesi aç…";
 "Delete this profile" = "Bu profili sil";
 "Profile" = "Profil";
 "Home" = "Ana Sayfa";
@@ -180,6 +227,7 @@
 "Name" = "Ad";
 "Second campaign" = "İkinci sefer";
 "Color" = "Renk";
+"Use my clan's colors from the game" = "Oyundaki klanımın renklerini kullan";
 "Sign" = "Simge";
 "Start with the mods that are on now" = "Şu an açık olan modlarla başlasın";
 "Create" = "Oluştur";
@@ -189,7 +237,8 @@
 "On, in load order" = "Açık, yüklenme sırasıyla";
 "No mods are on in this profile." = "Bu profilde açık mod yok.";
 "No mod matches your search." = "Aramana uyan mod yok.";
-"No longer installed" = "Artık kurulu değil";
+"Not installed" = "Kurulu değil";
+"Get it" = "Edin";
 "Remove from profile" = "Profilden çıkar";
 "Off" = "Kapalı";
 "Libraries" = "Kütüphaneler";
@@ -208,7 +257,6 @@
 "Open the mod's page" = "Modun sayfasını aç";
 "Move to Trash" = "Çöp Sepeti'ne Taşı";
 "Open in Steam to unsubscribe" = "Aboneliği bırakmak için Steam'de aç";
-"Close" = "Kapat";
 "Loads at position %lld" = "Yüklenme sırası: %lld";
 "Turn on %@" = "%@ modunu aç";
 "Needs" = "Gerekenler";
@@ -292,6 +340,8 @@
 "Opening Steam" = "Steam açılıyor";
 "Steam is updating itself" = "Steam kendini güncelliyor";
 "Sign in to your account in the Steam window" = "Steam penceresinde hesabına giriş yap";
+"%@ per second" = "Saniyede %@";
+"%1$@ per second, about %2$@ left" = "Saniyede %1$@, yaklaşık %2$@ kaldı";
 "Steam is downloading the game. Keep your Mac plugged in and its lid open." = "Steam oyunu indiriyor. Mac'in prize takılı, kapağı açık kalsın.";
 "Press Install in the Steam window" = "Steam penceresinde Yükle'ye bas";
 "Press Install in the Steam window and keep the folder it suggests. No Install button? Then this account may not own Bannerlord." = "Steam penceresinde Yükle'ye bas ve önerdiği klasörü değiştirme. Yükle düğmesi yok mu? O zaman bu hesapta Bannerlord olmayabilir.";
@@ -309,7 +359,6 @@
 "%lld GB free. The rest of your Mac stays as it is." = "%lld GB boş. Mac'inin geri kalanına dokunulmaz.";
 "Stopping" = "Durduruluyor";
 "Stop watching" = "İzlemeyi Bırak";
-"Stop" = "Durdur";
 "Not now" = "Şimdi değil";
 "This folder cannot be used" = "Bu klasör kullanılamaz";
 "Choose a disk formatted as APFS. exFAT and network drives cannot hold the game environment." = "APFS biçimli bir disk seç. exFAT ve ağ diskleri oyun ortamını taşıyamaz.";

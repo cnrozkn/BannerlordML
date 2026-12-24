@@ -54,6 +54,9 @@ public struct Engine: Sendable {
         return String(decoding: data, as: UTF8.self).contains("steam=window")
     }
 
+    /// Ends the game the hard way. Only for starts nobody plays, such as the search for a crashing mod.
+    public func closeGame() throws -> Process { try plain(["close"]) }
+
     /// Stops Steam and everything else of this environment, and returns once it is gone.
     public func stopEverything() throws {
         let p = Process(); p.executableURL = URL(fileURLWithPath: "/bin/zsh"); p.arguments = [script.path, "stop"]; p.standardInput = FileHandle.nullDevice; p.standardOutput = FileHandle.nullDevice; p.standardError = FileHandle.nullDevice

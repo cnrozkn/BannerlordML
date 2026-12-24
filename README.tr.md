@@ -25,11 +25,13 @@ Bannerlord'un Mac sürümü yok, Mac'teki Steam de onu kurmuyor. BannerlordML, W
 - **Oyunu kurar.** Wine, DirectX'i Metal'e çeviren grafik katmanı, Windows için Steam, oyun ve mod desteği tek seferde kurulur. İstediğin an durdur, kaldığı yerden sürer.
 - **Modları yönetir.** Steam Atölyesi'nde abone ol ya da Nexus'tan indirdiğin `.zip`, `.7z`, `.rar` dosyasını pencereye bırak. Yüklenme sırası modların bildirdiği kurallardan çıkar, gerisini sürükleyerek değiştirebilirsin.
 - **Oynamadan önce uyarır.** Eksik gereksinimler, çakışmalar, eski oyun sürümü için yapılmış modlar ve Mac'te çöktüğünü gördüğümüz modlar.
-- **Seferleri ayrı tutar.** Her profilin kendi modları ve kendi sancağı vardır.
+- **Seferleri ayrı tutar.** Her profilin kendi modları ve kendi sancağı vardır; sancak, oyundaki klanının renklerini taşır.
+- **Mod listesi paylaşır.** Bir profilin modlarını küçük bir dosya ya da metin olarak kaydet. Açan kişi aynı profili, eksik modların bağlantılarıyla birlikte alır.
 - **Kayıtlarını korur.** Her başlangıçtan önce yedekler; her kaydın modlarının seninkinden farkını gösterir.
 - **Doğrudan sefere döner.** Kaydın yanındaki **Devam Et**'e bas, oyun o seferde açılsın.
 - **Grafikleri ayarlar.** İşlemcine, belleğine ve ekranına göre hesaplanan üç hazır ayar. Oynadıktan sonra haritadaki ve savaşlardaki kare hızını gösterir.
-- **Çökmeleri açıklar.** Oyunun günlüğünü okur, sorumlu görünen modun adını verir.
+- **Çökmeleri açıklar.** Oyunun günlüğünü okur, sorumlu görünen modun adını verir. Günlük bir şey söylemiyorsa **Yardım → Bul**, oyunu giderek daha az modla başlatıp suçluyu bulur.
+- **Mac tarafını bilir.** Düşük Güç Modu oyunu yavaşlattığında ve F1–F9 emir vermek yerine parlaklığı değiştirdiğinde söyler.
 
 Ekran görüntüleri [İngilizce sayfada](README.md).
 

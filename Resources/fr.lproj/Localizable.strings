@@ -14,6 +14,11 @@
 /* AppModel */
 "Main campaign" = "Campagne principale";
 "Could not save the profile" = "Impossible d’enregistrer le profil";
+"The mod list could not be saved" = "La liste de mods n’a pas pu être enregistrée";
+"This is not a mod list" = "Ce n’est pas une liste de mods";
+"The file is damaged, or was made for something else." = "Le fichier est endommagé ou prévu pour autre chose.";
+"Mods still to get: %lld" = "Mods à obtenir : %lld";
+"They are in the list, each with a button to get it. A mod turns on by itself once it is installed." = "Ils sont dans la liste, chacun avec un bouton pour l’obtenir. Un mod s’active tout seul une fois installé.";
 "Choose the mod archives you downloaded" = "Choisissez les archives de mods téléchargées";
 "Quit the game first" = "Quittez d’abord le jeu";
 "Mods cannot be installed while the game runs." = "Impossible d’installer des mods pendant que le jeu est ouvert.";
@@ -40,6 +45,7 @@
 "The game did not start" = "Le jeu n’a pas démarré";
 "Steam's window cannot be shown while the game runs." = "Impossible d’afficher la fenêtre de Steam pendant que le jeu est ouvert.";
 "Steam did not open" = "Steam ne s’est pas ouvert";
+"One Steam account cannot stay online in two places. Quit Steam for Mac, then try again." = "Un compte Steam ne peut pas être en ligne à deux endroits. Quittez Steam pour Mac, puis réessayez.";
 "Start the game once first" = "Lancez d’abord le jeu une fois";
 "Bannerlord creates its settings file the first time it runs." = "Bannerlord crée son fichier de réglages au premier lancement.";
 "The game could not be removed" = "Le jeu n’a pas pu être supprimé";
@@ -65,9 +71,13 @@
 "Mod support" = "Prise en charge des mods";
 "BLSE or a library is missing. Repair puts it back." = "BLSE ou une bibliothèque manque. La réparation la remet en place.";
 "Steam was connected last time" = "Steam était connecté la dernière fois";
+"Steam is not signed in" = "Steam n’est pas connecté";
 "Open Steam and sign in." = "Ouvrez Steam et connectez-vous.";
 "Steam for Mac is closed" = "Steam pour Mac est fermé";
 "With the same account it disconnects the game." = "Avec le même compte, il déconnecte le jeu.";
+"On Apple keyboards, F1 to F9 change brightness and sound" = "Sur les claviers Apple, F1 à F9 règlent la luminosité et le son";
+"Battles use them to command troops. Hold fn with them, or turn on standard function keys in Keyboard settings." = "Au combat, elles servent à commander les troupes. Maintenez fn en même temps, ou activez les touches de fonction standard dans les réglages Clavier.";
+"Settings" = "Réglages";
 "%lld GB free" = "%lld Go disponibles";
 "Below 10 GB, updates and saves can fail." = "Sous 10 Go, les mises à jour et les parties enregistrées peuvent échouer.";
 "Fix something" = "Résoudre un problème";
@@ -81,6 +91,10 @@
 "Sign in, subscribe to mods, see downloads." = "Se connecter, s’abonner à des mods, voir les téléchargements.";
 "Quit Steam" = "Quitter Steam";
 "Open Steam" = "Ouvrir Steam";
+"The game crashes at startup" = "Le jeu plante au démarrage";
+"Find the mod that causes it" = "Trouver le mod responsable";
+"Starts the game several times with fewer and fewer mods, up to the main menu. About a minute per start; leave the Mac alone meanwhile." = "Lance le jeu plusieurs fois avec de moins en moins de mods, jusqu’au menu principal. Environ une minute par lancement ; ne touchez pas au Mac pendant ce temps.";
+"Find it" = "Trouver";
 "Still stuck?" = "Toujours bloqué ?";
 "Report a problem" = "Signaler un problème";
 "Copy the report, then paste it into a new issue on GitHub. It holds your Mac model, versions and mod list, not your name or account." = "Copiez le rapport, puis collez-le dans un nouveau ticket sur GitHub. Il contient le modèle de votre Mac, les versions et la liste des mods, mais ni votre nom ni votre compte.";
@@ -91,13 +105,20 @@
 "Show in Finder" = "Afficher dans le Finder";
 "Repair the setup?" = "Réparer l’installation ?";
 "It can download up to 300 MB. Steam closes if it is open." = "Jusqu’à 300 Mo peuvent être téléchargés. Steam sera fermé s’il est ouvert.";
-"Settings" = "Réglages";
 "Language" = "Langue";
 "App language" = "Langue de l’app";
 "Follows your Mac. You can choose another one for this app in System Settings." = "Suit la langue de votre Mac. Vous pouvez en choisir une autre pour cette app dans Réglages Système.";
 "Open System Settings" = "Ouvrir Réglages Système";
 "Keep Steam running after the game" = "Laisser Steam ouvert après le jeu";
 "Off, it quits shortly after you stop playing. On, the next start is faster." = "Désactivé, Steam se ferme peu après la fin du jeu. Activé, le prochain lancement est plus rapide.";
+"Cheats" = "Triche";
+"Cheat keys" = "Touches de triche";
+"The game's own. Achievements stay off in campaigns where you use them." = "Celles du jeu. Les succès restent désactivés dans les campagnes où vous les utilisez.";
+"Restores your health in battle" = "Vous rend toute votre santé au combat";
+"Knocks out every enemy in battle" = "Met à terre tous les ennemis au combat";
+"Shows every party on the campaign map" = "Montre tous les groupes sur la carte de campagne";
+"click" = "clic";
+"Takes you to that place on the campaign map at once" = "Vous emmène aussitôt à cet endroit de la carte de campagne";
 "Updates" = "Mises à jour";
 "Look for new versions" = "Rechercher les nouvelles versions";
 "When the app opens, it asks GitHub for the number of the newest version. Nothing else." = "À l’ouverture, l’app demande à GitHub le numéro de la dernière version. Rien d’autre.";
@@ -133,6 +154,8 @@
 "Mods with a problem: %lld" = "Mods avec un problème : %lld";
 "Show" = "Afficher";
 "Mods are ready" = "Les mods sont prêts";
+"Low Power Mode is on" = "Le mode économie d’énergie est activé";
+"It slows the game down a lot. Turn it off while you play." = "Il ralentit beaucoup le jeu. Désactivez-le pendant que vous jouez.";
 "BannerlordML %@ is available" = "BannerlordML %@ est disponible";
 "Fixes after a game update come this way." = "Les corrections après une mise à jour du jeu arrivent par ici.";
 "Download" = "Télécharger";
@@ -155,10 +178,31 @@
 "The game crashed" = "Le jeu a planté";
 "It happened while starting." = "C’est arrivé au lancement.";
 "It happened while playing." = "C’est arrivé en cours de jeu.";
+"Find the mod" = "Trouver le mod";
 "Turn off %@" = "Désactiver %@";
 "Dismiss" = "Ignorer";
 "level %lld" = "niveau %lld";
 "day %lld" = "jour %lld";
+"Gold: %@" = "Or : %@";
+"troops: %@" = "troupes : %@";
+"fiefs: %@" = "fiefs : %@";
+
+/* HuntView */
+"Start %1$lld of about %2$lld" = "Lancement %1$lld sur %2$lld environ";
+"Without mods" = "Sans mods";
+"With mods: %lld" = "Avec mods : %lld";
+"Leave it on" = "Le laisser activé";
+"Close" = "Fermer";
+"Stop" = "Arrêter";
+"Looking for the mod that crashes the game" = "Recherche du mod qui fait planter le jeu";
+"%@ crashes the game" = "%@ fait planter le jeu";
+"The game starts with all your mods" = "Le jeu démarre avec tous vos mods";
+"The game crashes without mods too" = "Le jeu plante aussi sans mods";
+"The search could not go on. Try again in a moment." = "La recherche n’a pas pu continuer. Réessayez dans un instant.";
+"The game opens and closes by itself. Leave the Mac alone until an answer is here." = "Le jeu s’ouvre et se ferme tout seul. Ne touchez pas au Mac avant d’avoir la réponse ici.";
+"It starts with everything that loads before this mod, and crashes as soon as this one is on." = "Il démarre avec tout ce qui se charge avant ce mod, et plante dès que celui-ci est activé.";
+"No mod stops it from starting. If it crashes while you play, the home page shows what the game's log says about it." = "Aucun mod n’empêche le démarrage. S’il plante en cours de partie, la page d’accueil montre ce qu’en dit le journal du jeu.";
+"No mod is to blame. Choose Repair in Help. If that changes nothing, copy the report and open an issue." = "Aucun mod n’est en cause. Choisissez Réparer dans l’aide. Si rien ne change, copiez le rapport et signalez le problème.";
 
 /* MainView */
 "Drop to install the mod" = "Déposez pour installer le mod";
@@ -169,6 +213,9 @@
 "Cancel" = "Annuler";
 "Edit banner and name…" = "Modifier la bannière et le nom…";
 "New profile…" = "Nouveau profil…";
+"Share the mod list…" = "Partager la liste de mods…";
+"Copy the mod list as text" = "Copier la liste de mods en texte";
+"Open a mod list…" = "Ouvrir une liste de mods…";
 "Delete this profile" = "Supprimer ce profil";
 "Profile" = "Profil";
 "Home" = "Accueil";
@@ -180,6 +227,7 @@
 "Name" = "Nom";
 "Second campaign" = "Deuxième campagne";
 "Color" = "Couleur";
+"Use my clan's colors from the game" = "Utiliser les couleurs de mon clan dans le jeu";
 "Sign" = "Emblème";
 "Start with the mods that are on now" = "Commencer avec les mods actuellement activés";
 "Create" = "Créer";
@@ -189,7 +237,8 @@
 "On, in load order" = "Activés, par ordre de chargement";
 "No mods are on in this profile." = "Aucun mod n’est activé dans ce profil.";
 "No mod matches your search." = "Aucun mod ne correspond à votre recherche.";
-"No longer installed" = "N’est plus installé";
+"Not installed" = "Non installés";
+"Get it" = "Obtenir";
 "Remove from profile" = "Retirer du profil";
 "Off" = "Désactivés";
 "Libraries" = "Bibliothèques";
@@ -208,7 +257,6 @@
 "Open the mod's page" = "Ouvrir la page du mod";
 "Move to Trash" = "Placer dans la corbeille";
 "Open in Steam to unsubscribe" = "Ouvrir dans Steam pour se désabonner";
-"Close" = "Fermer";
 "Loads at position %lld" = "Chargé en position %lld";
 "Turn on %@" = "Activer %@";
 "Needs" = "Nécessite";
@@ -292,6 +340,8 @@
 "Opening Steam" = "Ouverture de Steam";
 "Steam is updating itself" = "Steam se met à jour";
 "Sign in to your account in the Steam window" = "Connectez-vous à votre compte dans la fenêtre de Steam";
+"%@ per second" = "%@ par seconde";
+"%1$@ per second, about %2$@ left" = "%1$@ par seconde, encore %2$@ environ";
 "Steam is downloading the game. Keep your Mac plugged in and its lid open." = "Steam télécharge le jeu. Laissez votre Mac branché et son écran ouvert.";
 "Press Install in the Steam window" = "Cliquez sur Installer dans la fenêtre de Steam";
 "Press Install in the Steam window and keep the folder it suggests. No Install button? Then this account may not own Bannerlord." = "Cliquez sur Installer dans la fenêtre Steam et gardez le dossier proposé. Pas de bouton Installer ? Ce compte ne possède peut-être pas Bannerlord.";
@@ -309,7 +359,6 @@
 "%lld GB free. The rest of your Mac stays as it is." = "%lld Go disponibles. Le reste de votre Mac ne change pas.";
 "Stopping" = "Arrêt en cours";
 "Stop watching" = "Arrêter le suivi";
-"Stop" = "Arrêter";
 "Not now" = "Pas maintenant";
 "This folder cannot be used" = "Ce dossier ne peut pas être utilisé";
 "Choose a disk formatted as APFS. exFAT and network drives cannot hold the game environment." = "Choisissez un disque au format APFS. Les disques exFAT et réseau ne peuvent pas accueillir l’environnement de jeu.";

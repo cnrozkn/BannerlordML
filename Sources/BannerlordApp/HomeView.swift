@@ -17,7 +17,7 @@ struct HomeView: View {
 
     private var hero: some View {
         ZStack(alignment: .bottomLeading) {
-            DuskScene(banner: model.store.active.banner)
+            DuskScene(banner: model.banner(model.store.active))
             LinearGradient(stops: [.init(color: .clear, location: 0.35), .init(color: Color.ink.opacity(0.88), location: 0.86), .init(color: .ink, location: 1)], startPoint: .top, endPoint: .bottom)
             GeometryReader { g in
                 VStack(alignment: .leading, spacing: 14) {
@@ -64,7 +64,7 @@ struct HomeView: View {
             if shown.isEmpty { Row(icon: "bookmark", title: L("No saves yet"), detail: L("Start a campaign and it shows up here."), last: true) { EmptyView() } }
             ForEach(shown) { s in
                 let c = model.comparison(s)
-                Row(title: s.character.isEmpty ? s.title : s.character, detail: s.facts, last: s == shown.last) {
+                Row(banner: model.banner(of: s), title: s.character.isEmpty ? s.title : s.character, detail: s.facts, last: s == shown.last) {
                     if !c.missing.isEmpty || !c.off.isEmpty { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Color.caution).help(L("Made with other mods. See Saves.")) }
                     else if model.canContinue(s) { ContinueButton(save: s) }
                 }
@@ -77,6 +77,7 @@ struct HomeView: View {
             gameRow
             if model.blockers > 0 { Row(icon: "exclamationmark.octagon.fill", tint: .alarm, title: L("Mods with a problem: %lld", model.blockers)) { Button(L("Show")) { model.page = .mods } } }
             else { Row(icon: "checkmark.circle.fill", tint: .good, title: L("Mods are ready"), detail: model.setup.state.modSupport ? nil : L("Mod support is missing")) { EmptyView() } }
+            if model.isLowPower { Row(icon: "battery.25percent", tint: .caution, title: L("Low Power Mode is on"), detail: L("It slows the game down a lot. Turn it off while you play.")) { Button(L("Settings")) { NSWorkspace.shared.open(Links.batterySettings) } } }
             if let new = model.release { Row(icon: "arrow.down.circle.fill", tint: .brass, title: L("BannerlordML %@ is available", new.version), detail: L("Fixes after a game update come this way.")) { Link(L("Download"), destination: new.page).foregroundStyle(Color.brass) } }
             if model.setup.isOutdated { Row(icon: "arrow.down.circle.fill", tint: .brass, title: L("A newer game environment is available"), detail: L("Came with an update of this app.")) { Button(L("Update")) { model.setup.repair() }.disabled(model.phase != .idle) } }
             performanceRow
@@ -120,6 +121,7 @@ struct CrashBanner: View {
                 Text(mod.map { L("%@ seems to have crashed the game", $0.name) } ?? L("The game crashed")).font(.headline)
                 Text((crash.duringStartup ? L("It happened while starting.") : L("It happened while playing.")) + " " + crash.message).font(.callout).foregroundStyle(Color.muted).lineLimit(3).textSelection(.enabled)
                 HStack {
+                    if crash.duringStartup, mod == nil, !model.active.isEmpty { Button(L("Find the mod")) { model.findCrashingMod() }.buttonStyle(.borderedProminent) }
                     if let mod, model.isOn(mod) { Button(L("Turn off %@", mod.name)) { model.set(mod, on: false); model.crash = nil }.buttonStyle(.borderedProminent) }
                     Button(copied ? L("Copied") : L("Copy report")) { model.copyReport(); copied = true }
                     Button(L("Dismiss")) { model.crash = nil }
@@ -135,5 +137,10 @@ extension SaveFile {
         if let l = level { parts.append(L("level %lld", l)) }
         if let d = day { parts.append(L("day %lld", d)) }
         parts.append(modified.formatted(.relative(presentation: .named))); return parts.joined(separator: ", ")
+    }
+    /// Gold, men and land, as the game wrote them into the save.
+    var wealth: String? {
+        guard let gold, let troops else { return nil }
+        return [L("Gold: %@", gold < 1_000_000 ? gold.formatted() : gold.formatted(.number.notation(.compactName).precision(.significantDigits(1...3)))), L("troops: %@", troops.formatted()), fiefs.map { L("fiefs: %@", $0.formatted()) }].compactMap { $0 }.joined(separator: ", ")
     }
 }

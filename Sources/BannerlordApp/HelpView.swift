@@ -14,14 +14,18 @@ struct HelpView: View {
                 check(s.environment, L("Game environment"), bad: L("Parts are missing. Repair puts them back."))
                 check(s.game, L("Bannerlord's files"), bad: L("Not installed. Steam downloads it."))
                 check(s.modSupport, L("Mod support"), bad: L("BLSE or a library is missing. Repair puts it back."))
-                check(s.signedIn, L("Steam was connected last time"), bad: L("Open Steam and sign in."))
+                check(s.signedIn, s.signedIn ? L("Steam was connected last time") : L("Steam is not signed in"), bad: L("Open Steam and sign in."))
                 check(!SteamForMac.isRunning, SteamForMac.isRunning ? L("Steam for Mac is open") : L("Steam for Mac is closed"), bad: L("With the same account it disconnects the game."))
+                if hasAppleFunctionKeys { Row(icon: "keyboard", title: L("On Apple keyboards, F1 to F9 change brightness and sound"), detail: L("Battles use them to command troops. Hold fn with them, or turn on standard function keys in Keyboard settings.")) { Button(L("Settings")) { NSWorkspace.shared.open(Links.keyboardSettings) } } }
                 check(free >= 10, L("%lld GB free", free), bad: L("Below 10 GB, updates and saves can fail."), last: true)
             }
             Group2(title: L("Fix something")) {
                 Row(title: L("Repair"), detail: L("Checks every part of the setup and replaces what is missing or old. Your game, saves and mods stay.")) { Button(L("Repair…")) { repairing = true }.disabled(!idle) }
                 Row(title: L("Check the game's files"), detail: L("Steam compares every file with the original and downloads broken ones again. Mods stay.")) { Button(L("Check")) { model.verifyGame() }.disabled(!idle) }
                 Row(title: L("Steam"), detail: L("Sign in, subscribe to mods, see downloads."), last: true) { Button(L("Quit Steam")) { model.quitSteam() }.disabled(!idle); Button(L("Open Steam")) { model.openSteam() }.disabled(!idle) }
+            }
+            Group2(title: L("The game crashes at startup")) {
+                Row(icon: "magnifyingglass", title: L("Find the mod that causes it"), detail: L("Starts the game several times with fewer and fewer mods, up to the main menu. About a minute per start; leave the Mac alone meanwhile."), last: true) { Button(L("Find it")) { model.findCrashingMod() }.disabled(!idle || model.active.isEmpty) }
             }
             Group2(title: L("Still stuck?")) {
                 Row(title: L("Report a problem"), detail: L("Copy the report, then paste it into a new issue on GitHub. It holds your Mac model, versions and mod list, not your name or account.")) {
@@ -34,6 +38,8 @@ struct HelpView: View {
         .task { let p = model.paths; state = await Task.detached { SetupState.read(p) }.value }
         .confirmationDialog(L("Repair the setup?"), isPresented: $repairing) { Button(L("Repair")) { model.setup.repair() } } message: { Text(L("It can download up to 300 MB. Steam closes if it is open.")) }
     }
+    /// Off by default on every MacBook and Apple keyboard.
+    private var hasAppleFunctionKeys: Bool { CFPreferencesCopyAppValue("com.apple.keyboard.fnState" as CFString, kCFPreferencesAnyApplication) as? Bool != true }
     private func check(_ ok: Bool, _ title: String, bad: String, last: Bool = false) -> some View {
         Row(icon: ok ? "checkmark.circle.fill" : "exclamationmark.triangle.fill", tint: ok ? .good : .caution, title: title, detail: ok ? nil : bad, last: last) { EmptyView() }
     }
@@ -51,6 +57,15 @@ struct SettingsView: View {
             }
             Group2(title: L("Steam")) {
                 Row(title: L("Keep Steam running after the game"), detail: L("Off, it quits shortly after you stop playing. On, the next start is faster."), last: true) { Toggle(L("Keep Steam running after the game"), isOn: $model.keepSteam).labelsHidden().toggleStyle(.switch) }
+            }
+            Group2(title: L("Cheats")) {
+                Row(title: L("Cheat keys"), detail: L("The game's own. Achievements stay off in campaigns where you use them."), last: model.cheats != true) { Toggle(L("Cheat keys"), isOn: Binding(get: { model.cheats ?? false }, set: { model.setCheats($0) })).labelsHidden().toggleStyle(.switch).disabled(model.cheats == nil || model.phase != .idle) }
+                if model.cheats == true {
+                    key("⌃ H", L("Restores your health in battle"))
+                    key("⌃ ⌥ F4", L("Knocks out every enemy in battle"))
+                    key("⌃ ⌥ T", L("Shows every party on the campaign map"))
+                    key("⌃ " + L("click"), L("Takes you to that place on the campaign map at once"), last: true)
+                }
             }
             Group2(title: L("Updates")) {
                 Row(title: L("Look for new versions"), detail: L("When the app opens, it asks GitHub for the number of the newest version. Nothing else."), last: true) { Toggle(L("Look for new versions"), isOn: $model.lookForReleases).labelsHidden().toggleStyle(.switch) }
@@ -73,6 +88,9 @@ struct SettingsView: View {
         }
         .confirmationDialog(L("Remove the game from this Mac?"), isPresented: $removing) { Button(L("Remove"), role: .destructive) { Task { if await model.removeGame() { root.startOver() } } } }
             message: { Text(L("The space is free once you empty the Trash. Saves, settings and mod profiles stay, and come back if you install again.")) }
+    }
+    private func key(_ keys: String, _ what: String, last: Bool = false) -> some View {
+        Row(title: what, last: last) { Text(keys).font(.callout.monospaced()).padding(.horizontal, 8).padding(.vertical, 3).background(Color.raised, in: RoundedRectangle(cornerRadius: 5)).overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Color.line)) }
     }
     private func show(_ url: URL) -> some View { Button(L("Show in Finder")) { model.reveal(url) }.disabled(!FileManager.default.fileExists(atPath: url.path)) }
 }

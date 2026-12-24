@@ -294,6 +294,75 @@ import Testing
     }
 }
 
+@Suite struct Hunting {
+    /// Plays a game that crashes as soon as `bad` is loaded together with `need`.
+    func hunt(_ mods: [String], bad: String?, need: String? = nil, always: Bool = false) async throws -> (CrashHunt.Outcome, Int) {
+        var starts = 0
+        let o = try await CrashHunt.run(mods) { on in starts += 1; return !always && !(bad.map(on.contains) ?? false && need.map(on.contains) ?? true) }
+        return (o, starts)
+    }
+    @Test func findsEveryPossibleCulprit() async throws {
+        for n in 1...17 { let mods = (0..<n).map { "m\($0)" }; for bad in mods { let (o, starts) = try await hunt(mods, bad: bad); #expect(o == .culprit(bad)); #expect(starts <= CrashHunt.expectedStarts(n)) } }
+    }
+    @Test func twoThatOnlyCrashTogether() async throws { let r = try await hunt(["a", "b", "c", "d", "e"], bad: "b", need: "d"); #expect(r.0 == .culprit("d")) }   // the one whose arrival brings it down
+    @Test func nothingToFind() async throws {
+        #expect(try await hunt(["a", "b"], bad: nil).0 == .startsFine); #expect(try await hunt(["a", "b"], bad: nil, always: true).0 == .crashesWithoutMods); #expect(try await hunt([], bad: nil).0 == .startsFine)
+    }
+    @Test func librariesAndTheGameAreNoSuspects() {
+        let s = Sandbox(); for id in ModInfo.libraries { s.module(id, in: s.paths.workshop) }; s.module("B", in: s.paths.modules, deps: ["A"]); s.module("A", in: s.paths.modules)
+        let lib = Library.scan(s.paths), plan = LoadPlan.make(library: lib, enabled: ["B", "A"] + ModInfo.libraries); #expect(CrashHunt.suspects(plan: plan, library: lib) == ["A", "B"])   // needs first
+    }
+}
+
+@Suite struct Sharing {
+    @Test func aListTravelsWithoutTheMods() throws {
+        let s = Sandbox(); s.module("Work", in: s.paths.workshop, folder: "2859238197", name: "Diplomacy", version: "v1.5.7"); s.module("Hand", in: s.paths.modules, extra: #"<Url value="https://www.nexusmods.com/mountandblade2bannerlord/mods/1"/>"#)
+        let lib = Library.scan(s.paths), list = SharedList(name: "Kuzey / Ordusu", library: lib, order: LoadPlan.make(library: lib, enabled: ["Work", "Hand"]).order)
+        #expect(list.mods.map(\.id).sorted() == ["Hand", "Work"]); #expect(list.game == "1.5.7"); #expect(list.mods.first { $0.id == "Work" }?.workshop == "2859238197")
+        let back = try #require(SharedList.read(list.data())); #expect(back == list); #expect(back.missing(in: lib).isEmpty); #expect(back.missing(in: Library()).count == 2)
+        #expect(list.text.contains("Diplomacy v1.5.7  https://steamcommunity.com/sharedfiles/filedetails/?id=2859238197")); #expect(!String(decoding: try list.data(), as: UTF8.self).contains(NSUserName()))
+    }
+    @Test func strangersFilesAreCleaned() throws {
+        func read(_ mods: String, format: Int = 1) -> SharedList? { SharedList.read(Data(#"{"format":\#(format),"name":"a\nb","mods":[\#(mods)]}"#.utf8)) }
+        let l = try #require(read(#"{"id":"Ok.Mod","name":"Ok","version":"v1","workshop":"12;rm","page":"https://evil.example/x"},{"id":"../../x","name":"","version":""},{"id":"Ok.Mod","name":"twice","version":""},{"id":"N","name":"N","version":"","workshop":"123","page":"https://www.nexusmods.com/x"}"#))
+        #expect(l.name == "a b"); #expect(l.mods.map(\.id) == ["Ok.Mod", "N"]); #expect(l.mods[0].workshop == nil && l.mods[0].page == nil); #expect(l.mods[1].workshop == "123" && l.mods[1].page != nil)
+        #expect(read(#"{"id":"A","name":"","version":""}"#, format: 2) == nil); #expect(read("") == nil); #expect(SharedList.read(Data("not json".utf8)) == nil)
+    }
+}
+
+@Suite struct Pace {
+    @Test func speedAndTimeLeft() {
+        var p = DownloadPace(); let t = Date(timeIntervalSince1970: 0); p.add(0, at: t); #expect(p.bytesPerSecond == nil); for i in 1...10 { p.add(i * 40_000_000, at: t + Double(i) * 4) }
+        #expect(p.bytesPerSecond == 10_000_000); #expect(p.secondsLeft(of: 1_400_000_000) == 100); #expect(p.secondsLeft(of: 1) == nil)
+        for i in 1...60 { p.add(400_000_000, at: t + 40 + Double(i) * 4) }; #expect(p.bytesPerSecond == nil)          // stands still
+        p.add(5, at: t + 300); #expect(p.bytesPerSecond == nil)                                                      // Steam moved the files away
+    }
+}
+
+@Suite struct ClanBanner {
+    let table: [Int: UInt32] = [163: 0x744C38, 171: 0xFFB53E]
+    @Test func saveCarriesGoldAndColors() throws {
+        let s = Sandbox(), json = try JSONSerialization.data(withJSONObject: ["List": ["CharacterName": "Aedid", "MainHeroGold": "47696253", "MainPartyHealthyMemberCount": "297", "ClanFiefs": "9", "Modules": "Native", "ClanBannerCode": "11.163.166.1528.1528.764.764.1.0.0.133.171.171.483.483.764.764.0.0.0"]])
+        var d = Data((0..<4).map { UInt8((json.count >> (8 * $0)) & 255) }); d += json; try d.write(to: s.paths.saves.appending(path: "x.sav")); s.save("old.sav", modules: "Native")
+        let x = try #require(SaveFile.all(s.paths).first { $0.title == "x" }); #expect(x.gold == 47_696_253 && x.troops == 297 && x.fiefs == 9); #expect(x.clothColor == 163 && x.signColor == 171)
+        let b = Banner().flying(x, table); #expect(b.cloth == 0x744C38 && b.sign == 0xFFB53E); #expect(Banner().flying(x, [:]).cloth == nil); #expect(SaveFile.all(s.paths).first { $0.title == "old" }?.clothColor == nil)
+        #expect(!String(decoding: try JSONEncoder().encode(b), as: UTF8.self).contains("cloth"))
+    }
+    @Test func colorsComeFromTheInstalledGame() throws {
+        let s = Sandbox(), f = s.paths.modules.appending(path: "Native/ModuleData/banner_icons.xml"); try FileManager.default.createDirectory(at: f.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try "<BannerColors>\n<Color\n\tid=\"163\"\n\thex=\"0xff744c38\" />\n<Color id=\"0\" hex=\"0xffB57A1E\"/></BannerColors>".write(to: f, atomically: true, encoding: .utf8); #expect(BannerColors.read(s.paths) == [163: 0x744C38, 0: 0xB57A1E])
+    }
+    @Test func chosenColorsFromBeforeStay() throws {
+        func old(_ field: String, _ charge: String) throws -> Bool { try JSONDecoder().decode(Banner.self, from: Data(#"{"field":"\#(field)","charge":"\#(charge)"}"#.utf8)).followsClan }
+        #expect(try old("red", "chevron")); #expect(try !old("blue", "chevron")); #expect(!Banner.next(after: [Banner()]).followsClan)
+    }
+    @Test func cheatsLeaveTheRestAlone() throws {
+        let s = Sandbox(); #expect(GameSettings.cheats(s.paths) == nil); try FileManager.default.createDirectory(at: s.paths.engineConfig.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try "a = 1\r\ncheat_mode = 0\r\nb = 2\r\n".write(to: s.paths.engineConfig, atomically: true, encoding: .utf8); #expect(GameSettings.cheats(s.paths) == false); try GameSettings.setCheats(true, s.paths)
+        #expect(try String(contentsOf: s.paths.engineConfig, encoding: .utf8) == "a = 1\r\ncheat_mode = 1\r\nb = 2\r\n"); #expect(GameSettings.cheats(s.paths) == true)
+    }
+}
+
 @Suite struct Releases {
     func answer(_ tag: String, _ page: String = "https://github.com/x/y/releases/tag/v1") -> Data { Data(#"{"tag_name":"\#(tag)","html_url":"\#(page)","draft":false}"#.utf8) }
     @Test func onlyNewerOnesFromGitHub() {
