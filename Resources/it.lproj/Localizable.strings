@@ -375,7 +375,7 @@
 "Steam is preparing the download" = "Steam sta preparando il download";
 "%@ per second" = "%@ al secondo";
 "%1$@ per second, about %2$@ left" = "%1$@ al secondo, ancora %2$@ circa";
-"Steam is downloading the game. Keep your Mac plugged in and its lid open." = "Steam sta scaricando il gioco. Tieni il Mac collegato alla corrente e con lo schermo aperto.";
+"Steam downloads the game in the background. Keep your Mac plugged in and its lid open." = "Steam scarica il gioco in background. Tieni il Mac collegato all’alimentazione e aperto.";
 "Press Install in the Steam window" = "Premi Installa nella finestra di Steam";
 "Press Install in the Steam window and keep the folder it suggests. No Install button? Then this account may not own Bannerlord." = "Premi Installa nella finestra di Steam e lascia la cartella proposta. Manca il pulsante Installa? Forse questo account non possiede Bannerlord.";
 "Checking this Mac" = "Controllo di questo Mac";
@@ -407,7 +407,8 @@
 "Quit Steam for Mac" = "Esci da Steam per Mac";
 "The game needs Apple's Rosetta. Installing it means you accept Apple's software license agreement." = "Il gioco richiede Rosetta di Apple. Installandolo accetti il contratto di licenza software di Apple.";
 "Steam for Mac is open. If it uses the same account, it can cut this download off. Quit it first." = "Steam per Mac è aperto. Se usa lo stesso account, può interrompere questo download. Prima chiudilo.";
-"Steam has not downloaded anything for 5 minutes. Check your connection and free space, and see whether the download is paused in Steam." = "Steam non scarica nulla da 5 minuti. Controlla la connessione e lo spazio libero e verifica se il download è in pausa in Steam.";
+"Steam has not downloaded anything for 5 minutes. Check your connection and free space, then restart the download. Nothing is lost." = "Steam non scarica nulla da 5 minuti. Controlla la connessione e lo spazio libero, poi riavvia il download. Non si perde nulla.";
+"Restart the download" = "Riavvia il download";
 "The game is on the disk %@, which is not connected. Connect it, then try again." = "Il gioco è sul disco %@, che non è collegato. Collegalo e riprova.";
 "Steam is installing the game in %@, where this app cannot use it. Uninstall it there in Steam, then install it again in the folder Steam suggests." = "Steam sta installando il gioco in %@, dove questa app non può usarlo. Disinstallalo da lì in Steam, poi installalo di nuovo nella cartella proposta da Steam.";
 "The download stopped. Check your connection and try again; it continues where it left off." = "Il download si è interrotto. Controlla la connessione e riprova: riprenderà da dove era arrivato.";

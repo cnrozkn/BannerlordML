@@ -375,7 +375,7 @@
 "Steam is preparing the download" = "Steam 正在準備下載";
 "%@ per second" = "每秒 %@";
 "%1$@ per second, about %2$@ left" = "每秒 %1$@，大約還需 %2$@";
-"Steam is downloading the game. Keep your Mac plugged in and its lid open." = "Steam 正在下載遊戲。請讓 Mac 保持接上電源，且不要闔上螢幕。";
+"Steam downloads the game in the background. Keep your Mac plugged in and its lid open." = "Steam 正在背景下載遊戲。請讓 Mac 保持接上電源並打開上蓋。";
 "Press Install in the Steam window" = "請在 Steam 視窗中按一下「安裝」";
 "Press Install in the Steam window and keep the folder it suggests. No Install button? Then this account may not own Bannerlord." = "在 Steam 視窗中按「安裝」，並保留它建議的資料夾。沒有「安裝」按鈕？那麼這個帳號可能沒有 Bannerlord。";
 "Checking this Mac" = "正在檢查這部 Mac";
@@ -407,7 +407,8 @@
 "Quit Steam for Mac" = "結束 Steam Mac 版";
 "The game needs Apple's Rosetta. Installing it means you accept Apple's software license agreement." = "遊戲需要 Apple 的 Rosetta。安裝即表示你同意 Apple 的軟體授權合約。";
 "Steam for Mac is open. If it uses the same account, it can cut this download off. Quit it first." = "Steam Mac 版正在執行。若它使用同一個帳號，可能會中斷這次下載。請先結束它。";
-"Steam has not downloaded anything for 5 minutes. Check your connection and free space, and see whether the download is paused in Steam." = "Steam 已經 5 分鐘沒有下載任何內容。請檢查網路連線和可用空間，並確認 Steam 中的下載是否已暫停。";
+"Steam has not downloaded anything for 5 minutes. Check your connection and free space, then restart the download. Nothing is lost." = "Steam 已經 5 分鐘沒有下載任何內容。請檢查網路連線和可用空間，然後重新開始下載。已下載的內容不會遺失。";
+"Restart the download" = "重新開始下載";
 "The game is on the disk %@, which is not connected. Connect it, then try again." = "遊戲位於磁碟「%@」，但該磁碟未連接。請連接後再試一次。";
 "Steam is installing the game in %@, where this app cannot use it. Uninstall it there in Steam, then install it again in the folder Steam suggests." = "Steam 正在把遊戲安裝到 %@，此 App 無法使用那裡的遊戲。請在 Steam 中將其解除安裝，然後重新安裝到 Steam 建議的資料夾。";
 "The download stopped. Check your connection and try again; it continues where it left off." = "下載已停止。請檢查網路連線後再試一次，下載會從中斷處繼續。";

@@ -54,7 +54,7 @@ struct ModsView: View {
             Spacer()
             if let file = model.installing { ProgressView().controlSize(.small); Text(L("Installing %@", file)).foregroundStyle(Color.muted).lineLimit(1) }
             Button { model.page = .find } label: { Label("Nexus", systemImage: "sparkle.magnifyingglass") }.help(L("Search Nexus Mods without leaving the app"))
-            Button { model.openSteam() } label: { Label(L("Workshop"), systemImage: "bag") }.help(L("Opens Steam, where you can subscribe to mods"))
+            Button { model.openWorkshop() } label: { Label(L("Workshop"), systemImage: "bag") }.help(L("Opens Steam, where you can subscribe to mods"))
             Button { model.chooseArchive() } label: { Label(L("Install…"), systemImage: "plus") }.help(L("Install a file you downloaded. You can also drop it on the window."))
         }.fixedSize(horizontal: false, vertical: true); SearchField(text: $search) }.padding(.horizontal, 24).padding(.top, 30).padding(.bottom, 14)
     }
@@ -64,7 +64,7 @@ struct ModsView: View {
             Text(L("Two ways to add mods")).font(.title(22))
             Text(L("Subscribe on the Steam Workshop. Steam downloads the mod and it appears here.")).foregroundStyle(Color.muted)
             Text(L("Or get one from Nexus Mods. You can also drop any mod archive on this window.")).foregroundStyle(Color.muted)
-            HStack { Button(L("Open the Workshop in Steam")) { model.openSteam() }.buttonStyle(.borderedProminent); Button(L("Search Nexus Mods")) { model.page = .find } }.controlSize(.large).padding(.top, 4)
+            HStack { Button(L("Open the Workshop in Steam")) { model.openWorkshop() }.buttonStyle(.borderedProminent); Button(L("Search Nexus Mods")) { model.page = .find } }.controlSize(.large).padding(.top, 4)
         }.frame(maxWidth: 460, maxHeight: .infinity, alignment: .leading).padding(24)
     }
 }

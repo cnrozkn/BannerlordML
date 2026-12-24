@@ -29,6 +29,7 @@ final class SetupModel {
     @ObservationIgnored private var free: Int?
     @ObservationIgnored private var rosettaAgreed = false
     @ObservationIgnored private var steamAsked = false
+    @ObservationIgnored private var watchedSince = Date()
     /// Steam did not begin by itself, so its own install question is open.
     private(set) var questionShown = false
 
@@ -74,9 +75,9 @@ final class SetupModel {
     /// Runs every step again; finished ones are skipped, broken or old ones are replaced.
     func repair() { isReady = false; isOutdated = false; repairing = true; start() }
     func skipRepair() { repairing = false; problem = nil; isReady = true; lookForNewerParts() }
-    func showSteam() { _ = try? engine.showSteam() }
+    func showSignIn() { _ = try? SetupState.otherLibrary(paths) == nil ? engine.beginDownload() : engine.showSteam() }
     func askSteamToInstall() { _ = try? engine.installGame() }
-    func showDownloads() { _ = try? engine.showDownloads() }
+    func restartDownload() { watchedSince = Date(); problem = nil; _ = try? engine.beginDownload(again: true) }
     private func lookForNewerParts() { Task { do { for try await event in runner.run("outdated") where event == .outdated { isOutdated = true } } catch {} } }   // a failed check only means no offer
 
     private func work() async throws {
@@ -86,7 +87,12 @@ final class SetupModel {
             for step in ["check", "runtime", "prefix", "steam"] { try await run(step) }
             await refresh()
         }
-        if !state.game { try await signIn(); try await download() }
+        if !state.game {
+            try await signIn()
+            let hiding = Task { while !Task.isCancelled { if !questionShown { SteamWindow.hide(paths) }; try? await Task.sleep(for: .seconds(1)) } }
+            defer { hiding.cancel() }
+            try await download()
+        }
         if !state.modSupport || repairing { active = .mods; detail = nil; try await run("mods"); await refresh() }
         if state.isComplete { repairing = false; finished(); isReady = true; call() }
     }
@@ -99,7 +105,7 @@ final class SetupModel {
         let p = paths, e = engine
         let (open, size) = await Task.detached { (e.isSteamOpen(), SetupState.signInLogSize(p)) }.value
         try Task.checkCancellation()
-        if !open || !SetupState.signedIn(paths) { if SetupState.otherLibrary(paths) == nil { _ = try? engine.beginDownload() } else { showSteam() } }
+        if !open || !SetupState.signedIn(paths) { showSignIn() }
         var asked = false
         while true {
             signedIn = SetupState.signedIn(paths, after: open ? 0 : size); if signedIn { return }
@@ -111,7 +117,7 @@ final class SetupModel {
     }
 
     private func download() async throws {
-        active = .game; progress = nil; detail = L("Steam is preparing the download"); let began = Date(); var asked: Date?
+        active = .game; progress = nil; detail = L("Steam is preparing the download"); let began = Date(); var asked: Date?; watchedSince = began
         await refresh()
         while !state.game {
             let d = state.download; progress = d?.fraction; NSApp.dockTile.badgeLabel = progress.map(percent)
@@ -120,10 +126,11 @@ final class SetupModel {
                 guard let left = d?.secondsLeft else { return L("%@ per second", each) }
                 return L("%1$@ per second, about %2$@ left", each, Duration.seconds(max(60, left)).formatted(.units(allowed: [.hours, .minutes], width: .wide, maximumUnitCount: left > 36_000 ? 1 : 2)))
             }
-            let quiet = Date().timeIntervalSince(max(d?.lastSign ?? began, began)) > 300
+            let quiet = Date().timeIntervalSince(max(d?.lastSign ?? watchedSince, watchedSince)) > 300
             if state.gameStarted {
+                questionShown = false
                 if quiet { if problem == nil { problem = .stalled } } else if problem == .stalled { problem = nil }     // only says so; goes on by itself when Steam does
-                detail = L("Steam is downloading the game. Keep your Mac plugged in and its lid open."); if case .elsewhere = problem { problem = nil }
+                detail = L("Steam downloads the game in the background. Keep your Mac plugged in and its lid open."); if case .elsewhere = problem { problem = nil }
             } else if asked == nil, state.gameRequested, Date().timeIntervalSince(began) < 90 {
                 detail = L("Steam is preparing the download")                        // usually starts within seconds of the sign-in
             } else {
@@ -162,6 +169,15 @@ final class SetupModel {
     private static var apps: [NSRunningApplication] { NSRunningApplication.runningApplications(withBundleIdentifier: "com.valvesoftware.steam") }
     static var isRunning: Bool { !apps.isEmpty }
     static func quit() { apps.forEach { $0.terminate() } }
+}
+
+/// Setup needs Steam's window for the sign-in only. Afterwards somebody could pause the download there, close Steam or install
+/// other games into this environment, so it stays out of sight. Steam itself goes on, and shows up again when it is asked to.
+@MainActor enum SteamWindow {
+    static func hide(_ paths: Paths) {
+        let ours = paths.runtime.resolvingSymlinksInPath().path + "/"
+        for app in NSWorkspace.shared.runningApplications where app.activationPolicy == .regular && !app.isHidden && app.executableURL?.resolvingSymlinksInPath().path.hasPrefix(ours) == true { app.hide() }
+    }
 }
 
 /// What macOS would really give us, purgeable space included.
@@ -252,11 +268,8 @@ private struct StepRow: View {
                     if let p = setup.progress { ProgressView(value: p).tint(.brass) }
                     if step == .game, let pace = setup.pace { Text(pace).monospacedDigit() }
                     if let d = setup.detail { Text(d).foregroundStyle(Color.muted).fixedSize(horizontal: false, vertical: true) }
-                    if step == .signIn { Button(L("Show the Steam window")) { setup.showSteam() } }
-                    if step == .game {
-                        if setup.state.gameStarted { Button(L("Show downloads in Steam")) { setup.showDownloads() } }
-                        else if setup.questionShown { Button(L("Show the install question again")) { setup.askSteamToInstall() } }
-                    }
+                    if step == .signIn { Button(L("Show the Steam window")) { setup.showSignIn() } }
+                    if step == .game, setup.questionShown { Button(L("Show the install question again")) { setup.askSteamToInstall() } }
                 }
             }
         }
@@ -278,7 +291,7 @@ private struct ProblemView: View {
                 Text(text).fixedSize(horizontal: false, vertical: true)
                 switch problem {
                 case .steamForMac: Button(L("Quit Steam for Mac")) { SteamForMac.quit() }
-                case .stalled: Button(L("Show downloads in Steam")) { setup.showDownloads() }
+                case .stalled: Button(L("Restart the download")) { setup.restartDownload() }
                 case .failure: Button(L("Copy report")) { model.copyReport() }
                 case .rosetta, .diskMissing, .elsewhere: EmptyView()
                 }
@@ -290,7 +303,7 @@ private struct ProblemView: View {
         switch problem {
         case .rosetta: return L("The game needs Apple's Rosetta. Installing it means you accept Apple's software license agreement.")
         case .steamForMac: return L("Steam for Mac is open. If it uses the same account, it can cut this download off. Quit it first.")
-        case .stalled: return L("Steam has not downloaded anything for 5 minutes. Check your connection and free space, and see whether the download is paused in Steam.")
+        case .stalled: return L("Steam has not downloaded anything for 5 minutes. Check your connection and free space, then restart the download. Nothing is lost.")
         case let .diskMissing(name): return L("The game is on the disk %@, which is not connected. Connect it, then try again.", name)
         case let .elsewhere(folder): return L("Steam is installing the game in %@, where this app cannot use it. Uninstall it there in Steam, then install it again in the folder Steam suggests.", folder)
         case let .failure(f, free):

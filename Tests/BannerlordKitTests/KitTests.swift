@@ -201,11 +201,12 @@ import Testing
             try? FileManager.default.removeItem(at: calls); let p = try start(); while p.isRunning { try await Task.sleep(for: .milliseconds(20)) }
             for _ in 0..<100 { if let t = try? String(contentsOf: calls, encoding: .utf8), t.contains("steam.exe") { return t }; try await Task.sleep(for: .milliseconds(20)) }; return ""
         }
-        #expect(try await run(engine.beginDownload).contains("-no-cef-sandbox")); var state = SetupState.read(s.paths); #expect(state.gameRequested); #expect(!state.gameStarted)
+        #expect(try await run { try engine.beginDownload() }.contains("-no-cef-sandbox -silent"));      // silent: only the sign-in shows
+        var state = SetupState.read(s.paths); #expect(state.gameRequested); #expect(!state.gameStarted)
         let ours = try String(contentsOf: s.paths.manifest, encoding: .utf8); #expect(ours.contains("\"installdir\"\t\t\"Mount & Blade II Bannerlord\"")); #expect(ours.contains("\"StateFlags\"\t\t\"1026\""))
         #expect(try await run(engine.installGame).contains("steam://install/261550")); #expect(!FileManager.default.fileExists(atPath: s.paths.manifest.path))
         let steams = ours.replacingOccurrences(of: "1026", with: "1042").replacingOccurrences(of: "}", with: "\t\"buildid\"\t\t\"0\"\n}"); try write(steams, s.paths.manifest)
-        _ = try await run(engine.beginDownload); _ = try await run(engine.installGame); #expect(try String(contentsOf: s.paths.manifest, encoding: .utf8) == steams); state = SetupState.read(s.paths); #expect(state.gameStarted)
+        _ = try await run { try engine.beginDownload() }; _ = try await run { try engine.beginDownload(again: true) }; _ = try await run(engine.installGame); #expect(try String(contentsOf: s.paths.manifest, encoding: .utf8) == steams); state = SetupState.read(s.paths); #expect(state.gameStarted)
     }
     @Test func aMissingDiskIsNamed() {
         #expect(Paths(home: URL(fileURLWithPath: "/Volumes/No Such Disk 9/BannerlordML")).missingDisk == "No Such Disk 9"); #expect(Paths(home: URL(fileURLWithPath: "/Users/x/BannerlordML")).missingDisk == nil)

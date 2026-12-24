@@ -2,7 +2,8 @@
 # Runs Steam and Bannerlord inside the environment setup.sh built.
 #   launch EXE [ARG..]  start the game (blocks until it quits)
 #   steam [URL]         open Steam with its window, optionally on a steam:// address (game closed)
-#   begin               open Steam with Bannerlord already on its list, so the download starts by itself after the sign-in
+#   begin [again]       open Steam with Bannerlord already on its list: it only shows its sign-in, then downloads out of sight.
+#                       again: close Steam first, for a download that got stuck
 #   install             have Steam ask whether to install Bannerlord (signed in)
 #   update | verify     show Steam's downloads, or have it check every game file
 #   status              machine-readable state
@@ -59,6 +60,13 @@ request_game() {
   printf '"AppState"\n{\n\t"appid"\t\t"%s"\n\t"Universe"\t\t"1"\n\t"name"\t\t"%s"\n\t"StateFlags"\t\t"1026"\n\t"installdir"\t\t"%s"\n}\n' \
     "$APPID" "Mount & Blade II: Bannerlord" "${GAME:t}" > "$MANIFEST.new" && mv -f "$MANIFEST.new" "$MANIFEST"
 }
+quit_steam() {  # asked nicely, Steam notes how far a download got. In game mode it does not listen.
+  if [ "$(mode)" = window ] && steam_running; then
+    ( cd "$STEAM"; wine steam.exe -shutdown >/dev/null 2>&1 ) || true
+    for i in {1..20}; do steam_running || break; sleep 0.5; done
+  fi
+  stop_wine
+}
 request_ignored() { [ -f "$MANIFEST" ] && ! grep -q '"buildid"' "$MANIFEST"; }
 
 game_mode() {  # Never through xcrun: on a Mac without Xcode it asks to install the command line tools, over the game
@@ -111,15 +119,15 @@ case "${1:-}" in
   verify)  game_running && exit 10; start_steam window "steam://validate/$APPID" ;;
   begin)
     game_running && exit 10
-    if steam_running && [ "$(mode)" != window ]; then stop_wine || exit 14; fi
+    if [ "${2:-}" = again ] || { steam_running && [ "$(mode)" != window ]; }; then quit_steam || exit 14; fi
     if ! steam_running || ! signed_in; then request_game; fi      # Steam reads its records at the sign-in, later ones go unseen
-    start_steam window ;;
+    if steam_running; then start_steam window; else start_steam window -silent; fi ;;
   install)
     game_running && exit 10
     if request_ignored; then stop_wine || exit 14; rm -f "$MANIFEST"; fi      # or Steam believes the game is there and does not ask
     start_steam window "steam://install/$APPID" ;;
   close)   wine taskkill /f /im Bannerlord.BLSE.Standalone.exe /im Bannerlord.exe >/dev/null 2>&1 || true ;;   # one call: a second one would start while the first one's end stops the server, and hang
-  stop)    game_running && exit 10; stop_wine ;;
+  stop)    game_running && exit 10; quit_steam ;;
   status)
     steam_running && echo "steam=$(mode)" || echo "steam=off"
     signed_in && echo "account=yes" || echo "account=no"

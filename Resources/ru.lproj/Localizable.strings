@@ -375,7 +375,7 @@
 "Steam is preparing the download" = "Steam готовит загрузку";
 "%@ per second" = "%@ в секунду";
 "%1$@ per second, about %2$@ left" = "%1$@ в секунду, осталось примерно %2$@";
-"Steam is downloading the game. Keep your Mac plugged in and its lid open." = "Steam скачивает игру. Не отключайте Mac от питания и не закрывайте крышку.";
+"Steam downloads the game in the background. Keep your Mac plugged in and its lid open." = "Steam скачивает игру в фоновом режиме. Оставьте Mac подключённым к питанию и не закрывайте крышку.";
 "Press Install in the Steam window" = "Нажмите «Установить» в окне Steam";
 "Press Install in the Steam window and keep the folder it suggests. No Install button? Then this account may not own Bannerlord." = "Нажмите «Установить» в окне Steam и оставьте предложенную папку. Нет такой кнопки? Возможно, на этом аккаунте нет Bannerlord.";
 "Checking this Mac" = "Проверка этого Mac";
@@ -407,7 +407,8 @@
 "Quit Steam for Mac" = "Завершить Steam для Mac";
 "The game needs Apple's Rosetta. Installing it means you accept Apple's software license agreement." = "Игре нужна Rosetta от Apple. Устанавливая ее, вы принимаете лицензионное соглашение Apple на это программное обеспечение.";
 "Steam for Mac is open. If it uses the same account, it can cut this download off. Quit it first." = "Открыт Steam для Mac. Если в нем тот же аккаунт, он может прервать эту загрузку. Сначала завершите его.";
-"Steam has not downloaded anything for 5 minutes. Check your connection and free space, and see whether the download is paused in Steam." = "Steam ничего не скачивал уже 5 минут. Проверьте подключение к интернету и свободное место, а также не приостановлена ли загрузка в Steam.";
+"Steam has not downloaded anything for 5 minutes. Check your connection and free space, then restart the download. Nothing is lost." = "Steam ничего не скачивал уже 5 минут. Проверьте подключение к интернету и свободное место, затем возобновите загрузку. Уже скачанное не пропадёт.";
+"Restart the download" = "Возобновить загрузку";
 "The game is on the disk %@, which is not connected. Connect it, then try again." = "Игра находится на диске %@, а он не подключён. Подключите его и попробуйте снова.";
 "Steam is installing the game in %@, where this app cannot use it. Uninstall it there in Steam, then install it again in the folder Steam suggests." = "Steam устанавливает игру в %@, где приложение не может её использовать. Удалите её оттуда в Steam, а затем установите снова в папку, которую предлагает Steam.";
 "The download stopped. Check your connection and try again; it continues where it left off." = "Загрузка остановилась. Проверьте подключение к интернету и повторите попытку. Загрузка продолжится с того же места.";

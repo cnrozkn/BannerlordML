@@ -375,7 +375,7 @@
 "Steam is preparing the download" = "Steamがダウンロードを準備しています";
 "%@ per second" = "毎秒%@";
 "%1$@ per second, about %2$@ left" = "毎秒%1$@、残り約%2$@";
-"Steam is downloading the game. Keep your Mac plugged in and its lid open." = "Steamがゲームをダウンロードしています。Macは電源に接続し、ふたを開けたままにしてください。";
+"Steam downloads the game in the background. Keep your Mac plugged in and its lid open." = "Steamがバックグラウンドでゲームをダウンロードしています。Macを電源につなぎ、開いたままにしてください。";
 "Press Install in the Steam window" = "Steamのウインドウで「インストール」を押してください";
 "Press Install in the Steam window and keep the folder it suggests. No Install button? Then this account may not own Bannerlord." = "Steamのウインドウで「インストール」を押し、表示されたフォルダはそのままにしてください。ボタンがない場合、このアカウントはBannerlordを持っていない可能性があります。";
 "Checking this Mac" = "このMacを確認中";
@@ -407,7 +407,8 @@
 "Quit Steam for Mac" = "Mac版Steamを終了";
 "The game needs Apple's Rosetta. Installing it means you accept Apple's software license agreement." = "このゲームにはAppleのRosettaが必要です。インストールすると、Appleのソフトウェア使用許諾契約に同意したことになります。";
 "Steam for Mac is open. If it uses the same account, it can cut this download off. Quit it first." = "Mac版Steamが開いています。同じアカウントを使っていると、このダウンロードが中断されることがあります。先に終了してください。";
-"Steam has not downloaded anything for 5 minutes. Check your connection and free space, and see whether the download is paused in Steam." = "Steamは5分間何もダウンロードしていません。インターネット接続と空き容量を確認し、Steamでダウンロードが一時停止されていないか確認してください。";
+"Steam has not downloaded anything for 5 minutes. Check your connection and free space, then restart the download. Nothing is lost." = "Steamは5分間何もダウンロードしていません。インターネット接続と空き容量を確認してから、ダウンロードを再開してください。ダウンロード済みの分は失われません。";
+"Restart the download" = "ダウンロードを再開";
 "The game is on the disk %@, which is not connected. Connect it, then try again." = "ゲームはディスク「%@」にありますが、接続されていません。接続してからもう一度お試しください。";
 "Steam is installing the game in %@, where this app cannot use it. Uninstall it there in Steam, then install it again in the folder Steam suggests." = "Steamがゲームを%@にインストールしていますが、このアプリはその場所のゲームを使えません。Steamでそこからアンインストールし、Steamが提案するフォルダにもう一度インストールしてください。";
 "The download stopped. Check your connection and try again; it continues where it left off." = "ダウンロードが止まりました。インターネット接続を確認して、やり直してください。中断したところから再開します。";

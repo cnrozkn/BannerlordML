@@ -307,6 +307,7 @@ final class AppModel {
     }
 
     func openSteam(item: String? = nil) { steam { try engine.showSteam(item: item) } }
+    func openWorkshop() { steam { try engine.showWorkshop() } }
     func openDownloads() { steam { try engine.showDownloads() } }
     func quitSteam() { steam { try engine.quitSteam() } }
     func verifyGame() { steam { try engine.verifyGame() } }

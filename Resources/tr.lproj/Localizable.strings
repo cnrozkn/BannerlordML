@@ -375,7 +375,7 @@
 "Steam is preparing the download" = "Steam indirmeyi hazırlıyor";
 "%@ per second" = "Saniyede %@";
 "%1$@ per second, about %2$@ left" = "Saniyede %1$@, yaklaşık %2$@ kaldı";
-"Steam is downloading the game. Keep your Mac plugged in and its lid open." = "Steam oyunu indiriyor. Mac'in prize takılı, kapağı açık kalsın.";
+"Steam downloads the game in the background. Keep your Mac plugged in and its lid open." = "Steam oyunu arka planda indiriyor. Mac'in prize takılı, kapağı açık kalsın.";
 "Press Install in the Steam window" = "Steam penceresinde Yükle'ye bas";
 "Press Install in the Steam window and keep the folder it suggests. No Install button? Then this account may not own Bannerlord." = "Steam penceresinde Yükle'ye bas ve önerdiği klasörü değiştirme. Yükle düğmesi yok mu? O zaman bu hesapta Bannerlord olmayabilir.";
 "Checking this Mac" = "Bu Mac kontrol ediliyor";
@@ -407,7 +407,8 @@
 "Quit Steam for Mac" = "Mac için Steam'i Kapat";
 "The game needs Apple's Rosetta. Installing it means you accept Apple's software license agreement." = "Oyun Apple'ın Rosetta'sına ihtiyaç duyar. Kurmak, Apple'ın yazılım lisans sözleşmesini kabul etmek demektir.";
 "Steam for Mac is open. If it uses the same account, it can cut this download off. Quit it first." = "Mac için Steam açık. Aynı hesabı kullanıyorsa bu indirmeyi kesebilir. Önce onu kapat.";
-"Steam has not downloaded anything for 5 minutes. Check your connection and free space, and see whether the download is paused in Steam." = "Steam 5 dakikadır bir şey indirmedi. Bağlantını ve boş alanı kontrol et, indirme Steam'de duraklatılmış mı bak.";
+"Steam has not downloaded anything for 5 minutes. Check your connection and free space, then restart the download. Nothing is lost." = "Steam 5 dakikadır bir şey indirmedi. Bağlantını ve boş alanı kontrol et, sonra indirmeyi yeniden başlat. İnenler kaybolmaz.";
+"Restart the download" = "İndirmeyi Yeniden Başlat";
 "The game is on the disk %@, which is not connected. Connect it, then try again." = "Oyun %@ diskinde, ama disk bağlı değil. Bağla, sonra yeniden dene.";
 "Steam is installing the game in %@, where this app cannot use it. Uninstall it there in Steam, then install it again in the folder Steam suggests." = "Steam oyunu %@ klasörüne kuruyor; bu uygulama onu orada kullanamaz. Steam'de oradan kaldır, sonra Steam'in önerdiği klasöre yeniden kur.";
 "The download stopped. Check your connection and try again; it continues where it left off." = "İndirme durdu. Bağlantını kontrol edip yeniden dene; kaldığı yerden sürer.";
