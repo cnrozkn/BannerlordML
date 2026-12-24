@@ -2,7 +2,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "BannerlordMac",
+    name: "BannerlordML",
     platforms: [.macOS(.v14)],
     targets: [
         .target(name: "BannerlordKit", swiftSettings: [.swiftLanguageMode(.v5)]),

@@ -21,14 +21,9 @@ public struct ProfileStore: Codable, Sendable {
     public static func load(_ paths: Paths, defaultName: String) -> ProfileStore {
         if let data = try? Data(contentsOf: paths.profilesFile),
            let store = try? JSONDecoder().decode(ProfileStore.self, from: data), !store.profiles.isEmpty { return store }
-        let old = legacyList(paths), installed = Set(Library.scan(paths).mods.map(\.id))
-        return ProfileStore(first: Profile(name: defaultName, enabled: old.isEmpty ? ModInfo.libraries.filter(installed.contains) : old))
-    }
-
-    /// The hand-kept list from before there was an app.
-    static func legacyList(_ paths: Paths) -> [String] {
-        ((try? String(contentsOf: paths.legacyModList, encoding: .utf8)) ?? "").split(whereSeparator: \.isNewline)
-            .map { $0.prefix { $0 != "#" }.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        // A new setup starts with the libraries on, so any mod turned on later just works.
+        let installed = Set(Library.scan(paths).mods.map(\.id))
+        return ProfileStore(first: Profile(name: defaultName, enabled: ModInfo.libraries.filter(installed.contains)))
     }
 
     public func save(_ paths: Paths) throws {

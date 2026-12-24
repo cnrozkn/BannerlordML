@@ -170,7 +170,7 @@ final class AppModel {
     /// Follows the game: started here, or already running when the app opened.
     func watch() async {
         var tick = 0
-        // `open -a Bannerlord --args -play mods` starts the game straight away.
+        // `open -a BannerlordML --args -play mods` starts the game straight away.
         if setup.isReady, let how = UserDefaults.standard.string(forKey: "play"), !Engine.isGameRunning() { launch(withMods: how != "plain") }
         while !Task.isCancelled {
             let running = await Task.detached { Engine.isGameRunning() }.value

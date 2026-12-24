@@ -82,6 +82,10 @@ struct SettingsView: View {
                 row(T("Kayıt yedekleri", "Save backups"), model.paths.saveBackups); row(T("Açılış günlüğü", "Launch log"), model.paths.logFile, T("Günlüğü göster", "Show log"))
             }
             Section(T("Oyun", "Game")) { LabeledContent(T("Sürüm", "Version"), value: model.library.gameVersion?.short ?? "?"); LabeledContent("BLSE", value: FileManager.default.fileExists(atPath: model.paths.blse.path) ? T("Kurulu", "Installed") : T("Yok", "Missing")) }
+            Section(T("Hakkında", "About")) {
+                LabeledContent("BannerlordML", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?")
+                Text(T("Bağımsız bir hayran projesidir. TaleWorlds Entertainment ile bağlantısı yoktur. Mount & Blade ve Bannerlord onların markasıdır.", "An independent fan project, not affiliated with TaleWorlds Entertainment. Mount & Blade and Bannerlord are their trademarks.")).font(.callout).foregroundStyle(.secondary)
+            }
         }.formStyle(.grouped).navigationTitle(T("Ayarlar", "Settings"))
     }
     private func row(_ name: String, _ url: URL, _ button: String? = nil) -> some View {

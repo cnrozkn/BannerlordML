@@ -12,7 +12,7 @@ public struct Paths: Sendable {
 
     public static var standard: Paths {
         Paths(home: ProcessInfo.processInfo.environment["APP_HOME"].map { URL(fileURLWithPath: $0) }
-              ?? FileManager.default.homeDirectoryForCurrentUser.appending(path: "Library/Application Support/bannerlord-mac"))
+              ?? FileManager.default.homeDirectoryForCurrentUser.appending(path: "Library/Application Support/BannerlordML"))
     }
 
     public static let appID = "261550"
@@ -32,7 +32,6 @@ public struct Paths: Sendable {
     public var gameLogs: URL { driveC.appending(path: "ProgramData/Mount and Blade II Bannerlord/logs") }
     public var profilesFile: URL { home.appending(path: "profiles.json") }
     public var saveBackups: URL { home.appending(path: "save-backups") }
-    public var legacyModList: URL { home.appending(path: "modlar.txt") }
     public var blse: URL { gameBin.appending(path: "Bannerlord.BLSE.Standalone.exe") }
 
     /// `drive_c/...` as the game sees it: `C:\\...`

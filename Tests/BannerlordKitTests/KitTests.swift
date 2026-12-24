@@ -61,12 +61,11 @@ import Testing
 }
 
 @Suite struct ProfilesTests {
-    @Test func importsOldListOnceThenPersists() throws {
-        let s = Sandbox(); try FileManager.default.createDirectory(at: s.paths.home, withIntermediateDirectories: true)
-        try "# note\nAlpha\nBeta  # why\n# Off\n\n".write(to: s.paths.legacyModList, atomically: true, encoding: .utf8)
-        var store = ProfileStore.load(s.paths, defaultName: "Main"); #expect(store.active.enabled == ["Alpha", "Beta"])
-        store.add(name: "Trial", copying: true); store.active.enabled.removeAll { $0 == "Beta" }; try store.save(s.paths)
-        var again = ProfileStore.load(s.paths, defaultName: "x"); #expect(again.active.name == "Trial"); #expect(again.active.enabled == ["Alpha"]); #expect(again.profiles[0].enabled == ["Alpha", "Beta"])
+    @Test func changesPersist() throws {
+        let s = Sandbox(); for id in ModInfo.libraries + ["Beta"] { s.module(id, in: s.paths.modules) }
+        var store = ProfileStore.load(s.paths, defaultName: "Main"); #expect(store.active.enabled == ModInfo.libraries)
+        store.active.enabled.append("Beta"); store.add(name: "Trial", copying: true); store.active.enabled.removeAll { $0 == "Beta" }; try store.save(s.paths)
+        var again = ProfileStore.load(s.paths, defaultName: "x"); #expect(again.active.name == "Trial"); #expect(again.active.enabled == ModInfo.libraries); #expect(again.profiles[0].enabled.contains("Beta"))
         again.removeActive(); #expect(again.active.name == "Main"); again.removeActive(); #expect(again.profiles.count == 1)
     }
 }
@@ -163,10 +162,6 @@ import Testing
         try write("x\n[1] Downloading update (1.000 of?) \n", log); #expect(SetupState.steamUpdate(s.paths) == nil)
         try write("[2026-12-24 02:36:58] Verification complete\n", log); #expect(SetupState.steamUpdate(s.paths) == nil)
     }
-    @Test func newProfileStartsWithTheLibraries() {
-        let s = Sandbox(); for id in ModInfo.libraries { s.module(id, in: s.paths.modules) }; s.module("Extra", in: s.paths.modules)
-        #expect(ProfileStore.load(s.paths, defaultName: "Main").active.enabled == ModInfo.libraries)
-    }
     @Test func signInFollowsTheLastLine() throws {
         let s = Sandbox(), log = s.paths.steam.appending(path: "logs/connection_log.txt")
         try write("[1] [Logging On, 4, 3] x\n[2] [Logged On, 4, 3] ok\n[3] CClientJob: cached\n", log); #expect(SetupState.read(s.paths).signedIn)
@@ -188,7 +183,7 @@ import Testing
 /// Runs only on a Mac that has the game: `BANNERLORD_LIVE=1 swift test`. Reads, never writes.
 @Suite(.enabled(if: ProcessInfo.processInfo.environment["BANNERLORD_LIVE"] == "1")) struct Live {
     @Test func realFolder() {
-        let paths = Paths.standard, lib = Library.scan(paths), on = ProfileStore.legacyList(paths), plan = LoadPlan.make(library: lib, enabled: on)
+        let paths = Paths.standard, lib = Library.scan(paths), on = ProfileStore.load(paths, defaultName: "Main").active.enabled, plan = LoadPlan.make(library: lib, enabled: on)
         print("LIVE mods", lib.mods.count, "game", lib.gameVersion?.short ?? "?"); print("LIVE order", plan.order.joined(separator: " "))
         for (id, i) in plan.issues.sorted(by: { $0.key < $1.key }) { print("LIVE issue", id, i) }
         for s in SaveFile.all(paths) { let c = s.compare(library: lib, enabled: on); print("LIVE save", s.title, s.level ?? 0, s.gameVersion, "missing", c.missing.count, "off", c.off, "extra", c.extra.count, "old", c.olderGame) }

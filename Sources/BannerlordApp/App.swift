@@ -11,7 +11,7 @@ extension Color { static let bronze = Color(red: 0.70, green: 0.42, blue: 0.16) 
 struct BannerlordApp: App {
     @State private var model = AppModel()
     var body: some Scene {
-        Window("Bannerlord", id: "main") {
+        Window("BannerlordML", id: "main") {
             Group { if model.setup.isReady { MainView() } else { SetupView(setup: model.setup) } }
                 .environment(model).tint(.bronze).frame(minWidth: 820, minHeight: 520)
                 .task { await model.watch() }

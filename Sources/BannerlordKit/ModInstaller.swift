@@ -18,7 +18,7 @@ public struct ModInstaller: Sendable {
 
     public func install(_ archive: URL) throws -> [Installed] {
         let fm = FileManager.default
-        let temp = fm.temporaryDirectory.appending(path: "bannerlord-mac-" + UUID().uuidString)
+        let temp = fm.temporaryDirectory.appending(path: "bannerlordml-" + UUID().uuidString)
         try fm.createDirectory(at: temp, withIntermediateDirectories: true)
         defer { try? fm.removeItem(at: temp) }
 
