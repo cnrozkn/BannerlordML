@@ -18,7 +18,7 @@ English · [Türkçe](README.tr.md)
 
 Bannerlord has no Mac version, and Steam on a Mac will not install it. BannerlordML sets up everything the Windows game needs, has Steam download it with your own account, and manages your mods. One app, one Install button.
 
-> **Not released yet.** It works on the Mac it was written on. A complete setup on a clean Mac, including the 65 GB game download, has not been tested yet.
+> **Not released yet.** A complete setup from nothing, including the 65 GB game download, works on the Mac it was written on (M4, macOS 27). No other Mac has been tested yet.
 
 ## What it does
 

@@ -18,7 +18,7 @@
 
 Bannerlord'un Mac sürümü yok, Mac'teki Steam de onu kurmuyor. BannerlordML, Windows oyununun ihtiyaç duyduğu her şeyi hazırlar, oyunu kendi hesabınla Steam'e indirtir ve modlarını yönetir. Tek uygulama, tek Kur düğmesi.
 
-> **Henüz yayımlanmadı.** Yazıldığı Mac'te çalışıyor. 65 GB'lık oyun indirmesi dahil baştan sona kurulum, temiz bir Mac'te henüz denenmedi.
+> **Henüz yayımlanmadı.** 65 GB'lık oyun indirmesi dahil sıfırdan kurulum, yazıldığı Mac'te (M4, macOS 27) çalışıyor. Başka bir Mac'te henüz denenmedi.
 
 ## Ne yapar
 
