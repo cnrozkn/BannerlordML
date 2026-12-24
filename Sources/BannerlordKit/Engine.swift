@@ -114,7 +114,8 @@ public struct Engine: Sendable {
         guard let file = try? FileHandle(forReadingFrom: paths.logFile), let head = try? file.read(upToCount: 65_536) else { return nil }
         let end = (try? file.seekToEnd()) ?? 0; try? file.seek(toOffset: max(UInt64(head.count), end > 65_536 ? end - 65_536 : 0))
         let data = head + ((try? file.readToEnd()) ?? Data())
-        return String(decoding: data, as: UTF8.self).split(separator: "\n").reversed().lazy.filter { $0.hasPrefix("@") }.compactMap { Step(rawValue: String($0.dropFirst())) }.first
+        // Not split(separator: "\n"): the game ends its lines the Windows way, and Swift takes "\r\n" for one other character
+        return String(decoding: data, as: UTF8.self).split(whereSeparator: \.isNewline).reversed().lazy.filter { $0.hasPrefix("@") }.compactMap { Step(rawValue: String($0.dropFirst())) }.first
     }
 
     /// True once the newest game log, written after `start`, shows the main menu.

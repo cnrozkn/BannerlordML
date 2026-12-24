@@ -336,6 +336,7 @@ import Testing
         let s = Sandbox(); try FileManager.default.createDirectory(at: s.paths.logFile.deletingLastPathComponent(), withIntermediateDirectories: true); let e = Engine(paths: s.paths, script: s.root)
         try ("@prepare\n@game-start\n" + frames(0, 900, ms: 16).joined(separator: "\n")).write(to: s.paths.logFile, atomically: true, encoding: .utf8); #expect(e.lastStep() == .gameStart)
         let f = try FileHandle(forWritingTo: s.paths.logFile); try f.seekToEnd(); try f.write(contentsOf: Data("\n@game-end\n".utf8)); #expect(e.lastStep() == .gameEnd)
+        try "@game-start\nUnhandled Exception:\r\n  at X\r\n@game-end\n".write(to: s.paths.logFile, atomically: true, encoding: .utf8); #expect(e.lastStep() == .gameEnd)      // a crash ends its lines the Windows way
     }
     @Test func saveNamesReachTheGameWhole() throws {
         let s = Sandbox(); s.save("save001.sav", modules: "Native"); s.save("my save.sav", modules: "Native"); let e = Engine(paths: s.paths, script: s.root), plan = LoadPlan.make(library: Library.scan(s.paths), enabled: [])

@@ -27,7 +27,7 @@ public struct ModInstaller: Sendable {
             try fm.copyItem(at: archive, to: temp.appending(path: archive.lastPathComponent))
         } else {
             let names = try run("/usr/bin/bsdtar", ["-tf", archive.path])
-            guard !names.split(separator: "\n").contains(where: { $0.hasPrefix("/") || $0.split(whereSeparator: { "/\\".contains($0) }).contains("..") })
+            guard !names.split(whereSeparator: \.isNewline).contains(where: { $0.hasPrefix("/") || $0.split(whereSeparator: { "/\\".contains($0) }).contains("..") })
             else { throw Failure.unsafeArchive }
             _ = try run("/usr/bin/bsdtar", ["-xf", archive.path, "-C", temp.path])
         }
