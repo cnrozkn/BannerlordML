@@ -15,7 +15,22 @@ server_running() { pgrep -f "$RUNTIME/.*bin/wineserver" >/dev/null 2>&1; }
 # Not anchored to the line start: in some languages (Turkish) the heading runs into the first row.
 steam_running()  { server_running && wine tasklist 2>/dev/null | LC_ALL=C grep -qiE 'steam\.exe +[0-9]'; }
 game_running()   { pgrep -f 'Win64_Shipping_Client.(Bannerlord(\.BLSE\.[A-Za-z]+)?|TaleWorlds\.MountAndBlade\.Launcher)\.exe' >/dev/null 2>&1; }
-stop_wine()      { server_running || return 0; wineserver -k 2>/dev/null || true; for i in {1..20}; do server_running || return 0; sleep 0.5; done; return 1; }
+# Programs of this environment that outlived its server. They never end by themselves and keep the processor busy.
+# ps shows the same C:\ paths for every Wine setup, so they are told apart by the server folder they have open.
+leftovers() {
+  local id all; id=$(printf 'server-%x-%x' $(stat -f '%d %i' "$WINEPREFIX" 2>/dev/null)); all=$(pgrep -u $UID -f '\.exe' | paste -sd, -)
+  [ -n "$all" ] || return 0
+  lsof -n -P -w -Fpn -p "$all" 2>/dev/null | awk -v id="/$id/" '/^p/ {p=substr($0,2)} /^n/ && index($0,id) && !seen[p]++ {print p}'
+}
+stop_wine() {
+  local i p
+  if server_running; then
+    wineserver -k 2>/dev/null || true
+    for i in {1..20}; do server_running || break; sleep 0.5; done
+    if server_running; then return 1; fi
+  fi
+  p=(${(f)"$(leftovers)"}); [ ${#p} -eq 0 ] || kill -KILL $p 2>/dev/null || true
+}
 
 # A Wine program only joins a running server that uses the same sync mode, so follow the one Steam was started with.
 if server_running && [ "$(cat "$RUN/steam-mode" 2>/dev/null)" = game ]; then export WINEMSYNC=1; else export WINEMSYNC=0; fi

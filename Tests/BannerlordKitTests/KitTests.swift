@@ -219,6 +219,19 @@ import Testing
         guard case let .running(p?) = GameUpdate.read(s.paths) else { Issue.record("no progress"); return }; #expect((0.35...0.5).contains(p)); #expect(SetupState.read(s.paths).game)
         try manifest(1026, stage: 10, s); #expect(GameUpdate.read(s.paths) == .none); #expect(!SetupState.read(s.paths).game)   // still the first download
     }
+    /// An environment is current only when both halves are: Wine with its graphics layer, and the Windows folder made from it.
+    @Test func halfUpdatedEnvironmentIsOutdated() async throws {
+        let s = Sandbox(), resources = URL(filePath: #filePath).appending(path: "../../../Resources").standardizedFileURL, script = resources.appending(path: "setup.sh")
+        let text = try String(contentsOf: resources.appending(path: "components.sh"), encoding: .utf8)
+        func pinned(_ name: String) throws -> String { String(try #require(try Regex("(?m)^\(name)=\"([^\"]+)\"").firstMatch(in: text)?.output[1].substring)) }
+        func put(_ text: String, _ path: String) throws { let f = s.paths.home.appending(path: path); try FileManager.default.createDirectory(at: f.deletingLastPathComponent(), withIntermediateDirectories: true); try text.write(to: f, atomically: true, encoding: .utf8) }
+        func outdated() async throws -> Bool { for try await e in SetupRunner(paths: s.paths, script: script).run("outdated") where e == .outdated { return true }; return false }
+        let now = try pinned("RUNTIME_VERSION") + "+dxmt-" + pinned("DXMT_VERSION") + "\n"
+        for f in ["runtime/lib/wine/x86_64-windows/d3d11.dll", "prefix/drive_c/windows/system32/d3d11.dll", "prefix/drive_c/windows/syswow64/kernel32.dll", "prefix/system.reg"] { try put("x", f) }
+        try put("older", "runtime/.version"); try put("older", "prefix/.version"); #expect(try await outdated())
+        try put(now, "runtime/.version"); #expect(try await outdated())   // stopped halfway
+        try put(now, "prefix/.version"); #expect(try await !outdated())
+    }
     @Test func modsToWatchAfterAnUpdate() {
         let s = Sandbox(); s.module("Old", in: s.paths.modules, deps: ["Native"], native: "v1.5.7"); s.module("Ready", in: s.paths.modules, deps: ["Native"], native: "v1.5.7", dlls: ["Ready.1.5.8.dll"]); s.module("Silent", in: s.paths.modules); s.module("Bannerlord.Harmony", in: s.paths.modules)
         #expect(LoadPlan.unconfirmed(Library.scan(s.paths).mods, game: ModVersion("v1.5.8")!).map(\.id) == ["Old", "Silent"])

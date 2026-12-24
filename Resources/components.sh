@@ -2,9 +2,9 @@
 RUNTIME_VERSION="wine10.0-0.6.11"   # Wine 10.0 (Sikarugir build), LGPL-2.1+
 RUNTIME_URL="https://github.com/HorrorPills/tf2mt/releases/download/v0.1.0/tf2mt-runtime-wine10.0-0.6.11.tar.xz"
 RUNTIME_SHA256="dab53cd358deb93aae42106a847f1b8a721312394910134c08f88331aa9b2100"
-DXMT_VERSION="9839e55"              # unmodified CI build of github.com/3Shain/dxmt, LGPL-2.1
-DXMT_URL="https://github.com/HorrorPills/skyrimmt/releases/download/v1.0.3/dxmt-9839e55-builtin.tar.gz"
-DXMT_SHA256="7ff75df79158e656862295a0d6a2258642f12c39e9c67b097a1ef909952c5622"
+DXMT_VERSION="0.81"                 # official release, LGPL-2.1
+DXMT_URL="https://github.com/3Shain/dxmt/releases/download/v0.81/dxmt-v0.81.tar.gz"
+DXMT_SHA256="476e59eccd974c3dc74510ea8a9d8d923684414ff1a67c3c76d919cc05eccbe3"
 STEAM_URL="https://cdn.cloudflare.steamstatic.com/client/installer/SteamSetup.exe"   # Valve updates it in place: not pinned
 
 # Mod support: the loader and the libraries most mods need. ID|URL|SHA256

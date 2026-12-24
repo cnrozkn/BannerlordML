@@ -5,7 +5,7 @@ This repository contains none of the software below. The app downloads it during
 | Component | Version | Licence | Source |
 |---|---|---|---|
 | Wine (Sikarugir build), in the tf2mt runtime with MoltenVK, DXVK and Wine Mono | 10.0, runtime 0.6.11 | LGPL-2.1-or-later (Wine); see the runtime's own `THIRD_PARTY.md` for the rest | [WineHQ](https://gitlab.winehq.org/wine/wine), [Sikarugir](https://github.com/Sikarugir-App), [tf2mt](https://github.com/HorrorPills/tf2mt) |
-| DXMT | `9839e55`, unmodified CI build | LGPL-2.1 | [3Shain/dxmt](https://github.com/3Shain/dxmt/tree/9839e55f98d4aca103957ee4132d6395a325a9ed) |
+| DXMT | 0.81, the official release | LGPL-2.1 | [3Shain/dxmt](https://github.com/3Shain/dxmt/releases/tag/v0.81) |
 | Steam for Windows | current | Valve's Steam Subscriber Agreement | [Valve](https://store.steampowered.com/about/) |
 | BLSE | 1.7.5 | MIT | [BUTR/Bannerlord.BLSE](https://github.com/BUTR/Bannerlord.BLSE) |
 | Harmony | 2.4.3.251 | MIT | [BUTR/Bannerlord.Harmony](https://github.com/BUTR/Bannerlord.Harmony) |

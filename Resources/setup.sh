@@ -47,35 +47,50 @@ do_rosetta() {  # only after the person agreed to Apple's licence in the app
   echo "@step rosetta"; arch -x86_64 /usr/bin/true 2>/dev/null || softwareupdate --install-rosetta --agree-to-license >/dev/null 2>&1 || exit 34
 }
 
+clear_the_way() { if game_running || ! stop_wine; then exit 23; fi; }   # Steam may close, a running game never
+
 do_runtime() {
-  local want="$RUNTIME_VERSION+dxmt-$DXMT_VERSION" stage="$APP_HOME/runtime.new" dx
-  [ "$(cat "$RUNTIME/.version" 2>/dev/null)" = "$want" ] && { echo "@skip runtime"; return 0; }
+  local want="$RUNTIME_VERSION+dxmt-$DXMT_VERSION" stage="$APP_HOME/runtime.new" have dx a
+  have=$(cat "$RUNTIME/.version" 2>/dev/null || true)
+  [ "$have" = "$want" ] && { echo "@skip runtime"; return 0; }
+  [ "${have%%+*}" = "$RUNTIME_VERSION" ] && have=same       # only the graphics layer is new: no need to download Wine again
   echo "@step runtime"
-  fetch "$RUNTIME_URL" "$CACHE/${RUNTIME_URL:t}" "$RUNTIME_SHA256" || exit $?
+  [ "$have" = same ] || fetch "$RUNTIME_URL" "$CACHE/${RUNTIME_URL:t}" "$RUNTIME_SHA256" || exit $?
   fetch "$DXMT_URL" "$CACHE/${DXMT_URL:t}" "$DXMT_SHA256" || exit $?
   echo "@step unpack"
   rm -rf "$stage" "$stage.dx"; mkdir -p "$stage" "$stage.dx"
-  tar -xJf "$CACHE/${RUNTIME_URL:t}" -C "$stage" || exit 22
+  if [ "$have" = same ]; then cp -Rcp "$RUNTIME" "$stage/wine" || exit 22; else tar -xJf "$CACHE/${RUNTIME_URL:t}" -C "$stage" || exit 22; fi
   tar -xzf "$CACHE/${DXMT_URL:t}" -C "$stage.dx" || exit 22
   dx=$(print -r -- "$stage.dx"/*/x86_64-windows(N[1])); dx="${dx:h}"
   [ -x "$stage/wine/bin/wine" ] && [ -f "$dx/x86_64-unix/winemetal.so" ] || exit 22
   for a in x86_64-windows i386-windows x86_64-unix; do cp -f "$dx/$a/"* "$stage/wine/lib/wine/$a/"; done
   xattr -dr com.apple.quarantine "$stage/wine" 2>/dev/null || true
   print -r -- "$want" > "$stage/wine/.version"
-  stop_wine || exit 23
+  clear_the_way
   rm -rf "$RUNTIME"; mv "$stage/wine" "$RUNTIME"; rm -rf "$stage" "$stage.dx"
+  for a in "$CACHE"/dxmt-*(N); do [ "${a:t}" = "${DXMT_URL:t}" ] || rm -f "$a"; done
   tmutil addexclusion "$RUNTIME" 2>/dev/null || true
 }
 
-prefix_ready() { [ -f "$WINEPREFIX/system.reg" ] && [ -f "$WINEPREFIX/drive_c/windows/syswow64/kernel32.dll" ] && cmp -s "$RUNTIME/lib/wine/x86_64-windows/d3d11.dll" "$WINEPREFIX/drive_c/windows/system32/d3d11.dll"; }
+prefix_built() { [ -f "$WINEPREFIX/system.reg" ] && [ -f "$WINEPREFIX/drive_c/windows/syswow64/kernel32.dll" ] && cmp -s "$RUNTIME/lib/wine/x86_64-windows/d3d11.dll" "$WINEPREFIX/drive_c/windows/system32/d3d11.dll"; }
+prefix_ready() { prefix_built && cmp -s "$RUNTIME/.version" "$WINEPREFIX/.version"; }   # .version comes last, so a half-finished update is done again
+
+settle() {  # lets Wine finish writing. A program that stays open must not hold setup for ever
+  local w i; wineserver -w & w=$!
+  for i in {1..120}; do kill -0 $w 2>/dev/null || return 0; sleep 0.5; done
+  kill $w 2>/dev/null || true; stop_wine || true
+}
 
 do_prefix() {
   if ! prefix_ready; then
     echo "@step prefix"
-    rm -f "$WINEPREFIX/.update-timestamp"      # or an interrupted run counts as finished
-    wine wineboot -u >"$LOGS/prefix.log" 2>&1 || true; wineserver -w || true
-    prefix_ready || exit 40
-    wine winecfg /v win10 >>"$LOGS/prefix.log" 2>&1 || true; wineserver -w || true
+    clear_the_way
+    rm -f "$WINEPREFIX/.update-timestamp"      # makes Wine build or update the environment again
+    # --init, not -u: -u also starts what is set to start with Windows. That is Steam, and setup would wait for it to quit.
+    wine wineboot --init >"$LOGS/prefix.log" 2>&1 || true; settle
+    prefix_built || exit 40
+    wine winecfg /v win10 >>"$LOGS/prefix.log" 2>&1 || true; settle
+    cp -f "$RUNTIME/.version" "$WINEPREFIX/.version"
   else echo "@skip prefix"; fi
   # Wine points Documents and friends at the Mac's own folders. Real folders keep saves here, and need no permission.
   local u="$DOCS:h" d; u="${DOCS:h}"
@@ -99,6 +114,7 @@ record() { local f="$RUN/mod-support"; grep -v "^$1|" "$f" > "$f.new" 2>/dev/nul
 # 0 when a newer app brings a newer environment or newer mod support than what is installed
 is_outdated() {
   [ "$(cat "$RUNTIME/.version" 2>/dev/null)" = "$RUNTIME_VERSION+dxmt-$DXMT_VERSION" ] || return 0
+  [ ! -f "$WINEPREFIX/system.reg" ] || prefix_ready || return 0
   local url sum id; [ -s "$RUN/mod-support" ] || return 1
   IFS='|' read -r url sum <<< "$MOD_LOADER"; grep -q '^BLSE|' "$RUN/mod-support" && ! grep -qF "$url" "$RUN/mod-support" && return 0
   for line in "${MOD_LIBRARIES[@]}"; do IFS='|' read -r id url sum <<< "$line"; grep -q "^$id|" "$RUN/mod-support" && ! grep -qF "$url" "$RUN/mod-support" && return 0; done

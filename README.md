@@ -95,11 +95,11 @@ swift test
 
 | Problem | Cause | Fix |
 |---|---|---|
-| Black picture, sound works | Some DXMT builds do not draw the game; `331c552` did not on our M4 | Use DXMT `9839e55` |
-| The game exits at startup with DXMT 0.80 | It lacks `SwapDeviceContextState` | Use DXMT `9839e55` |
+| Black picture, sound works | Some DXMT builds do not draw the game; `331c552` did not on our M4 | Use DXMT 0.81 |
+| The game exits at startup with DXMT 0.80 | It lacks `SwapDeviceContextState` | Use DXMT 0.81 |
 | Every mod crashes at startup: `Could not load '0Harmony'` | Wine Mono does not find Harmony for BLSE ([#90](https://github.com/BUTR/Bannerlord.BLSE/issues/90), [#113](https://github.com/BUTR/Bannerlord.BLSE/issues/113), [#157](https://github.com/BUTR/Bannerlord.BLSE/issues/157)) | Set `MONO_PATH` to Harmony's `bin` folder |
 | `MethodAccessException` when a mod's screen opens | Mono ignores `IgnoresAccessChecksTo`, which UIExtenderEx 3 relies on ([#361](https://github.com/BUTR/Bannerlord.UIExtenderEx/pull/361)) | Turn off its compiled prefabs |
-| Loading a save can freeze | Dynamic resolution waits for GPU timers DXMT never completes ([found by bottled-bannerlord](https://github.com/allbutgold/bottled-bannerlord)) | Keep dynamic resolution off |
+| Loading a save can freeze | Dynamic resolution waits for GPU timers DXMT never completes, also in 0.81 ([found by bottled-bannerlord](https://github.com/allbutgold/bottled-bannerlord)) | Keep dynamic resolution off |
 | A still picture shakes | SMAA x2 shifts every other frame and the two are not blended | Use SMAA |
 | Steam's window has no text | Starting Wine through `nohup` drops `DYLD_*`, and Wine loses FreeType | Start Wine directly |
 
