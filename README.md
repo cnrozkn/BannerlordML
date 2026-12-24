@@ -57,7 +57,7 @@ If an update breaks a mod, turn it off or wait for its author. If it breaks the 
 
 ## Performance
 
-On the MacBook Air above, at 1920×1080 with 85 % resolution, we measured about 49 FPS on the campaign map, 58 in a field battle, and 42 in a siege with 160 soldiers on each side. Large sieges are limited by the processor, so fewer soldiers helps most.
+On the MacBook Air above, at 1920×1080 with 85 % resolution, we measured about 49 FPS on the campaign map, 58 in a field battle, and 42 in a siege with 160 soldiers on each side. Large sieges are limited by the processor, so fewer soldiers helps most. The first battle can stutter for about half a minute at its start.
 
 ## Known limits
 

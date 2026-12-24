@@ -54,7 +54,7 @@ Güncelleme bir modu bozarsa onu kapat ya da yazarını bekle. Oyunu Mac'te boza
 
 ## Performans
 
-Yukarıdaki MacBook Air'de, 1920×1080 ve %85 çözünürlükle ölçtüklerimiz: sefer haritasında yaklaşık 49, meydan savaşında 58, iki tarafta 160'ar askerli kuşatmada 42 FPS. Büyük kuşatmalarda sınır işlemcidir; en çok asker sayısını düşürmek işe yarar.
+Yukarıdaki MacBook Air'de, 1920×1080 ve %85 çözünürlükle ölçtüklerimiz: sefer haritasında yaklaşık 49, meydan savaşında 58, iki tarafta 160'ar askerli kuşatmada 42 FPS. Büyük kuşatmalarda sınır işlemcidir; en çok asker sayısını düşürmek işe yarar. İlk savaş, başındaki yarım dakikada takılabilir.
 
 ## Bilinen sınırlar
 
