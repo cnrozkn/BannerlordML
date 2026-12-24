@@ -1,6 +1,10 @@
 /* The key is the English sentence. Translate only the right side; keep %@, %lld, %1$@ and %% as they are. */
 
 /* App */
+"Setup is not finished" = "セットアップはまだ終わっていません";
+"The next time you open the app it goes on from here. Until then nothing keeps your Mac awake for the download." = "次にアプリを開くと、ここから続きます。それまでは、ダウンロード中にMacがスリープすることがあります。";
+"Keep going" = "続ける";
+"Quit" = "終了";
 "Install Mod…" = "MODをインストール…";
 "Play" = "プレイ";
 "Copy Report" = "レポートをコピー";
@@ -25,6 +29,7 @@
 "Backup failed" = "バックアップに失敗しました";
 "Saves cannot be restored while the game runs." = "ゲームの実行中はセーブデータを復元できません。";
 "Restore failed" = "復元に失敗しました";
+"The settings could not be saved" = "設定を保存できませんでした";
 "Bannerlord has an update" = "Bannerlordのアップデートがあります";
 "Let Steam finish it first. Starting now would mix old and new files." = "先にSteamのアップデートを完了させてください。今起動すると、古いファイルと新しいファイルが混ざります。";
 "Fix the mod problems first" = "先にMODの問題を解決してください";
@@ -37,7 +42,7 @@
 "Steam did not open" = "Steamが開きませんでした";
 "Start the game once first" = "先にゲームを一度起動してください";
 "Bannerlord creates its settings file the first time it runs." = "Bannerlordは初回の起動時に設定ファイルを作成します。";
-"The settings could not be saved" = "設定を保存できませんでした";
+"The game could not be removed" = "ゲームを削除できませんでした";
 "The game closed before it reached the menu" = "メニューが表示される前にゲームが終了しました";
 "Try once without mods. If it happens again, copy the report and open an issue." = "一度MODなしで試してください。もう一度起きる場合は、レポートをコピーしてGitHubでissueを作成してください。";
 "The game is already running" = "ゲームはすでに実行中です";
@@ -93,12 +98,21 @@
 "Open System Settings" = "システム設定を開く";
 "Keep Steam running after the game" = "ゲーム終了後もSteamを起動したままにする";
 "Off, it quits shortly after you stop playing. On, the next start is faster." = "オフの場合、プレイを終えるとまもなくSteamが終了します。オンの場合、次回の起動が速くなります。";
+"Updates" = "アップデート";
+"Look for new versions" = "新しいバージョンを確認";
+"When the app opens, it asks GitHub for the number of the newest version. Nothing else." = "アプリを開いたときに、最新バージョンの番号をGitHubに問い合わせます。それ以外は何もしません。";
 "Folders" = "フォルダ";
 "Game and mods" = "ゲームとMOD";
 "Mods installed by hand" = "手動でインストールしたMOD";
 "Save backups" = "セーブデータのバックアップ";
 "About" = "このアプリについて";
 "An independent fan project, not affiliated with TaleWorlds Entertainment or Valve. Mount & Blade and Bannerlord are trademarks of TaleWorlds Entertainment." = "TaleWorlds EntertainmentおよびValveとは関係のない、独立したファンプロジェクトです。Mount & BladeおよびBannerlordは、TaleWorlds Entertainmentの商標です。";
+"Remove" = "削除";
+"Remove the game" = "ゲームを削除";
+"Moves the game, Steam and everything else this app downloaded to the Trash. Your saves and profiles stay." = "ゲーム、Steam、このアプリがダウンロードしたその他すべてをゴミ箱に入れます。セーブデータとプロファイルは残ります。";
+"Remove…" = "削除…";
+"Remove the game from this Mac?" = "このMacからゲームを削除しますか？";
+"The space is free once you empty the Trash. Saves, settings and mod profiles stay, and come back if you install again." = "ゴミ箱を空にすると容量が空きます。セーブデータ、設定、Modのプロファイルは残り、もう一度インストールすると元に戻ります。";
 
 /* HomeView */
 "No mods" = "MODなし";
@@ -119,6 +133,9 @@
 "Mods with a problem: %lld" = "問題のあるMOD：%lld";
 "Show" = "表示";
 "Mods are ready" = "MODの準備ができています";
+"BannerlordML %@ is available" = "BannerlordML %@を利用できます";
+"Fixes after a game update come this way." = "ゲームのアップデート後の修正はここから届きます。";
+"Download" = "ダウンロード";
 "A newer game environment is available" = "新しいゲーム環境があります";
 "Came with an update of this app." = "このアプリのアップデートに含まれています。";
 "Update" = "アップデート";
@@ -132,6 +149,8 @@
 "Your own graphics settings" = "独自のグラフィック設定";
 "%1$lld%% resolution, up to %2$lld FPS" = "解像度%1$lld%%、最大%2$lld FPS";
 "Change" = "変更";
+"Continue" = "続ける";
+"Opens this campaign straight away" = "このキャンペーンをすぐに開きます";
 "%@ seems to have crashed the game" = "%@が原因でゲームがクラッシュしたようです";
 "The game crashed" = "ゲームがクラッシュしました";
 "It happened while starting." = "起動中に発生しました。";
@@ -229,6 +248,17 @@
 "While playing" = "プレイ中";
 "Show FPS" = "FPSを表示";
 "Apple's performance overlay, in the corner of the game. Applies the next time you play." = "ゲーム画面の隅にAppleのパフォーマンス表示を出します。次回のプレイから反映されます。";
+"Measure the frame rate" = "フレームレートを測定";
+"For the summary at the top. The numbers stay on your Mac." = "上のまとめに使います。数値はこのMacの中だけに残ります。";
+"Your last session" = "前回のプレイ";
+"Campaign map" = "キャンペーンマップ";
+"Battles and towns" = "戦闘と街";
+"Battles were slow" = "戦闘が重くなっていました";
+"The Smooth battles setting means fewer soldiers and a lower resolution." = "「なめらかな戦闘」では、兵士の数と解像度が下がります。";
+"Nothing measured yet" = "まだ測定していません";
+"Play for a few minutes and your frame rate shows up here." = "数分プレイすると、ここにフレームレートが表示されます。";
+"Turn on the measurement below and play for a few minutes." = "下の測定をオンにして、数分プレイしてください。";
+"%1$lld FPS on average, %2$lld in slow moments" = "平均%1$lld FPS、重い場面で%2$lld";
 "Smooth battles" = "なめらかな戦闘";
 "Balanced" = "バランス";
 "Best picture" = "画質優先";
@@ -262,8 +292,9 @@
 "Opening Steam" = "Steamを開いています";
 "Steam is updating itself" = "Steamがアップデート中です";
 "Sign in to your account in the Steam window" = "Steamのウインドウでアカウントにサインインしてください";
-"Press Install in the Steam window" = "Steamのウインドウで「インストール」を押してください";
 "Steam is downloading the game. Keep your Mac plugged in and its lid open." = "Steamがゲームをダウンロードしています。Macは電源に接続し、ふたを開けたままにしてください。";
+"Press Install in the Steam window" = "Steamのウインドウで「インストール」を押してください";
+"Press Install in the Steam window and keep the folder it suggests. No Install button? Then this account may not own Bannerlord." = "Steamのウインドウで「インストール」を押し、表示されたフォルダはそのままにしてください。ボタンがない場合、このアカウントはBannerlordを持っていない可能性があります。";
 "Checking this Mac" = "このMacを確認中";
 "Installing Rosetta" = "Rosettaをインストール中";
 "Downloading Wine and the graphics layer" = "Wineとグラフィックスレイヤーをダウンロード中";
@@ -276,13 +307,14 @@
 "Location: %@" = "場所：%@";
 "Change…" = "変更…";
 "%lld GB free. The rest of your Mac stays as it is." = "空き容量%lld GB。Macのほかの部分は変わりません。";
+"Stopping" = "停止しています";
 "Stop watching" = "監視を停止";
 "Stop" = "中止";
+"Not now" = "今はしない";
 "This folder cannot be used" = "このフォルダは使用できません";
 "Choose a disk formatted as APFS. exFAT and network drives cannot hold the game environment." = "APFSでフォーマットされたディスクを選択してください。exFATやネットワークドライブにはゲーム環境を置けません。";
 "Install Rosetta and continue" = "Rosettaをインストールして続ける";
 "Continue anyway" = "このまま続ける";
-"Continue" = "続ける";
 "Try again" = "やり直す";
 "Install" = "インストール";
 "Choose where to keep the game. It needs about 85 GB." = "ゲームの保存先を選択してください。約85 GBが必要です。";
@@ -297,6 +329,8 @@
 "The game needs Apple's Rosetta. Installing it means you accept Apple's software license agreement." = "このゲームにはAppleのRosettaが必要です。インストールすると、Appleのソフトウェア使用許諾契約に同意したことになります。";
 "Steam for Mac is open. If it uses the same account, it can cut this download off. Quit it first." = "Mac版Steamが開いています。同じアカウントを使っていると、このダウンロードが中断されることがあります。先に終了してください。";
 "Steam has not downloaded anything for 5 minutes. Check your connection and free space, and see whether the download is paused in Steam." = "Steamは5分間何もダウンロードしていません。インターネット接続と空き容量を確認し、Steamでダウンロードが一時停止されていないか確認してください。";
+"The game is on the disk %@, which is not connected. Connect it, then try again." = "ゲームはディスク「%@」にありますが、接続されていません。接続してからもう一度お試しください。";
+"Steam is installing the game in %@, where this app cannot use it. Uninstall it there in Steam, then install it again in the folder Steam suggests." = "Steamがゲームを%@にインストールしていますが、このアプリはその場所のゲームを使えません。Steamでそこからアンインストールし、Steamが提案するフォルダにもう一度インストールしてください。";
 "The download stopped. Check your connection and try again; it continues where it left off." = "ダウンロードが止まりました。インターネット接続を確認して、やり直してください。中断したところから再開します。";
 "The downloaded file is not the expected one, so it was not used. Try again." = "ダウンロードしたファイルが想定と異なるため、使用しませんでした。やり直してください。";
 "The files could not be unpacked. Make sure there is disk space, then try again." = "ファイルを展開できませんでした。ディスクに空き容量があることを確認して、やり直してください。";

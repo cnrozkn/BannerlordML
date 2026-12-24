@@ -6,11 +6,12 @@ import BannerlordKit
 @MainActor @Observable
 final class SetupModel {
     enum Step: Int, CaseIterable { case environment, signIn, game, mods }
-    enum Problem: Equatable { case rosetta, steamForMac, stalled, failure(SetupFailure, free: Int?) }
+    enum Problem: Equatable { case rosetta, steamForMac, stalled, diskMissing(String), elsewhere(String), failure(SetupFailure, free: Int?) }
 
     private(set) var state: SetupState
     private(set) var isReady: Bool
     private(set) var isOutdated = false
+    private(set) var isStopping = false
     private(set) var active: Step?
     private(set) var progress: Double?
     private(set) var detail: String?
@@ -19,71 +20,102 @@ final class SetupModel {
     @ObservationIgnored private let paths: Paths
     @ObservationIgnored private let engine: Engine
     @ObservationIgnored private let runner: SetupRunner
-    @ObservationIgnored private var task: Task<Void, Never>?
+    private var task: Task<Void, Never>?
+    private var repairing = false
+    /// Steam said so in this run. What its log says about an earlier one proves nothing.
+    private var signedIn = false
     @ObservationIgnored private var free: Int?
-    @ObservationIgnored private var repairing = false
+    @ObservationIgnored private var rosettaAgreed = false
+    @ObservationIgnored private var steamAsked = false
 
     init(paths: Paths, engine: Engine, script: URL) {
         self.paths = paths; self.engine = engine; runner = SetupRunner(paths: paths, script: script)
         let now = SetupState.read(paths); state = now; isReady = now.isComplete
-        if UserDefaults.standard.bool(forKey: "autoSetup"), !isReady { start() }
-        else if isReady { Task { do { for try await event in runner.run("outdated") where event == .outdated { isOutdated = true } } catch {} } }   // a failed check only means no offer
+        if let disk = paths.missingDisk { problem = .diskMissing(disk) }
+        else if UserDefaults.standard.bool(forKey: "autoSetup"), !isReady { start() }
+        else if isReady { lookForNewerParts() }
     }
 
     var isRunning: Bool { task != nil }
+    /// A repair or an update that did not get through leaves a game that still works.
+    var canSkip: Bool { repairing && !isRunning && state.isComplete }
     func isDone(_ s: Step) -> Bool {
-        switch s { case .environment: state.environment; case .signIn: state.environment && (state.signedIn || state.game); case .game: state.game; case .mods: state.modSupport }
+        switch s { case .environment: state.environment && !(repairing && active == .environment); case .signIn: state.environment && (signedIn || state.game); case .game: state.game; case .mods: state.modSupport && !(repairing && isRunning) }
     }
 
     func start() {
         guard task == nil else { return }
-        let rosetta = problem == .rosetta, steamAsked = problem == .steamForMac
+        if let disk = paths.missingDisk { problem = .diskMissing(disk); return }
+        if problem == .rosetta { rosettaAgreed = true }
+        if problem == .steamForMac { steamAsked = true }
+        state = SetupState.read(paths)
+        if state.isComplete, !repairing { problem = nil; finished(); isReady = true; return }       // the disk is back
         if !steamAsked, SteamForMac.isRunning, !state.game { problem = .steamForMac; return }
-        problem = nil; free = nil
+        problem = nil; free = nil; signedIn = false
         // The download takes hours; an idle Mac would fall asleep in the middle of it.
         let awake = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleSystemSleepDisabled], reason: "Setting up the game")
         task = Task {
-            do { try await work(rosetta: rosetta) }
+            do { try await work() }
             catch let f as SetupFailure { problem = f == .noRosetta ? .rosetta : f == .stopped ? nil : .failure(f, free: free) }
-            catch is CancellationError {} catch let p as Stop { problem = p.problem } catch { problem = .failure(.unknown, free: nil) }
+            catch is CancellationError {} catch { problem = .failure(.unknown, free: nil) }
+            await runner.settled()
             ProcessInfo.processInfo.endActivity(awake)
-            active = nil; progress = nil; detail = nil; task = nil; state = SetupState.read(paths)
+            active = nil; progress = nil; detail = nil; isStopping = false; task = nil; state = SetupState.read(paths)
         }
     }
-    private struct Stop: Error { let problem: Problem }
 
-    func stop() { task?.cancel() }
+    func stop() { if let task { isStopping = true; task.cancel() } }
+    /// Waits for a stopped setup, but not for ever: the app is about to quit.
+    func ended() async { let limit = Date().addingTimeInterval(8); while isRunning, Date() < limit { try? await Task.sleep(for: .milliseconds(100)) } }
     /// Runs every step again; finished ones are skipped, broken or old ones are replaced.
-    func repair() { isReady = false; isOutdated = false; repairing = true; state.environment = false; start() }
+    func repair() { isReady = false; isOutdated = false; repairing = true; start() }
+    func skipRepair() { repairing = false; problem = nil; isReady = true; lookForNewerParts() }
     func showSteam() { _ = try? engine.showSteam() }
     func askSteamToInstall() { _ = try? engine.installGame() }
     func showDownloads() { _ = try? engine.showDownloads() }
+    private func lookForNewerParts() { Task { do { for try await event in runner.run("outdated") where event == .outdated { isOutdated = true } } catch {} } }   // a failed check only means no offer
 
-    private func work(rosetta: Bool) async throws {
-        if !state.environment {
+    private func work() async throws {
+        if !state.environment || repairing {
             active = .environment
-            if rosetta { try await run("rosetta") }
+            if rosettaAgreed { try await run("rosetta") }
             for step in ["check", "runtime", "prefix", "steam"] { try await run(step) }
             await refresh()
         }
-        if !state.game {
-            active = .signIn; detail = L("Opening Steam"); progress = nil; showSteam()
-            while !state.signedIn {
-                try await Task.sleep(for: .seconds(2)); await refresh()
-                progress = SetupState.steamUpdate(paths).flatMap { $0 < 1 ? $0 : nil }
-                detail = progress != nil ? L("Steam is updating itself") : L("Sign in to your account in the Steam window")
-            }
-            active = .game; progress = nil; askSteamToInstall()
-            var last = -1.0, moved = Date()
-            while !state.game {
-                progress = state.gameProgress
-                detail = progress == nil ? L("Press Install in the Steam window") : L("Steam is downloading the game. Keep your Mac plugged in and its lid open.")
-                if let p = progress { if p != last { last = p; moved = Date() } else if Date().timeIntervalSince(moved) > 300 { throw Stop(problem: .stalled) } }
-                try await Task.sleep(for: .seconds(4)); await refresh()
-            }
-        }
+        if !state.game { try await signIn(); try await download() }
         if !state.modSupport || repairing { active = .mods; detail = nil; try await run("mods"); await refresh() }
         if state.isComplete { repairing = false; finished(); isReady = true }
+    }
+
+    private func signIn() async throws {
+        active = .signIn; detail = L("Opening Steam"); progress = nil
+        let p = paths, e = engine
+        let (open, size) = await Task.detached { (e.isSteamOpen(), SetupState.signInLogSize(p)) }.value
+        try Task.checkCancellation()
+        if !open || !SetupState.signedIn(paths) { showSteam() }
+        while true {
+            signedIn = SetupState.signedIn(paths, after: open ? 0 : size); if signedIn { return }
+            progress = SetupState.steamUpdate(paths).flatMap { $0 < 1 ? $0 : nil }
+            detail = progress != nil ? L("Steam is updating itself") : L("Sign in to your account in the Steam window")
+            try await Task.sleep(for: .seconds(2))
+        }
+    }
+
+    private func download() async throws {
+        active = .game; progress = nil; askSteamToInstall()
+        var bytes: Int?, moved = Date(); let began = Date()
+        while !state.game {
+            progress = state.gameProgress
+            if state.gameBytes != bytes { bytes = state.gameBytes; moved = Date(); if problem == .stalled { problem = nil } }
+            else if state.gameStarted, problem == nil, Date().timeIntervalSince(moved) > 300 { problem = .stalled }       // only says so; goes on by itself when Steam does
+            if state.gameStarted { detail = L("Steam is downloading the game. Keep your Mac plugged in and its lid open."); if case .elsewhere = problem { problem = nil } }
+            else {
+                if let folder = SetupState.otherLibrary(paths) { problem = .elsewhere(folder) }
+                detail = Date().timeIntervalSince(began) < 180 ? L("Press Install in the Steam window") : L("Press Install in the Steam window and keep the folder it suggests. No Install button? Then this account may not own Bannerlord.")
+            }
+            try await Task.sleep(for: .seconds(4)); await refresh()
+        }
+        problem = nil
     }
 
     private func refresh() async { let p = paths; state = await Task.detached { SetupState.read(p) }.value }
@@ -117,8 +149,8 @@ final class SetupModel {
 /// What macOS would really give us, purgeable space included.
 func freeSpace(_ folder: URL) -> Int {
     var u = folder; while !FileManager.default.fileExists(atPath: u.path), u.path != "/" { u.deleteLastPathComponent() }
-    let bytes = (try? u.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?.volumeAvailableCapacityForImportantUsage ?? 0
-    return Int(bytes / 1_000_000_000)
+    let v = try? u.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey, .volumeAvailableCapacityKey])
+    return Int(max(v?.volumeAvailableCapacityForImportantUsage ?? 0, Int64(v?.volumeAvailableCapacity ?? 0)) / 1_000_000_000)   // the first is 0 on external disks
 }
 
 struct SetupView: View {
@@ -152,8 +184,9 @@ struct SetupView: View {
                     Text(L("%lld GB free. The rest of your Mac stays as it is.", freeSpace(paths.home))).foregroundStyle(Color.muted)
                 }.font(.callout)
                 Spacer()
-                if setup.isRunning { Button(setup.active == .game ? L("Stop watching") : L("Stop")) { setup.stop() }.controlSize(.large) }
-                else { Button(buttonTitle) { setup.start() }.buttonStyle(.play).keyboardShortcut(.defaultAction) }
+                if setup.isStopping { ProgressView().controlSize(.small); Text(L("Stopping")) }
+                else if setup.isRunning { Button(setup.active == .game ? L("Stop watching") : L("Stop")) { setup.stop() }.controlSize(.large) }
+                else { if setup.canSkip { Button(L("Not now")) { setup.skipRepair() }.controlSize(.large) }; Button(buttonTitle) { setup.start() }.buttonStyle(.play).keyboardShortcut(.defaultAction) }
             }.padding(.horizontal, 40).padding(.vertical, 18).background(Color.panel).overlay(alignment: .top) { Color.line.frame(height: 1) }
         }
         .background(Color.ink).ignoresSafeArea(edges: .top)
@@ -164,8 +197,8 @@ struct SetupView: View {
         switch setup.problem {
         case .rosetta: L("Install Rosetta and continue")
         case .steamForMac: L("Continue anyway")
-        case .stalled: L("Continue")
-        case .failure: L("Try again")
+        case .stalled, .elsewhere: L("Continue")
+        case .failure, .diskMissing: L("Try again")
         case nil: setup.state.environment ? L("Continue") : L("Install")
         }
     }
@@ -201,7 +234,7 @@ private struct StepRow: View {
                     if let p = setup.progress { ProgressView(value: p).tint(.brass) }
                     if let d = setup.detail { Text(d).foregroundStyle(Color.muted).fixedSize(horizontal: false, vertical: true) }
                     if step == .signIn { Button(L("Show the Steam window")) { setup.showSteam() } }
-                    if step == .game { Button(setup.progress == nil ? L("Show the install question again") : L("Show downloads in Steam")) { setup.progress == nil ? setup.askSteamToInstall() : setup.showDownloads() } }
+                    if step == .game { Button(setup.state.gameStarted ? L("Show downloads in Steam") : L("Show the install question again")) { setup.state.gameStarted ? setup.showDownloads() : setup.askSteamToInstall() } }
                 }
             }
         }
@@ -225,17 +258,19 @@ private struct ProblemView: View {
                 case .steamForMac: Button(L("Quit Steam for Mac")) { SteamForMac.quit() }
                 case .stalled: Button(L("Show downloads in Steam")) { setup.showDownloads() }
                 case .failure: Button(L("Copy report")) { model.copyReport() }
-                case .rosetta: EmptyView()
+                case .rosetta, .diskMissing, .elsewhere: EmptyView()
                 }
             }
         }.padding(16).frame(maxWidth: .infinity, alignment: .leading).background((serious ? Color.alarm : .caution).opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
     }
-    private var serious: Bool { if case .failure = problem { true } else { false } }
+    private var serious: Bool { switch problem { case .failure, .elsewhere: true; default: false } }
     private var text: String {
         switch problem {
         case .rosetta: return L("The game needs Apple's Rosetta. Installing it means you accept Apple's software license agreement.")
         case .steamForMac: return L("Steam for Mac is open. If it uses the same account, it can cut this download off. Quit it first.")
         case .stalled: return L("Steam has not downloaded anything for 5 minutes. Check your connection and free space, and see whether the download is paused in Steam.")
+        case let .diskMissing(name): return L("The game is on the disk %@, which is not connected. Connect it, then try again.", name)
+        case let .elsewhere(folder): return L("Steam is installing the game in %@, where this app cannot use it. Uninstall it there in Steam, then install it again in the folder Steam suggests.", folder)
         case let .failure(f, free):
             return switch f {
             case .download: L("The download stopped. Check your connection and try again; it continues where it left off.")

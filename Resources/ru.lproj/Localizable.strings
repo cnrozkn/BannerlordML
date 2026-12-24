@@ -1,6 +1,10 @@
 /* The key is the English sentence. Translate only the right side; keep %@, %lld, %1$@ and %% as they are. */
 
 /* App */
+"Setup is not finished" = "Установка не завершена";
+"The next time you open the app it goes on from here. Until then nothing keeps your Mac awake for the download." = "Когда вы снова откроете приложение, она продолжится с этого места. До тех пор ничто не помешает Mac уснуть во время загрузки.";
+"Keep going" = "Продолжить установку";
+"Quit" = "Выйти";
 "Install Mod…" = "Установить мод…";
 "Play" = "Играть";
 "Copy Report" = "Скопировать отчет";
@@ -25,6 +29,7 @@
 "Backup failed" = "Не удалось создать резервную копию";
 "Saves cannot be restored while the game runs." = "Пока игра запущена, восстанавливать сохранения нельзя.";
 "Restore failed" = "Не удалось восстановить";
+"The settings could not be saved" = "Не удалось сохранить настройки";
 "Bannerlord has an update" = "Для Bannerlord вышло обновление";
 "Let Steam finish it first. Starting now would mix old and new files." = "Дайте Steam сначала закончить обновление. Если запустить игру сейчас, старые файлы смешаются с новыми.";
 "Fix the mod problems first" = "Сначала устраните проблемы с модами";
@@ -37,7 +42,7 @@
 "Steam did not open" = "Steam не открылся";
 "Start the game once first" = "Сначала запустите игру один раз";
 "Bannerlord creates its settings file the first time it runs." = "Bannerlord создает файл настроек при первом запуске.";
-"The settings could not be saved" = "Не удалось сохранить настройки";
+"The game could not be removed" = "Не удалось удалить игру";
 "The game closed before it reached the menu" = "Игра закрылась, не дойдя до главного меню";
 "Try once without mods. If it happens again, copy the report and open an issue." = "Попробуйте один раз без модов. Если это повторится, скопируйте отчет и создайте issue на GitHub.";
 "The game is already running" = "Игра уже запущена";
@@ -93,12 +98,21 @@
 "Open System Settings" = "Открыть Системные настройки";
 "Keep Steam running after the game" = "Не завершать Steam после игры";
 "Off, it quits shortly after you stop playing. On, the next start is faster." = "Если выключено, Steam завершается вскоре после выхода из игры. Если включено, следующий запуск будет быстрее.";
+"Updates" = "Обновления";
+"Look for new versions" = "Искать новые версии";
+"When the app opens, it asks GitHub for the number of the newest version. Nothing else." = "При запуске приложение спрашивает у GitHub номер последней версии. Больше ничего.";
 "Folders" = "Папки";
 "Game and mods" = "Игра и моды";
 "Mods installed by hand" = "Моды, установленные вручную";
 "Save backups" = "Копии сохранений";
 "About" = "О приложении";
 "An independent fan project, not affiliated with TaleWorlds Entertainment or Valve. Mount & Blade and Bannerlord are trademarks of TaleWorlds Entertainment." = "Независимый фанатский проект, не связанный с TaleWorlds Entertainment и Valve. Mount & Blade и Bannerlord являются товарными знаками TaleWorlds Entertainment.";
+"Remove" = "Удалить";
+"Remove the game" = "Удалить игру";
+"Moves the game, Steam and everything else this app downloaded to the Trash. Your saves and profiles stay." = "Переносит в Корзину игру, Steam и всё остальное, что загрузило приложение. Сохранения и профили остаются.";
+"Remove…" = "Удалить…";
+"Remove the game from this Mac?" = "Удалить игру с этого Mac?";
+"The space is free once you empty the Trash. Saves, settings and mod profiles stay, and come back if you install again." = "Место освободится, когда вы очистите Корзину. Сохранения, настройки и профили модов остаются и вернутся, если установить игру снова.";
 
 /* HomeView */
 "No mods" = "Нет модов";
@@ -119,6 +133,9 @@
 "Mods with a problem: %lld" = "Модов с проблемами: %lld";
 "Show" = "Показать";
 "Mods are ready" = "Моды готовы";
+"BannerlordML %@ is available" = "Вышла версия BannerlordML %@";
+"Fixes after a game update come this way." = "Так приходят исправления после обновлений игры.";
+"Download" = "Загрузить";
 "A newer game environment is available" = "Доступна новая игровая среда";
 "Came with an update of this app." = "Появилась с обновлением этого приложения.";
 "Update" = "Обновить";
@@ -132,6 +149,8 @@
 "Your own graphics settings" = "Ваши настройки графики";
 "%1$lld%% resolution, up to %2$lld FPS" = "Разрешение %1$lld%%, до %2$lld FPS";
 "Change" = "Изменить";
+"Continue" = "Продолжить";
+"Opens this campaign straight away" = "Сразу открывает эту кампанию";
 "%@ seems to have crashed the game" = "Похоже, игра вылетела из-за мода «%@»";
 "The game crashed" = "Игра вылетела";
 "It happened while starting." = "Это произошло при запуске.";
@@ -229,6 +248,17 @@
 "While playing" = "Во время игры";
 "Show FPS" = "Показывать FPS";
 "Apple's performance overlay, in the corner of the game. Applies the next time you play." = "Индикатор производительности Apple в углу экрана игры. Появится при следующем запуске.";
+"Measure the frame rate" = "Измерять частоту кадров";
+"For the summary at the top. The numbers stay on your Mac." = "Для сводки вверху. Цифры остаются на вашем Mac.";
+"Your last session" = "Последний сеанс";
+"Campaign map" = "Карта кампании";
+"Battles and towns" = "Битвы и города";
+"Battles were slow" = "Битвы шли медленно";
+"The Smooth battles setting means fewer soldiers and a lower resolution." = "«Плавные битвы» — это меньше солдат и ниже разрешение.";
+"Nothing measured yet" = "Измерений пока нет";
+"Play for a few minutes and your frame rate shows up here." = "Поиграйте несколько минут, и здесь появится частота кадров.";
+"Turn on the measurement below and play for a few minutes." = "Включите измерение ниже и поиграйте несколько минут.";
+"%1$lld FPS on average, %2$lld in slow moments" = "В среднем %1$lld FPS, в медленные моменты %2$lld";
 "Smooth battles" = "Плавные битвы";
 "Balanced" = "Баланс";
 "Best picture" = "Лучшая графика";
@@ -262,8 +292,9 @@
 "Opening Steam" = "Открытие Steam";
 "Steam is updating itself" = "Steam обновляется";
 "Sign in to your account in the Steam window" = "Войдите в свой аккаунт в окне Steam";
-"Press Install in the Steam window" = "Нажмите «Установить» в окне Steam";
 "Steam is downloading the game. Keep your Mac plugged in and its lid open." = "Steam скачивает игру. Не отключайте Mac от питания и не закрывайте крышку.";
+"Press Install in the Steam window" = "Нажмите «Установить» в окне Steam";
+"Press Install in the Steam window and keep the folder it suggests. No Install button? Then this account may not own Bannerlord." = "Нажмите «Установить» в окне Steam и оставьте предложенную папку. Нет такой кнопки? Возможно, на этом аккаунте нет Bannerlord.";
 "Checking this Mac" = "Проверка этого Mac";
 "Installing Rosetta" = "Установка Rosetta";
 "Downloading Wine and the graphics layer" = "Загрузка Wine и графической прослойки";
@@ -276,13 +307,14 @@
 "Location: %@" = "Расположение: %@";
 "Change…" = "Изменить…";
 "%lld GB free. The rest of your Mac stays as it is." = "Свободно %lld ГБ. Остальное на вашем Mac останется без изменений.";
+"Stopping" = "Остановка";
 "Stop watching" = "Не следить";
 "Stop" = "Остановить";
+"Not now" = "Не сейчас";
 "This folder cannot be used" = "Эту папку нельзя использовать";
 "Choose a disk formatted as APFS. exFAT and network drives cannot hold the game environment." = "Выберите диск в формате APFS. Игровую среду нельзя разместить на диске exFAT или сетевом диске.";
 "Install Rosetta and continue" = "Установить Rosetta и продолжить";
 "Continue anyway" = "Все равно продолжить";
-"Continue" = "Продолжить";
 "Try again" = "Повторить";
 "Install" = "Установить";
 "Choose where to keep the game. It needs about 85 GB." = "Выберите, где хранить игру. Ей нужно около 85 ГБ.";
@@ -297,6 +329,8 @@
 "The game needs Apple's Rosetta. Installing it means you accept Apple's software license agreement." = "Игре нужна Rosetta от Apple. Устанавливая ее, вы принимаете лицензионное соглашение Apple на это программное обеспечение.";
 "Steam for Mac is open. If it uses the same account, it can cut this download off. Quit it first." = "Открыт Steam для Mac. Если в нем тот же аккаунт, он может прервать эту загрузку. Сначала завершите его.";
 "Steam has not downloaded anything for 5 minutes. Check your connection and free space, and see whether the download is paused in Steam." = "Steam ничего не скачивал уже 5 минут. Проверьте подключение к интернету и свободное место, а также не приостановлена ли загрузка в Steam.";
+"The game is on the disk %@, which is not connected. Connect it, then try again." = "Игра находится на диске %@, а он не подключён. Подключите его и попробуйте снова.";
+"Steam is installing the game in %@, where this app cannot use it. Uninstall it there in Steam, then install it again in the folder Steam suggests." = "Steam устанавливает игру в %@, где приложение не может её использовать. Удалите её оттуда в Steam, а затем установите снова в папку, которую предлагает Steam.";
 "The download stopped. Check your connection and try again; it continues where it left off." = "Загрузка остановилась. Проверьте подключение к интернету и повторите попытку. Загрузка продолжится с того же места.";
 "The downloaded file is not the expected one, so it was not used. Try again." = "Скачанный файл не совпадает с ожидаемым, поэтому он не был использован. Повторите попытку.";
 "The files could not be unpacked. Make sure there is disk space, then try again." = "Не удалось распаковать файлы. Убедитесь, что на диске есть место, и повторите попытку.";

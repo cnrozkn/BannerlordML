@@ -27,7 +27,8 @@ Bannerlord has no Mac version, and Steam on a Mac will not install it. Bannerlor
 - **Warns before you play.** Missing requirements, conflicts, mods built for an older game, and mods we have seen crash on a Mac.
 - **Keeps campaigns apart.** Each profile has its own mods and its own banner.
 - **Protects your saves.** They are backed up before every start, and each one shows how its mods differ from yours.
-- **Tunes the graphics.** Three presets worked out from your chip, memory and display.
+- **Goes straight back in.** Press **Continue** next to a save and the game opens in that campaign.
+- **Tunes the graphics.** Three presets worked out from your chip, memory and display. After you play, the app shows your frame rate on the map and in battles.
 - **Explains crashes.** It reads the game's log and names the mod that looks responsible.
 
 | | |
@@ -72,7 +73,7 @@ English, Turkish, German, French, Italian, Spanish, Brazilian Portuguese, Polish
 
 ## Removing it
 
-Everything is in one folder, saves included: `~/Library/Application Support/BannerlordML`, or the place you chose. Copy your saves out if you want to keep them, then delete that folder and the app. The setup may also have installed Apple's Rosetta, which other apps use too.
+**Settings → Remove the game** moves the game, Steam and everything else the app downloaded to the Trash. Your saves, settings and mod profiles stay, and come back if you install again. To remove those too, delete `~/Library/Application Support/BannerlordML`, or the folder you chose, and then the app. The setup may also have installed Apple's Rosetta, which other apps use too.
 
 ## Building it yourself
 

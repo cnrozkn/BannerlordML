@@ -25,7 +25,7 @@ start_steam() {  # start_steam window|game [ARG]. Wine fixes the sync mode when 
   local want="$1"; shift
   if steam_running && [ "$(mode)" != "$want" ]; then echo "@steam-switch"; stop_wine || return 14; fi
   [ "$want" = game ] && export WINEMSYNC=1 || export WINEMSYNC=0
-  if steam_running; then [ $# -gt 0 ] && ( cd "$STEAM" && wine steam.exe "$@" >/dev/null 2>&1 ); return 0; fi
+  if steam_running; then ( cd "$STEAM" && wine steam.exe "${@:-steam://open/main}" >/dev/null 2>&1 ); return 0; fi   # an open Steam brings its window to the front
   echo "@steam-start"; print -r -- "$want" > "$RUN/steam-mode"
   local flags=(-no-cef-sandbox); [ "$want" = game ] && flags+=(-silent)
   # Not nohup: macOS strips DYLD_* from system programs, Wine then loses FreeType and Steam draws no text at all.
@@ -79,9 +79,6 @@ case "${1:-}" in
     [ "${flags:-4}" = 4 ] || exit 16                 # Steam has an update: never start the game while its files change
     mono_safe_prefabs
     [ -n "${HARMONY_BIN:-}" ] && export MONO_PATH="$HARMONY_BIN"
-    if [ ! -f "$CFG" ]; then                         # before the very first start, so it already runs with what works
-      mkdir -p "${CFG:h}"; printf '%s\r\n' 'antialiasing_technique = 2' 'postfx_motion_blur = 0' 'max_framerate = 60' > "$CFG"
-    fi
     set_config safely_exited 1                       # or a half-finished quit asks about safe mode
     set_config enable_dynamic_resolution_scale 0     # DXMT never finishes its GPU timers: Load Game hangs
     set_config keep_shader_cache_on_module_change 1  # or every mod change stops at a message box

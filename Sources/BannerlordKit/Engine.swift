@@ -10,25 +10,32 @@ public struct Engine: Sendable {
     let paths: Paths, script: URL
     public init(paths: Paths, script: URL) { self.paths = paths; self.script = script }
 
-    public func arguments(plan: LoadPlan, withMods: Bool) -> [String] {
-        ["launch", withMods ? paths.blse.lastPathComponent : "Bannerlord.exe", "/singleplayer", plan.moduleArgument]
-    }
+    /// How to use Apple's Metal overlay, which knows the time of every frame.
+    public enum FrameStats: Sendable { case off, quiet, shown }
 
-    public func environment(library: Library, showStats: Bool, keepSteam: Bool = false) -> [String: String] {
+    /// `save`: go straight into this campaign. Only BLSE can do that. It cuts the name at a space, unless there are quotes around it.
+    public func arguments(plan: LoadPlan, withMods: Bool, save: SaveFile? = nil) -> [String] {
+        ["launch", withMods || save != nil ? paths.blse.lastPathComponent : "Bannerlord.exe", "/singleplayer", plan.moduleArgument] + (save.map { ["/continuesave", $0.title.contains(" ") ? "\"\($0.title)\"" : $0.title] } ?? [])
+    }
+    public var canContinue: Bool { FileManager.default.fileExists(atPath: paths.blse.path) }
+
+    public func environment(library: Library, stats: FrameStats, keepSteam: Bool = false) -> [String: String] {
         var env = ProcessInfo.processInfo.environment
         env["APP_HOME"] = paths.home.path
         if let harmony = library.mods.first(where: { $0.id == "Bannerlord.Harmony" }) {
             env["HARMONY_BIN"] = paths.windowsPath(harmony.folder.appending(path: "bin/Win64_Shipping_Client"))
         }
         if let ui = library.mods.first(where: { $0.id == "Bannerlord.UIExtenderEx" }) { env["UIEXTENDER_XML"] = ui.folder.appending(path: "SubModule.xml").path }
-        if showStats { env["MTL_HUD_ENABLED"] = "1" } else { env.removeValue(forKey: "MTL_HUD_ENABLED") }
+        for key in ["MTL_HUD_ENABLED", "MTL_HUD_LOG_ENABLED", "MTL_HUD_OPACITY"] { env.removeValue(forKey: key) }
+        if stats != .off { env["MTL_HUD_ENABLED"] = "1"; env["MTL_HUD_LOG_ENABLED"] = "1" }
+        if stats == .quiet { env["MTL_HUD_OPACITY"] = "0" }
         env["KEEP_STEAM"] = keepSteam ? "1" : "0"
         return env
     }
 
     /// Starts the game. Output goes to a file, not a pipe, so the game outlives this app.
-    public func launch(plan: LoadPlan, library: Library, withMods: Bool, showStats: Bool, keepSteam: Bool = false) throws -> Process {
-        try start(arguments(plan: plan, withMods: withMods), environment: environment(library: library, showStats: showStats, keepSteam: keepSteam))
+    public func launch(plan: LoadPlan, library: Library, withMods: Bool, save: SaveFile? = nil, stats: FrameStats, keepSteam: Bool = false) throws -> Process {
+        try start(arguments(plan: plan, withMods: withMods, save: save), environment: environment(library: library, stats: stats, keepSteam: keepSteam))
     }
 
     /// Opens Steam's window, on a Workshop page if `item` is given.
@@ -37,6 +44,22 @@ public struct Engine: Sendable {
     public func showDownloads() throws -> Process { try plain(["update"]) }
     public func quitSteam() throws -> Process { try plain(["stop"]) }
     public func verifyGame() throws -> Process { try plain(["verify"]) }
+
+    /// Steam's window mode is running. Asked before setup trusts what Steam's log says.
+    public func isSteamOpen() -> Bool {
+        let p = Process(), out = Pipe(); p.executableURL = URL(fileURLWithPath: "/bin/zsh"); p.arguments = [script.path, "status"]; p.standardInput = FileHandle.nullDevice; p.standardOutput = out; p.standardError = FileHandle.nullDevice
+        p.environment = ProcessInfo.processInfo.environment.merging(["APP_HOME": paths.home.path]) { $1 }
+        guard let ending = try? Ending(starting: p) else { return false }
+        let data = out.fileHandleForReading.readDataToEndOfFile(); _ = ending.wait()
+        return String(decoding: data, as: UTF8.self).contains("steam=window")
+    }
+
+    /// Stops Steam and everything else of this environment, and returns once it is gone.
+    public func stopEverything() throws {
+        let p = Process(); p.executableURL = URL(fileURLWithPath: "/bin/zsh"); p.arguments = [script.path, "stop"]; p.standardInput = FileHandle.nullDevice; p.standardOutput = FileHandle.nullDevice; p.standardError = FileHandle.nullDevice
+        p.environment = ProcessInfo.processInfo.environment.merging(["APP_HOME": paths.home.path]) { $1 }
+        let status = try Ending(starting: p).wait(); if status != 0 { throw Failure(rawValue: status) ?? .unknown }
+    }
 
     private func plain(_ arguments: [String]) throws -> Process {
         var env = ProcessInfo.processInfo.environment; env["APP_HOME"] = paths.home.path
@@ -55,7 +78,10 @@ public struct Engine: Sendable {
     }
 
     public func lastStep() -> Step? {
-        guard let file = try? FileHandle(forReadingFrom: paths.logFile), let data = try? file.read(upToCount: 65_536) else { return nil }
+        // The steps before the game are at the top, the last one is at the end; hours of frame times lie between them.
+        guard let file = try? FileHandle(forReadingFrom: paths.logFile), let head = try? file.read(upToCount: 65_536) else { return nil }
+        let end = (try? file.seekToEnd()) ?? 0; try? file.seek(toOffset: max(UInt64(head.count), end > 65_536 ? end - 65_536 : 0))
+        let data = head + ((try? file.readToEnd()) ?? Data())
         return String(decoding: data, as: UTF8.self).split(separator: "\n").reversed().lazy.filter { $0.hasPrefix("@") }.compactMap { Step(rawValue: String($0.dropFirst())) }.first
     }
 
@@ -74,7 +100,6 @@ public struct Engine: Sendable {
         let p = Process(); p.executableURL = URL(fileURLWithPath: "/usr/bin/pgrep")
         p.arguments = ["-f", #"Win64_Shipping_Client.Bannerlord(\.BLSE\.[A-Za-z]+)?\.exe"#]
         p.standardOutput = FileHandle.nullDevice; p.standardError = FileHandle.nullDevice
-        guard (try? p.run()) != nil else { return false }
-        p.waitUntilExit(); return p.terminationStatus == 0
+        return (try? Ending(starting: p))?.wait() == 0
     }
 }

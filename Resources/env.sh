@@ -1,5 +1,5 @@
 # Shared by setup.sh and engine.sh. APP_HOME holds everything this app creates; nothing is installed system-wide.
-APP_HOME="${APP_HOME:?set APP_HOME}"
+APP_HOME="${${APP_HOME:?set APP_HOME}:A}"   # the real path: Wine shows no other
 RUNTIME="$APP_HOME/runtime"; CACHE="$APP_HOME/cache"; RUN="$APP_HOME/run"; LOGS="$APP_HOME/logs"
 export WINEPREFIX="$APP_HOME/prefix"
 STEAM="$WINEPREFIX/drive_c/Program Files (x86)/Steam"
@@ -10,7 +10,8 @@ export PATH="$RUNTIME/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 export DYLD_FALLBACK_LIBRARY_PATH="$RUNTIME/lib:/usr/lib"
 export WINEDEBUG="${WINEDEBUG:--all}" WINEDLLOVERRIDES="winemenubuilder.exe=d;winedbg.exe=d" MVK_CONFIG_LOG_LEVEL=0
 
-server_running() { pgrep -f "$RUNTIME/.*bin/wineserver" >/dev/null 2>&1; }
+# Compared as plain text: a disk called "Games (SSD)" is no pattern, and another script's own search is no server.
+server_running() { local c; for c in ${(f)"$(ps -xww -o command=)"}; do [[ "$c" == "$RUNTIME/"*bin/wineserver* ]] && return 0; done; return 1; }
 # Other Wine setups show the same C:\ paths in ps, so ask our own prefix.
 # Not anchored to the line start: in some languages (Turkish) the heading runs into the first row.
 steam_running()  { server_running && wine tasklist 2>/dev/null | LC_ALL=C grep -qiE 'steam\.exe +[0-9]'; }

@@ -1,6 +1,10 @@
 /* The key is the English sentence. Translate only the right side; keep %@, %lld, %1$@ and %% as they are. */
 
 /* App */
+"Setup is not finished" = "安装尚未完成";
+"The next time you open the app it goes on from here. Until then nothing keeps your Mac awake for the download." = "下次打开 App 时会从这里继续。在那之前，下载期间 Mac 可能会进入睡眠。";
+"Keep going" = "继续安装";
+"Quit" = "退出";
 "Install Mod…" = "安装模组…";
 "Play" = "开始游戏";
 "Copy Report" = "拷贝报告";
@@ -25,6 +29,7 @@
 "Backup failed" = "备份失败";
 "Saves cannot be restored while the game runs." = "游戏运行时无法恢复存档。";
 "Restore failed" = "恢复失败";
+"The settings could not be saved" = "无法存储设置";
 "Bannerlord has an update" = "Bannerlord 有可用更新";
 "Let Steam finish it first. Starting now would mix old and new files." = "请先让 Steam 完成更新。现在启动会造成新旧文件混杂。";
 "Fix the mod problems first" = "请先解决模组问题";
@@ -37,7 +42,7 @@
 "Steam did not open" = "Steam 未能打开";
 "Start the game once first" = "请先启动一次游戏";
 "Bannerlord creates its settings file the first time it runs." = "Bannerlord 会在首次运行时创建设置文件。";
-"The settings could not be saved" = "无法存储设置";
+"The game could not be removed" = "无法移除游戏";
 "The game closed before it reached the menu" = "游戏在进入主菜单前关闭了";
 "Try once without mods. If it happens again, copy the report and open an issue." = "请先不加载模组试一次。如果仍然如此，请拷贝报告并提交议题。";
 "The game is already running" = "游戏已在运行";
@@ -93,12 +98,21 @@
 "Open System Settings" = "打开系统设置";
 "Keep Steam running after the game" = "游戏结束后让 Steam 继续运行";
 "Off, it quits shortly after you stop playing. On, the next start is faster." = "关闭时，Steam 会在你结束游戏后不久退出。开启时，下次启动更快。";
+"Updates" = "更新";
+"Look for new versions" = "检查新版本";
+"When the app opens, it asks GitHub for the number of the newest version. Nothing else." = "打开 App 时，它只会向 GitHub 询问最新版本号，不做其他事。";
 "Folders" = "文件夹";
 "Game and mods" = "游戏和模组";
 "Mods installed by hand" = "手动安装的模组";
 "Save backups" = "存档备份";
 "About" = "关于";
 "An independent fan project, not affiliated with TaleWorlds Entertainment or Valve. Mount & Blade and Bannerlord are trademarks of TaleWorlds Entertainment." = "独立的爱好者项目，与 TaleWorlds Entertainment 和 Valve 无关联。Mount & Blade 和 Bannerlord 是 TaleWorlds Entertainment 的商标。";
+"Remove" = "移除";
+"Remove the game" = "移除游戏";
+"Moves the game, Steam and everything else this app downloaded to the Trash. Your saves and profiles stay." = "将游戏、Steam 和此 App 下载的其他内容全部移到废纸篓。存档和配置会保留。";
+"Remove…" = "移除…";
+"Remove the game from this Mac?" = "要从这台 Mac 移除游戏吗？";
+"The space is free once you empty the Trash. Saves, settings and mod profiles stay, and come back if you install again." = "清倒废纸篓后空间才会释放。存档、设置和模组配置会保留，重新安装后会恢复。";
 
 /* HomeView */
 "No mods" = "没有模组";
@@ -119,6 +133,9 @@
 "Mods with a problem: %lld" = "有问题的模组：%lld";
 "Show" = "查看";
 "Mods are ready" = "模组已就绪";
+"BannerlordML %@ is available" = "BannerlordML %@ 已发布";
+"Fixes after a game update come this way." = "游戏更新后的修复会通过这里提供。";
+"Download" = "下载";
 "A newer game environment is available" = "有更新版本的游戏环境";
 "Came with an update of this app." = "随本 App 的更新一并提供。";
 "Update" = "更新";
@@ -132,6 +149,8 @@
 "Your own graphics settings" = "自定义图形设置";
 "%1$lld%% resolution, up to %2$lld FPS" = "分辨率 %1$lld%%，最高 %2$lld FPS";
 "Change" = "更改";
+"Continue" = "继续";
+"Opens this campaign straight away" = "直接打开这个战役";
 "%@ seems to have crashed the game" = "似乎是 %@ 导致游戏崩溃";
 "The game crashed" = "游戏崩溃了";
 "It happened while starting." = "发生在启动过程中。";
@@ -229,6 +248,17 @@
 "While playing" = "游戏中";
 "Show FPS" = "显示 FPS";
 "Apple's performance overlay, in the corner of the game. Applies the next time you play." = "在游戏画面角落显示 Apple 的性能浮层。下次游戏时生效。";
+"Measure the frame rate" = "测量帧率";
+"For the summary at the top. The numbers stay on your Mac." = "用于上方的摘要。数据只留在你的 Mac 上。";
+"Your last session" = "上次游戏";
+"Campaign map" = "战役地图";
+"Battles and towns" = "战斗与城镇";
+"Battles were slow" = "战斗运行缓慢";
+"The Smooth battles setting means fewer soldiers and a lower resolution." = "“流畅战斗”会减少士兵数量并降低分辨率。";
+"Nothing measured yet" = "还没有测量数据";
+"Play for a few minutes and your frame rate shows up here." = "玩几分钟后，这里会显示你的帧率。";
+"Turn on the measurement below and play for a few minutes." = "打开下方的测量，然后玩几分钟。";
+"%1$lld FPS on average, %2$lld in slow moments" = "平均 %1$lld FPS，较慢时 %2$lld";
 "Smooth battles" = "流畅战斗";
 "Balanced" = "均衡";
 "Best picture" = "画质优先";
@@ -262,8 +292,9 @@
 "Opening Steam" = "正在打开 Steam";
 "Steam is updating itself" = "Steam 正在自行更新";
 "Sign in to your account in the Steam window" = "请在 Steam 窗口中登录你的账户";
-"Press Install in the Steam window" = "请在 Steam 窗口中点按“安装”";
 "Steam is downloading the game. Keep your Mac plugged in and its lid open." = "Steam 正在下载游戏。请让 Mac 保持接通电源，并且不要合上盖子。";
+"Press Install in the Steam window" = "请在 Steam 窗口中点按“安装”";
+"Press Install in the Steam window and keep the folder it suggests. No Install button? Then this account may not own Bannerlord." = "在 Steam 窗口中点击“安装”，并保留它建议的文件夹。没有“安装”按钮？那么这个帐户可能没有 Bannerlord。";
 "Checking this Mac" = "正在检查这台 Mac";
 "Installing Rosetta" = "正在安装 Rosetta";
 "Downloading Wine and the graphics layer" = "正在下载 Wine 和图形层";
@@ -276,13 +307,14 @@
 "Location: %@" = "位置：%@";
 "Change…" = "更改…";
 "%lld GB free. The rest of your Mac stays as it is." = "可用空间 %lld GB。Mac 上的其他内容保持原样。";
+"Stopping" = "正在停止";
 "Stop watching" = "停止监视";
 "Stop" = "停止";
+"Not now" = "以后再说";
 "This folder cannot be used" = "无法使用此文件夹";
 "Choose a disk formatted as APFS. exFAT and network drives cannot hold the game environment." = "请选取 APFS 格式的磁盘。exFAT 和网络驱动器无法存放游戏环境。";
 "Install Rosetta and continue" = "安装 Rosetta 并继续";
 "Continue anyway" = "仍要继续";
-"Continue" = "继续";
 "Try again" = "重试";
 "Install" = "安装";
 "Choose where to keep the game. It needs about 85 GB." = "选取游戏的存放位置。需要约 85 GB 空间。";
@@ -297,6 +329,8 @@
 "The game needs Apple's Rosetta. Installing it means you accept Apple's software license agreement." = "游戏需要 Apple 的 Rosetta。安装即表示你接受 Apple 的软件许可协议。";
 "Steam for Mac is open. If it uses the same account, it can cut this download off. Quit it first." = "Steam Mac 版正在运行。如果它使用同一账户，可能会中断本次下载。请先将其退出。";
 "Steam has not downloaded anything for 5 minutes. Check your connection and free space, and see whether the download is paused in Steam." = "Steam 已有 5 分钟没有下载任何内容。请检查网络连接和可用空间，并查看下载是否在 Steam 中被暂停。";
+"The game is on the disk %@, which is not connected. Connect it, then try again." = "游戏位于磁盘“%@”上，但该磁盘未连接。请连接后重试。";
+"Steam is installing the game in %@, where this app cannot use it. Uninstall it there in Steam, then install it again in the folder Steam suggests." = "Steam 正在把游戏安装到 %@，此 App 无法使用那里的游戏。请在 Steam 中将其卸载，然后重新安装到 Steam 建议的文件夹。";
 "The download stopped. Check your connection and try again; it continues where it left off." = "下载已停止。请检查网络连接后重试，下载会从中断处继续。";
 "The downloaded file is not the expected one, so it was not used. Try again." = "下载的文件与预期不符，因此未使用。请重试。";
 "The files could not be unpacked. Make sure there is disk space, then try again." = "无法解压缩文件。请确认磁盘空间充足后重试。";

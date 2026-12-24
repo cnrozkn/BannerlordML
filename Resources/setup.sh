@@ -6,10 +6,13 @@ set -eu
 HERE="${0:A:h}"; . "$HERE/env.sh"; . "$HERE/components.sh"
 mkdir -p "$CACHE" "$RUN" "$LOGS"
 # One setup at a time, and stopping it stops its downloads: a curl left behind would write into the next one's file.
-if [ -f "$RUN/setup.pid" ] && kill -0 "$(cat "$RUN/setup.pid")" 2>/dev/null && [ "$(cat "$RUN/setup.pid")" != $$ ]; then exit 24; fi
+# The number alone proves nothing: after a restart it can belong to any program.
+other=$(cat "$RUN/setup.pid" 2>/dev/null || true)
+if [ -n "$other" ] && [ "$other" != $$ ] && [[ "$(ps -ww -o command= -p "$other" 2>/dev/null)" == *setup.sh* ]]; then exit 24; fi
 print -r -- $$ > "$RUN/setup.pid"
 trap 'rm -f "$RUN/setup.pid"' EXIT
 trap 'pkill -P $$ 2>/dev/null; rm -f "$RUN/setup.pid"; exit 25' TERM INT HUP
+trap '' PIPE   # when the app is gone, writing to it fails instead of ending the script without its traps
 NEED_GB=85   # the game is about 65 GB; Steam needs room to unpack it
 
 fetch() {  # fetch URL FILE [SHA256]; resumes, reports progress, refuses a wrong file
@@ -22,13 +25,15 @@ fetch() {  # fetch URL FILE [SHA256]; resumes, reports progress, refuses a wrong
     # Gives up on a dead connection instead of showing the same percentage for ever
     curl -fsSL --connect-timeout 20 --speed-limit 1000 --speed-time 30 --retry 5 --retry-delay 2 -C - -o "$file.part" "$url" & pid=$!
     while kill -0 $pid 2>/dev/null; do
-      size=$(stat -f %z "$file.part" 2>/dev/null || echo 0); [ "$total" -gt 0 ] && echo "@progress $(( size * 100 / total ))"; sleep 1
+      size=$(stat -f %z "$file.part" 2>/dev/null || echo 0); [ "$total" -gt 0 ] && echo "@progress $(( size * 100 / total ))" 2>/dev/null || { kill $pid; exit 25; }; sleep 1
     done
     wait $pid || return 20
   fi
   if [ -n "$sum" ] && ! echo "$sum  $file.part" | shasum -a 256 -c - >/dev/null 2>&1; then rm -f "$file.part"; return 21; fi
   mv -f "$file.part" "$file"
 }
+
+no_backup() { tmutil addexclusion "$@" >/dev/null 2>&1 </dev/null &! }   # tmutil waits for Spotlight, sometimes for minutes: nothing here waits for tmutil
 
 do_check() {
   echo "@step check"
@@ -40,7 +45,7 @@ do_check() {
   fi
   arch -x86_64 /usr/bin/true 2>/dev/null || exit 33
   # 65 GB that can be downloaded again does not belong in Time Machine. Saves and profiles stay in.
-  mkdir -p "$RUNTIME" "$STEAM/steamapps"; tmutil addexclusion "$RUNTIME" "$CACHE" "$STEAM/steamapps" 2>/dev/null || true
+  mkdir -p "$RUNTIME" "$STEAM/steamapps"; no_backup "$RUNTIME" "$CACHE" "$STEAM/steamapps"
 }
 
 do_rosetta() {  # only after the person agreed to Apple's licence in the app
@@ -69,7 +74,7 @@ do_runtime() {
   clear_the_way
   rm -rf "$RUNTIME"; mv "$stage/wine" "$RUNTIME"; rm -rf "$stage" "$stage.dx"
   for a in "$CACHE"/dxmt-*(N); do [ "${a:t}" = "${DXMT_URL:t}" ] || rm -f "$a"; done
-  tmutil addexclusion "$RUNTIME" 2>/dev/null || true
+  no_backup "$RUNTIME"
 }
 
 prefix_built() { [ -f "$WINEPREFIX/system.reg" ] && [ -f "$WINEPREFIX/drive_c/windows/syswow64/kernel32.dll" ] && cmp -s "$RUNTIME/lib/wine/x86_64-windows/d3d11.dll" "$WINEPREFIX/drive_c/windows/system32/d3d11.dll"; }
@@ -94,7 +99,9 @@ do_prefix() {
   else echo "@skip prefix"; fi
   # Wine points Documents and friends at the Mac's own folders. Real folders keep saves here, and need no permission.
   local u="$DOCS:h" d; u="${DOCS:h}"
-  for d in Desktop Documents Downloads Music Pictures Videos; do [ -L "$u/$d" ] && { rm "$u/$d"; mkdir -p "$u/$d"; }; done; return 0
+  for d in Desktop Documents Downloads Music Pictures Videos; do [ -L "$u/$d" ] && { rm "$u/$d"; mkdir -p "$u/$d"; }; done
+  # Saves and settings that outlived an earlier installation (see Removal.swift)
+  if [ -d "$APP_HOME/kept" ] && [ ! -e "$DOCS/Mount and Blade II Bannerlord" ]; then mkdir -p "$DOCS"; mv "$APP_HOME/kept" "$DOCS/Mount and Blade II Bannerlord"; fi
 }
 
 do_steam() {

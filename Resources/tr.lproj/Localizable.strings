@@ -1,6 +1,10 @@
 /* The key is the English sentence. Translate only the right side; keep %@, %lld, %1$@ and %% as they are. */
 
 /* App */
+"Setup is not finished" = "Kurulum bitmedi";
+"The next time you open the app it goes on from here. Until then nothing keeps your Mac awake for the download." = "Uygulamayı yeniden açtığında kaldığı yerden sürer. O zamana kadar indirme için Mac'ini uyanık tutan bir şey olmaz.";
+"Keep going" = "Sürdür";
+"Quit" = "Çık";
 "Install Mod…" = "Mod Kur…";
 "Play" = "Oyna";
 "Copy Report" = "Raporu Kopyala";
@@ -25,6 +29,7 @@
 "Backup failed" = "Yedeklenemedi";
 "Saves cannot be restored while the game runs." = "Oyun açıkken kayıt geri yüklenemez.";
 "Restore failed" = "Geri yüklenemedi";
+"The settings could not be saved" = "Ayarlar kaydedilemedi";
 "Bannerlord has an update" = "Bannerlord'un güncellemesi var";
 "Let Steam finish it first. Starting now would mix old and new files." = "Önce Steam güncellemeyi bitirsin. Şimdi başlatmak eski ve yeni dosyaları karıştırır.";
 "Fix the mod problems first" = "Önce mod sorunlarını gider";
@@ -37,7 +42,7 @@
 "Steam did not open" = "Steam açılmadı";
 "Start the game once first" = "Önce oyunu bir kez başlat";
 "Bannerlord creates its settings file the first time it runs." = "Bannerlord ayar dosyasını ilk çalışmasında oluşturur.";
-"The settings could not be saved" = "Ayarlar kaydedilemedi";
+"The game could not be removed" = "Oyun kaldırılamadı";
 "The game closed before it reached the menu" = "Oyun menüye gelmeden kapandı";
 "Try once without mods. If it happens again, copy the report and open an issue." = "Bir kez modsuz dene. Yine olursa raporu kopyala ve bir sorun kaydı aç.";
 "The game is already running" = "Oyun zaten açık";
@@ -93,12 +98,21 @@
 "Open System Settings" = "Sistem Ayarları'nı Aç";
 "Keep Steam running after the game" = "Oyundan sonra Steam açık kalsın";
 "Off, it quits shortly after you stop playing. On, the next start is faster." = "Kapalıyken Steam, oyunu bıraktıktan kısa süre sonra kapanır. Açıkken sonraki başlangıç daha hızlı olur.";
+"Updates" = "Güncellemeler";
+"Look for new versions" = "Yeni sürümlere bak";
+"When the app opens, it asks GitHub for the number of the newest version. Nothing else." = "Uygulama açılırken GitHub'a en yeni sürümün numarasını sorar. Başka bir şey göndermez.";
 "Folders" = "Klasörler";
 "Game and mods" = "Oyun ve modlar";
 "Mods installed by hand" = "Elle kurulan modlar";
 "Save backups" = "Kayıt yedekleri";
 "About" = "Hakkında";
 "An independent fan project, not affiliated with TaleWorlds Entertainment or Valve. Mount & Blade and Bannerlord are trademarks of TaleWorlds Entertainment." = "Bağımsız bir hayran projesidir; TaleWorlds Entertainment ya da Valve ile bağlantısı yoktur. Mount & Blade ve Bannerlord, TaleWorlds Entertainment'ın ticari markalarıdır.";
+"Remove" = "Kaldır";
+"Remove the game" = "Oyunu kaldır";
+"Moves the game, Steam and everything else this app downloaded to the Trash. Your saves and profiles stay." = "Oyunu, Steam'i ve bu uygulamanın indirdiği diğer her şeyi Çöp Sepeti'ne taşır. Kayıtların ve profillerin kalır.";
+"Remove…" = "Kaldır…";
+"Remove the game from this Mac?" = "Oyun bu Mac'ten kaldırılsın mı?";
+"The space is free once you empty the Trash. Saves, settings and mod profiles stay, and come back if you install again." = "Yer, Çöp Sepeti'ni boşaltınca açılır. Kayıtlar, ayarlar ve mod profilleri kalır; yeniden kurarsan geri gelir.";
 
 /* HomeView */
 "No mods" = "Mod yok";
@@ -119,6 +133,9 @@
 "Mods with a problem: %lld" = "Sorunlu mod: %lld";
 "Show" = "Göster";
 "Mods are ready" = "Modlar hazır";
+"BannerlordML %@ is available" = "BannerlordML %@ çıktı";
+"Fixes after a game update come this way." = "Oyun güncellemesinden sonraki düzeltmeler bu yolla gelir.";
+"Download" = "İndir";
 "A newer game environment is available" = "Oyun ortamının yenisi var";
 "Came with an update of this app." = "Bu uygulamanın güncellemesiyle geldi.";
 "Update" = "Güncelle";
@@ -132,6 +149,8 @@
 "Your own graphics settings" = "Kendi grafik ayarların";
 "%1$lld%% resolution, up to %2$lld FPS" = "%%%1$lld çözünürlük, en çok %2$lld FPS";
 "Change" = "Değiştir";
+"Continue" = "Devam Et";
+"Opens this campaign straight away" = "Bu seferi doğrudan açar";
 "%@ seems to have crashed the game" = "Oyunu %@ çökertmiş görünüyor";
 "The game crashed" = "Oyun çöktü";
 "It happened while starting." = "Açılırken oldu.";
@@ -229,6 +248,17 @@
 "While playing" = "Oynarken";
 "Show FPS" = "FPS göster";
 "Apple's performance overlay, in the corner of the game. Applies the next time you play." = "Apple'ın performans göstergesi, oyunun köşesinde. Bir sonraki açılışta geçerli olur.";
+"Measure the frame rate" = "Kare hızını ölç";
+"For the summary at the top. The numbers stay on your Mac." = "Üstteki özet için. Sayılar Mac'inde kalır.";
+"Your last session" = "Son oturumun";
+"Campaign map" = "Sefer haritası";
+"Battles and towns" = "Savaşlar ve şehirler";
+"Battles were slow" = "Savaşlar yavaştı";
+"The Smooth battles setting means fewer soldiers and a lower resolution." = "“Akıcı savaşlar” ayarı daha az asker ve daha düşük çözünürlük demektir.";
+"Nothing measured yet" = "Henüz ölçüm yok";
+"Play for a few minutes and your frame rate shows up here." = "Birkaç dakika oyna, kare hızın burada görünür.";
+"Turn on the measurement below and play for a few minutes." = "Aşağıdan ölçümü aç ve birkaç dakika oyna.";
+"%1$lld FPS on average, %2$lld in slow moments" = "Ortalama %1$lld FPS, yavaş anlarda %2$lld";
 "Smooth battles" = "Akıcı savaşlar";
 "Balanced" = "Dengeli";
 "Best picture" = "En iyi görüntü";
@@ -262,8 +292,9 @@
 "Opening Steam" = "Steam açılıyor";
 "Steam is updating itself" = "Steam kendini güncelliyor";
 "Sign in to your account in the Steam window" = "Steam penceresinde hesabına giriş yap";
-"Press Install in the Steam window" = "Steam penceresinde Yükle'ye bas";
 "Steam is downloading the game. Keep your Mac plugged in and its lid open." = "Steam oyunu indiriyor. Mac'in prize takılı, kapağı açık kalsın.";
+"Press Install in the Steam window" = "Steam penceresinde Yükle'ye bas";
+"Press Install in the Steam window and keep the folder it suggests. No Install button? Then this account may not own Bannerlord." = "Steam penceresinde Yükle'ye bas ve önerdiği klasörü değiştirme. Yükle düğmesi yok mu? O zaman bu hesapta Bannerlord olmayabilir.";
 "Checking this Mac" = "Bu Mac kontrol ediliyor";
 "Installing Rosetta" = "Rosetta kuruluyor";
 "Downloading Wine and the graphics layer" = "Wine ve grafik katmanı indiriliyor";
@@ -276,13 +307,14 @@
 "Location: %@" = "Konum: %@";
 "Change…" = "Değiştir…";
 "%lld GB free. The rest of your Mac stays as it is." = "%lld GB boş. Mac'inin geri kalanına dokunulmaz.";
+"Stopping" = "Durduruluyor";
 "Stop watching" = "İzlemeyi Bırak";
 "Stop" = "Durdur";
+"Not now" = "Şimdi değil";
 "This folder cannot be used" = "Bu klasör kullanılamaz";
 "Choose a disk formatted as APFS. exFAT and network drives cannot hold the game environment." = "APFS biçimli bir disk seç. exFAT ve ağ diskleri oyun ortamını taşıyamaz.";
 "Install Rosetta and continue" = "Rosetta'yı Kur ve Devam Et";
 "Continue anyway" = "Yine de Devam Et";
-"Continue" = "Devam Et";
 "Try again" = "Yeniden Dene";
 "Install" = "Kur";
 "Choose where to keep the game. It needs about 85 GB." = "Oyunun nerede duracağını seç. Yaklaşık 85 GB gerekir.";
@@ -297,6 +329,8 @@
 "The game needs Apple's Rosetta. Installing it means you accept Apple's software license agreement." = "Oyun Apple'ın Rosetta'sına ihtiyaç duyar. Kurmak, Apple'ın yazılım lisans sözleşmesini kabul etmek demektir.";
 "Steam for Mac is open. If it uses the same account, it can cut this download off. Quit it first." = "Mac için Steam açık. Aynı hesabı kullanıyorsa bu indirmeyi kesebilir. Önce onu kapat.";
 "Steam has not downloaded anything for 5 minutes. Check your connection and free space, and see whether the download is paused in Steam." = "Steam 5 dakikadır bir şey indirmedi. Bağlantını ve boş alanı kontrol et, indirme Steam'de duraklatılmış mı bak.";
+"The game is on the disk %@, which is not connected. Connect it, then try again." = "Oyun %@ diskinde, ama disk bağlı değil. Bağla, sonra yeniden dene.";
+"Steam is installing the game in %@, where this app cannot use it. Uninstall it there in Steam, then install it again in the folder Steam suggests." = "Steam oyunu %@ klasörüne kuruyor; bu uygulama onu orada kullanamaz. Steam'de oradan kaldır, sonra Steam'in önerdiği klasöre yeniden kur.";
 "The download stopped. Check your connection and try again; it continues where it left off." = "İndirme durdu. Bağlantını kontrol edip yeniden dene; kaldığı yerden sürer.";
 "The downloaded file is not the expected one, so it was not used. Try again." = "İnen dosya beklenen dosya değil, bu yüzden kullanılmadı. Yeniden dene.";
 "The files could not be unpacked. Make sure there is disk space, then try again." = "Dosyalar açılamadı. Diskte yer olduğundan emin olup yeniden dene.";

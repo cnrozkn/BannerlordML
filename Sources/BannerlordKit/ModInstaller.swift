@@ -76,8 +76,8 @@ public struct ModInstaller: Sendable {
     private func run(_ tool: String, _ arguments: [String]) throws -> String {
         let p = Process(), out = Pipe(); p.executableURL = URL(fileURLWithPath: tool); p.arguments = arguments
         p.standardOutput = out; p.standardError = FileHandle.nullDevice
-        try p.run(); let data = out.fileHandleForReading.readDataToEndOfFile(); p.waitUntilExit()
-        guard p.terminationStatus == 0 else { throw Failure.unreadableArchive }
+        let ending = try Ending(starting: p), data = out.fileHandleForReading.readDataToEndOfFile()
+        guard ending.wait() == 0 else { throw Failure.unreadableArchive }
         return String(decoding: data, as: UTF8.self)
     }
 }

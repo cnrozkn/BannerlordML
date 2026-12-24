@@ -1,6 +1,10 @@
 /* The key is the English sentence. Translate only the right side; keep %@, %lld, %1$@ and %% as they are. */
 
 /* App */
+"Setup is not finished" = "Setup is not finished";
+"The next time you open the app it goes on from here. Until then nothing keeps your Mac awake for the download." = "The next time you open the app it goes on from here. Until then nothing keeps your Mac awake for the download.";
+"Keep going" = "Keep going";
+"Quit" = "Quit";
 "Install Mod…" = "Install Mod…";
 "Play" = "Play";
 "Copy Report" = "Copy Report";
@@ -25,6 +29,7 @@
 "Backup failed" = "Backup failed";
 "Saves cannot be restored while the game runs." = "Saves cannot be restored while the game runs.";
 "Restore failed" = "Restore failed";
+"The settings could not be saved" = "The settings could not be saved";
 "Bannerlord has an update" = "Bannerlord has an update";
 "Let Steam finish it first. Starting now would mix old and new files." = "Let Steam finish it first. Starting now would mix old and new files.";
 "Fix the mod problems first" = "Fix the mod problems first";
@@ -37,7 +42,7 @@
 "Steam did not open" = "Steam did not open";
 "Start the game once first" = "Start the game once first";
 "Bannerlord creates its settings file the first time it runs." = "Bannerlord creates its settings file the first time it runs.";
-"The settings could not be saved" = "The settings could not be saved";
+"The game could not be removed" = "The game could not be removed";
 "The game closed before it reached the menu" = "The game closed before it reached the menu";
 "Try once without mods. If it happens again, copy the report and open an issue." = "Try once without mods. If it happens again, copy the report and open an issue.";
 "The game is already running" = "The game is already running";
@@ -93,12 +98,21 @@
 "Open System Settings" = "Open System Settings";
 "Keep Steam running after the game" = "Keep Steam running after the game";
 "Off, it quits shortly after you stop playing. On, the next start is faster." = "Off, it quits shortly after you stop playing. On, the next start is faster.";
+"Updates" = "Updates";
+"Look for new versions" = "Look for new versions";
+"When the app opens, it asks GitHub for the number of the newest version. Nothing else." = "When the app opens, it asks GitHub for the number of the newest version. Nothing else.";
 "Folders" = "Folders";
 "Game and mods" = "Game and mods";
 "Mods installed by hand" = "Mods installed by hand";
 "Save backups" = "Save backups";
 "About" = "About";
 "An independent fan project, not affiliated with TaleWorlds Entertainment or Valve. Mount & Blade and Bannerlord are trademarks of TaleWorlds Entertainment." = "An independent fan project, not affiliated with TaleWorlds Entertainment or Valve. Mount & Blade and Bannerlord are trademarks of TaleWorlds Entertainment.";
+"Remove" = "Remove";
+"Remove the game" = "Remove the game";
+"Moves the game, Steam and everything else this app downloaded to the Trash. Your saves and profiles stay." = "Moves the game, Steam and everything else this app downloaded to the Trash. Your saves and profiles stay.";
+"Remove…" = "Remove…";
+"Remove the game from this Mac?" = "Remove the game from this Mac?";
+"The space is free once you empty the Trash. Saves, settings and mod profiles stay, and come back if you install again." = "The space is free once you empty the Trash. Saves, settings and mod profiles stay, and come back if you install again.";
 
 /* HomeView */
 "No mods" = "No mods";
@@ -119,6 +133,9 @@
 "Mods with a problem: %lld" = "Mods with a problem: %lld";
 "Show" = "Show";
 "Mods are ready" = "Mods are ready";
+"BannerlordML %@ is available" = "BannerlordML %@ is available";
+"Fixes after a game update come this way." = "Fixes after a game update come this way.";
+"Download" = "Download";
 "A newer game environment is available" = "A newer game environment is available";
 "Came with an update of this app." = "Came with an update of this app.";
 "Update" = "Update";
@@ -132,6 +149,8 @@
 "Your own graphics settings" = "Your own graphics settings";
 "%1$lld%% resolution, up to %2$lld FPS" = "%1$lld%% resolution, up to %2$lld FPS";
 "Change" = "Change";
+"Continue" = "Continue";
+"Opens this campaign straight away" = "Opens this campaign straight away";
 "%@ seems to have crashed the game" = "%@ seems to have crashed the game";
 "The game crashed" = "The game crashed";
 "It happened while starting." = "It happened while starting.";
@@ -229,6 +248,17 @@
 "While playing" = "While playing";
 "Show FPS" = "Show FPS";
 "Apple's performance overlay, in the corner of the game. Applies the next time you play." = "Apple's performance overlay, in the corner of the game. Applies the next time you play.";
+"Measure the frame rate" = "Measure the frame rate";
+"For the summary at the top. The numbers stay on your Mac." = "For the summary at the top. The numbers stay on your Mac.";
+"Your last session" = "Your last session";
+"Campaign map" = "Campaign map";
+"Battles and towns" = "Battles and towns";
+"Battles were slow" = "Battles were slow";
+"The Smooth battles setting means fewer soldiers and a lower resolution." = "The Smooth battles setting means fewer soldiers and a lower resolution.";
+"Nothing measured yet" = "Nothing measured yet";
+"Play for a few minutes and your frame rate shows up here." = "Play for a few minutes and your frame rate shows up here.";
+"Turn on the measurement below and play for a few minutes." = "Turn on the measurement below and play for a few minutes.";
+"%1$lld FPS on average, %2$lld in slow moments" = "%1$lld FPS on average, %2$lld in slow moments";
 "Smooth battles" = "Smooth battles";
 "Balanced" = "Balanced";
 "Best picture" = "Best picture";
@@ -262,8 +292,9 @@
 "Opening Steam" = "Opening Steam";
 "Steam is updating itself" = "Steam is updating itself";
 "Sign in to your account in the Steam window" = "Sign in to your account in the Steam window";
-"Press Install in the Steam window" = "Press Install in the Steam window";
 "Steam is downloading the game. Keep your Mac plugged in and its lid open." = "Steam is downloading the game. Keep your Mac plugged in and its lid open.";
+"Press Install in the Steam window" = "Press Install in the Steam window";
+"Press Install in the Steam window and keep the folder it suggests. No Install button? Then this account may not own Bannerlord." = "Press Install in the Steam window and keep the folder it suggests. No Install button? Then this account may not own Bannerlord.";
 "Checking this Mac" = "Checking this Mac";
 "Installing Rosetta" = "Installing Rosetta";
 "Downloading Wine and the graphics layer" = "Downloading Wine and the graphics layer";
@@ -276,13 +307,14 @@
 "Location: %@" = "Location: %@";
 "Change…" = "Change…";
 "%lld GB free. The rest of your Mac stays as it is." = "%lld GB free. The rest of your Mac stays as it is.";
+"Stopping" = "Stopping";
 "Stop watching" = "Stop watching";
 "Stop" = "Stop";
+"Not now" = "Not now";
 "This folder cannot be used" = "This folder cannot be used";
 "Choose a disk formatted as APFS. exFAT and network drives cannot hold the game environment." = "Choose a disk formatted as APFS. exFAT and network drives cannot hold the game environment.";
 "Install Rosetta and continue" = "Install Rosetta and continue";
 "Continue anyway" = "Continue anyway";
-"Continue" = "Continue";
 "Try again" = "Try again";
 "Install" = "Install";
 "Choose where to keep the game. It needs about 85 GB." = "Choose where to keep the game. It needs about 85 GB.";
@@ -297,6 +329,8 @@
 "The game needs Apple's Rosetta. Installing it means you accept Apple's software license agreement." = "The game needs Apple's Rosetta. Installing it means you accept Apple's software license agreement.";
 "Steam for Mac is open. If it uses the same account, it can cut this download off. Quit it first." = "Steam for Mac is open. If it uses the same account, it can cut this download off. Quit it first.";
 "Steam has not downloaded anything for 5 minutes. Check your connection and free space, and see whether the download is paused in Steam." = "Steam has not downloaded anything for 5 minutes. Check your connection and free space, and see whether the download is paused in Steam.";
+"The game is on the disk %@, which is not connected. Connect it, then try again." = "The game is on the disk %@, which is not connected. Connect it, then try again.";
+"Steam is installing the game in %@, where this app cannot use it. Uninstall it there in Steam, then install it again in the folder Steam suggests." = "Steam is installing the game in %@, where this app cannot use it. Uninstall it there in Steam, then install it again in the folder Steam suggests.";
 "The download stopped. Check your connection and try again; it continues where it left off." = "The download stopped. Check your connection and try again; it continues where it left off.";
 "The downloaded file is not the expected one, so it was not used. Try again." = "The downloaded file is not the expected one, so it was not used. Try again.";
 "The files could not be unpacked. Make sure there is disk space, then try again." = "The files could not be unpacked. Make sure there is disk space, then try again.";

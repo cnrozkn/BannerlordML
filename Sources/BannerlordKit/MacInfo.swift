@@ -88,6 +88,24 @@ public struct GameSettings: Equatable, Sendable {
                             shadows: n("shadowmap_resolution", 1), characters: n("character_detail", 2), environment: n("environment_detail", 2), textures: n("texture_quality", 1), ambientOcclusion: n("occlusion_technique", 1) != 0)
     }
 
+    /// What the game picks for itself on an M4 and this app does not tune. A key that is missing falls to the lowest value, even a small window.
+    static let firstStart = [("first_time", "0"), ("display_mode", "1"), ("number_of_ragdolls", "2"), ("max_simultaneous_sound_event_count", "3"), ("texture_filtering", "3"), ("texture_budget", "3"), ("shader_quality", "1"),
+        ("terrain_quality", "1"), ("particle_quality", "1"), ("particle_detail", "1"), ("lighting_quality", "2"), ("decal_quality", "2"), ("water_quality", "1"), ("shadowmap_type", "2"), ("shadowmap_filtering", "1"), ("animation_sampling_quality", "0"), ("enable_cloth_simulation", "1"), ("enable_flora_sway", "1"), ("enable_gpu_particle", "1"),
+        ("postfx_dof", "1"), ("postfx_sssss", "1"), ("postfx_bloom", "1"), ("postfx_sunshafts", "1"), ("postfx_grain", "1")]
+    /// The game's own names for its languages, by the app's language codes.
+    static let languages = ["en": "English", "tr": "Türkçe", "de": "Deutsch", "fr": "Français", "it": "Italiano", "es": "Español (LA)", "pt-BR": "Português (BR)", "pl": "Polski", "ru": "Русский", "ja": "日本語", "ko": "한국어", "zh-Hans": "简体中文", "zh-Hant": "繁體中文"]
+
+    /// Writes the settings before the very first start. Without `first_time = 0` the game replaces them with its own choice: smoothing
+    /// that shakes, and motion blur. Does nothing once the game has files of its own.
+    public func prepareFirstStart(_ paths: Paths, mac: MacInfo, language: String) throws {
+        let fm = FileManager.default
+        try fm.createDirectory(at: paths.engineConfig.deletingLastPathComponent(), withIntermediateDirectories: true)
+        func put(_ lines: [String], _ url: URL) throws { if !fm.fileExists(atPath: url.path) { try Data((lines.joined(separator: "\r\n") + "\r\n").utf8).write(to: url, options: .atomic) } }
+        let values = Self.firstStart + [("display_width", "\(mac.displayWidth)"), ("display_height", "\(mac.displayHeight)")] + engineValues + Self.fixed
+        try put(values.map { "\($0) = \($1)" }, paths.engineConfig)
+        try put(["Language=\(Self.languages[language] ?? "English")", "BattleSize=\(battleSize)"], paths.gameConfig)
+    }
+
     /// Returns false when the game has not created its files yet: that happens on its first start.
     @discardableResult
     public func write(_ paths: Paths) throws -> Bool {

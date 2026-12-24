@@ -12,6 +12,7 @@ struct PerformanceView: View {
             Text(L("%1$@, graphics cores: %2$lld, memory: %3$lld GB, display: %4$@", mac.chip, mac.gpuCores, mac.memoryGB, "\(mac.displayWidth) × \(mac.displayHeight)")).font(.title3).foregroundStyle(Color.muted).padding(.top, -14)
             if model.settings == nil { Label(L("Start the game once. It creates its settings file, and this page can then tune it."), systemImage: "info.circle").foregroundStyle(Color.caution) }
             else if model.phase != .idle { Label(L("Quit the game to change these."), systemImage: "info.circle").foregroundStyle(Color.caution) }
+            lastSession(now)
             Group2(title: L("Tuned for this Mac")) {
                 ForEach(GameSettings.Preset.allCases, id: \.self) { p in
                     let s = GameSettings.recommended(p, for: mac), on = now == s
@@ -35,9 +36,23 @@ struct PerformanceView: View {
                 }.disabled(locked)
             }
             Group2(title: L("While playing")) {
-                Row(title: L("Show FPS"), detail: L("Apple's performance overlay, in the corner of the game. Applies the next time you play."), last: true) { Toggle(L("Show FPS"), isOn: $model.showStats).labelsHidden().toggleStyle(.switch) }
+                Row(title: L("Show FPS"), detail: L("Apple's performance overlay, in the corner of the game. Applies the next time you play."), last: !AppModel.canMeasureQuietly) { Toggle(L("Show FPS"), isOn: $model.showStats).labelsHidden().toggleStyle(.switch) }
+                if AppModel.canMeasureQuietly { Row(title: L("Measure the frame rate"), detail: L("For the summary at the top. The numbers stay on your Mac."), last: true) { Toggle(L("Measure the frame rate"), isOn: $model.measure).labelsHidden().toggleStyle(.switch).disabled(model.showStats) } }
             }
         }
+    }
+
+    @ViewBuilder private func lastSession(_ now: GameSettings?) -> some View {
+        let s = model.session, slow = (s?.battle).map { $0.average < 40 || $0.low < 28 } ?? false, smooth = GameSettings.recommended(.smooth, for: model.mac)
+        Group2(title: L("Your last session")) {
+            if let m = s?.map { part(L("Campaign map"), m, last: s?.battle == nil) }
+            if let b = s?.battle { part(L("Battles and towns"), b, last: !slow || now == smooth) }
+            if slow, now != smooth { Row(icon: "lightbulb.fill", tint: .brass, title: L("Battles were slow"), detail: L("The Smooth battles setting means fewer soldiers and a lower resolution."), last: true) { Button(L("Use")) { save(smooth) }.disabled(model.phase != .idle || model.settings == nil) } }
+            if s == nil { Row(icon: "gauge.with.dots.needle.0percent", title: L("Nothing measured yet"), detail: AppModel.canMeasureQuietly && model.measure || model.showStats ? L("Play for a few minutes and your frame rate shows up here.") : L("Turn on the measurement below and play for a few minutes."), last: true) { EmptyView() } }
+        }
+    }
+    private func part(_ title: String, _ p: PlaySession.Part, last: Bool) -> some View {
+        Row(title: title, detail: Duration.seconds(p.seconds).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .abbreviated, maximumUnitCount: 2)), last: last) { Text(L("%1$lld FPS on average, %2$lld in slow moments", p.average, p.low)).monospacedDigit() }
     }
 
     private func save(_ s: GameSettings) { model.apply(s); draft = nil }

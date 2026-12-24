@@ -12,8 +12,12 @@ public struct SetupState: Equatable, Sendable {
     public var signedIn = false
     public var game = false
     public var modSupport = false
+    /// Steam has accepted the installation, even if it has not said how large it is.
+    public var gameStarted = false
     /// 0...1 while Steam downloads the game.
     public var gameProgress: Double?
+    /// What Steam has on disk so far. Moves while the last percent, which is not shown, still loads.
+    public var gameBytes: Int?
     public var isComplete: Bool { environment && game && modSupport }
 
     public static func read(_ paths: Paths) -> SetupState {
@@ -23,25 +27,47 @@ public struct SetupState: Equatable, Sendable {
         let manifest = Manifest(contentsOf: paths.manifest)
         // Bit 4 means installed and stays set while an update waits, so an update never sends people back to setup.
         s.game = (manifest?["StateFlags"] ?? 0) & 4 != 0 && fm.fileExists(atPath: paths.gameBin.appending(path: "Bannerlord.exe").path)
-        if !s.game, let total = manifest?["BytesToStage"], total > 0 { s.gameProgress = min(0.99, Double(allocatedSize(paths.downloading)) / Double(total)) }
+        if !s.game, let manifest {
+            let bytes = allocatedSize(paths.downloading); s.gameStarted = true; s.gameBytes = bytes
+            if let total = ["BytesToStage", "BytesToDownload", "SizeOnDisk"].lazy.compactMap({ manifest[$0] }).first(where: { $0 > 0 }) { s.gameProgress = min(0.99, Double(bytes) / Double(total)) }
+        }
         s.modSupport = fm.fileExists(atPath: paths.blse.path) && Set(ModInfo.libraries).isSubset(of: Library.scan(paths).mods.map(\.id))
         return s
     }
 
     /// Steam writes its connection state into every log line; the last one counts.
-    static func signedIn(_ paths: Paths) -> Bool {
-        guard let data = try? Data(contentsOf: paths.steam.appending(path: "logs/connection_log.txt"), options: .mappedIfSafe) else { return false }
-        let last = String(decoding: data.suffix(40_000), as: UTF8.self).split(whereSeparator: \.isNewline).last { $0.contains("[Logged On") || $0.contains("[Logged Off") || $0.contains("[Logging On") }
+    /// `after`: only what was written since then. A Steam that was closed leaves "Logged On" behind.
+    public static func signedIn(_ paths: Paths, after: Int = 0) -> Bool {
+        guard let data = try? Data(contentsOf: connectionLog(paths), options: .mappedIfSafe) else { return false }
+        let new = data.count >= after ? data.dropFirst(after) : data                                        // shorter: Steam began a new file
+        let last = String(decoding: new.suffix(40_000), as: UTF8.self).split(whereSeparator: \.isNewline).last { $0.contains("[Logged On") || $0.contains("[Logged Off") || $0.contains("[Logging On") }
         return last?.contains("[Logged On") ?? false
+    }
+
+    private static func connectionLog(_ paths: Paths) -> URL { paths.steam.appending(path: "logs/connection_log.txt") }
+    public static func signInLogSize(_ paths: Paths) -> Int { (try? connectionLog(paths).resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0 }
+
+    /// Where Steam puts the game when somebody picked another library folder. This app only knows the default one.
+    public static func otherLibrary(_ paths: Paths) -> String? {
+        guard let text = try? String(contentsOf: paths.steamApps.appending(path: "libraryfolders.vdf"), encoding: .utf8) else { return nil }
+        for m in text.matches(of: #/"path"\s+"([^"]+)"/#) {
+            let folder = m.1.replacingOccurrences(of: "\\\\", with: "\\")
+            guard folder.lowercased() != #"c:\program files (x86)\steam"#, folder.dropFirst().first == ":" else { continue }
+            let unix = paths.home.appending(path: "prefix/dosdevices/\(folder.prefix(2).lowercased())/" + folder.dropFirst(3).replacingOccurrences(of: "\\", with: "/")).appending(path: "steamapps/appmanifest_\(Paths.appID).acf")
+            if FileManager.default.fileExists(atPath: unix.path) { return folder }
+        }
+        return nil
     }
 
     /// 0...1 while Steam updates itself, which it does before the first sign-in. Its log is localized; the numbers are not.
     public static func steamUpdate(_ paths: Paths) -> Double? {
         guard let data = try? Data(contentsOf: paths.steam.appending(path: "logs/bootstrap_log.txt")) else { return nil }
         let text = String(decoding: data.suffix(2_000), as: UTF8.self)
-        guard let line = text.split(whereSeparator: \.isNewline).last, let m = line.firstMatch(of: #/\(([\d.,\s]+)/([\d.,\s]+)KB\)/#) else { return nil }
-        guard let done = Double(m.1.filter(\.isNumber)), let all = Double(m.2.filter(\.isNumber)), all > 0 else { return nil }
-        return min(1, done / all)
+        guard let line = text.split(whereSeparator: \.isNewline).last, let inside = line.matches(of: #/[(（]([^()（）]*)[)）]/#).last?.1 else { return nil }
+        // "(94,079 / 188,158 KB)", "(870 of 336,229 KB)", "（已下載 870 KB，共 336 229 KB）": two numbers, whatever stands between them
+        let numbers = inside.matches(of: #/\d[\d.,\s\u{A0}\u{202F}]*/#).compactMap { Double($0.0.filter(\.isNumber)) }
+        guard numbers.count == 2, let all = numbers.max(), all > 0 else { return nil }
+        return numbers.min()! / all
     }
 
     /// Bytes really on disk: Steam reserves full-size files first, so file sizes would show 100 % at once.
@@ -92,15 +118,27 @@ public struct SetupRunner: Sendable {
             p.standardInput = FileHandle.nullDevice; p.standardOutput = pipe; p.standardError = FileHandle.nullDevice
             let reader = Task.detached {
                 do {
-                    try FileManager.default.createDirectory(at: paths.home, withIntermediateDirectories: true); try p.run()
+                    try FileManager.default.createDirectory(at: paths.home, withIntermediateDirectories: true); try Task.checkCancellation(); let ending = try Ending(starting: p); current.set(ending)
                     for try await line in pipe.fileHandleForReading.bytes.lines { if let e = Self.parse(line) { out.yield(e) } }
-                    p.waitUntilExit()
-                    if p.terminationStatus == 0 { out.finish() } else { out.finish(throwing: SetupFailure(rawValue: p.terminationStatus) ?? .unknown) }
+                    let status = ending.wait()
+                    if status == 0 { out.finish() } else { out.finish(throwing: SetupFailure(rawValue: status) ?? .unknown) }
                 } catch { out.finish(throwing: error) }
             }
-            out.onTermination = { reason in if case .cancelled = reason { p.terminate(); reader.cancel() } }
+            out.onTermination = { reason in
+                guard case .cancelled = reason else { return }
+                reader.cancel(); if p.isRunning { p.terminate() }   // terminating one that never started would crash
+            }
         }
     }
+    /// Returns once the last step's script is really gone: it finishes what it is doing before it stops.
+    public func settled() async { if let e = current.get() { _ = await Task.detached { e.wait() }.value } }
+
+    private final class Current: @unchecked Sendable {
+        private let lock = NSLock(); private var ending: Ending?
+        func set(_ e: Ending) { lock.withLock { ending = e } }
+        func get() -> Ending? { lock.withLock { ending } }
+    }
+    private let current = Current()
 
     static func parse(_ line: String) -> Event? {
         if line == "@outdated" { return .outdated }

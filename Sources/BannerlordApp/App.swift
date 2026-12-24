@@ -4,11 +4,28 @@ import BannerlordKit
 /// Holds the one model, so choosing another location for the game can start over cleanly.
 @MainActor @Observable final class Root {
     private(set) var model = AppModel()
-    func useHome(_ folder: URL) { UserDefaults.standard.set(folder.path, forKey: "home"); model = AppModel() }
+    func useHome(_ folder: URL) { UserDefaults.standard.set(folder.path, forKey: "home"); startOver() }
+    func startOver() { model = AppModel() }
+}
+
+/// Setup runs for hours. Closing the window must not end it, and quitting should be on purpose.
+@MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
+    var setup: () -> SetupModel? = { nil }
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { setup()?.isRunning != true }
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard let setup = setup(), setup.isRunning else { return .terminateNow }
+        let ask = NSAlert(); ask.messageText = L("Setup is not finished")
+        ask.informativeText = L("The next time you open the app it goes on from here. Until then nothing keeps your Mac awake for the download.")
+        ask.addButton(withTitle: L("Keep going")); ask.addButton(withTitle: L("Quit"))
+        guard ask.runModal() == .alertSecondButtonReturn else { return .terminateCancel }
+        setup.stop(); Task { await setup.ended(); sender.reply(toApplicationShouldTerminate: true) }
+        return .terminateLater
+    }
 }
 
 @main
 struct BannerlordMLApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var root = Root()
     var body: some Scene {
         Window("BannerlordML", id: "main") {
@@ -17,7 +34,9 @@ struct BannerlordMLApp: App {
                 .id(ObjectIdentifier(model)).environment(model).environment(root)
                 .tint(.brass).foregroundStyle(Color.cream).menuStyle(.button).buttonStyle(.bordered).preferredColorScheme(.dark)
                 .frame(minWidth: 900, minHeight: 600)
+                .onAppear { delegate.setup = { [root] in root.model.setup } }
                 .task(id: ObjectIdentifier(model)) { await model.watch() }
+                .task(id: ObjectIdentifier(model)) { await model.watchReleases() }
                 .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in Task { await model.refresh() } }
         }
         .defaultSize(width: 1080, height: 740).windowStyle(.hiddenTitleBar)
@@ -38,4 +57,6 @@ struct BannerlordMLApp: App {
 enum Links {
     static let project = URL(string: "https://github.com/cnrozkn/BannerlordML")!
     static let issues = URL(string: "https://github.com/cnrozkn/BannerlordML/issues/new/choose")!
+    /// Another address can be set for tests: `-releases https://…`
+    static var latestRelease: URL { UserDefaults.standard.string(forKey: "releases").flatMap(URL.init) ?? URL(string: "https://api.github.com/repos/cnrozkn/BannerlordML/releases/latest")! }
 }

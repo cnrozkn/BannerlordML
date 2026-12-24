@@ -160,12 +160,36 @@ import Testing
         let s = Sandbox(), log = s.paths.steam.appending(path: "logs/bootstrap_log.txt"); #expect(SetupState.steamUpdate(s.paths) == nil)
         try write("[2026-12-24 02:35:09] Güncelleme indiriliyor (94,079 / 188,158 KB)...\n", log); #expect(SetupState.steamUpdate(s.paths) == 0.5)
         try write("x\n[1] Downloading update (1.000 of?) \n", log); #expect(SetupState.steamUpdate(s.paths) == nil)
+        // Steam's own sentences in the app's languages
+        for line in ["Downloading update (870 of 3,480 KB)...", "Update wird heruntergeladen (870 von 3.480 KB) …", "Téléchargement : (870 sur 3\u{202F}480 Ko)", "Download in corso (870 di 3.480 KB)...", "Descargando archivos (870 de 3.480 KB)...", "Baixando atualização (870 de 3.480 KB)...", "Pobieranie aktualizacji (870 z 3\u{A0}480 KB)…", "Загрузка обновления (870 из 3 480 КБ)...", "更新をダウンロード中（870 / 3,480 KB）...", "업데이트 다운로드 중...(870/3,480KB)", "正在下载更新 (已下载 870，共 3,480 KB)...", "正在下載更新（已下載 870 KB，共 3,480 KB）…"] {
+            try write("[2026-12-24 02:35:09] \(line)\n", log); #expect(SetupState.steamUpdate(s.paths) == 0.25, "\(line)")
+        }
         try write("[2026-12-24 02:36:58] Verification complete\n", log); #expect(SetupState.steamUpdate(s.paths) == nil)
     }
     @Test func signInFollowsTheLastLine() throws {
         let s = Sandbox(), log = s.paths.steam.appending(path: "logs/connection_log.txt")
         try write("[1] [Logging On, 4, 3] x\n[2] [Logged On, 4, 3] ok\n[3] CClientJob: cached\n", log); #expect(SetupState.read(s.paths).signedIn)
         try write("[2] [Logged On, 4, 3] ok\n[4] [Logged Off, 4, 0] 'Session Replaced'\n", log); #expect(!SetupState.read(s.paths).signedIn)
+    }
+    /// A Steam that was closed leaves "Logged On" as its last word.
+    @Test func anOldSignInDoesNotCount() throws {
+        let s = Sandbox(), log = s.paths.steam.appending(path: "logs/connection_log.txt"), old = "[1] [Logged On, 4, 3] ok\n"
+        try write(old, log); let size = SetupState.signInLogSize(s.paths); #expect(size == old.utf8.count); #expect(SetupState.signedIn(s.paths)); #expect(!SetupState.signedIn(s.paths, after: size))
+        try write(old + "[2] [Logging On, 4, 3] x\n", log); #expect(!SetupState.signedIn(s.paths, after: size)); try write(old + "[2] [Logging On, 4, 3] x\n[3] [Logged On, 4, 3] ok\n", log); #expect(SetupState.signedIn(s.paths, after: size))
+        try write("[9] [Logged On] y\n", log); #expect(SetupState.signedIn(s.paths, after: 500))   // Steam began a new file
+    }
+    @Test func gameInAnotherLibraryIsNoticed() throws {
+        let s = Sandbox(), disk = s.root.appending(path: "disk"), dos = s.paths.home.appending(path: "prefix/dosdevices"); try FileManager.default.createDirectory(at: dos, withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(at: dos.appending(path: "d:"), withDestinationURL: disk)
+        try write("\"0\"\n{\n\"path\"\t\t\"C:\\\\Program Files (x86)\\\\Steam\"\n}\n\"1\"\n{\n\"path\"\t\t\"D:\\\\Steam Games\"\n}", s.paths.steamApps.appending(path: "libraryfolders.vdf")); #expect(SetupState.otherLibrary(s.paths) == nil)
+        try write("x", disk.appending(path: "Steam Games/steamapps/appmanifest_261550.acf")); #expect(SetupState.otherLibrary(s.paths) == "D:\\Steam Games")
+    }
+    @Test func downloadWithoutASizeStillCountsAsStarted() throws {
+        let s = Sandbox(); #expect(!SetupState.read(s.paths).gameStarted); try write("\"StateFlags\"\t\t\"1026\"\n\t\"BytesToStage\"\t\t\"0\"", s.paths.manifest)
+        let state = SetupState.read(s.paths); #expect(state.gameStarted); #expect(state.gameProgress == nil); #expect(state.gameBytes == 0)
+    }
+    @Test func aMissingDiskIsNamed() {
+        #expect(Paths(home: URL(fileURLWithPath: "/Volumes/No Such Disk 9/BannerlordML")).missingDisk == "No Such Disk 9"); #expect(Paths(home: URL(fileURLWithPath: "/Users/x/BannerlordML")).missingDisk == nil)
     }
     @Test func modSupportNeedsLoaderAndEveryLibrary() throws {
         let s = Sandbox(); try write("", s.paths.blse); for id in ModInfo.libraries.dropLast() { s.module(id, in: s.paths.modules) }
@@ -177,6 +201,22 @@ import Testing
         var seen: [SetupRunner.Event] = []; for try await e in SetupRunner(paths: s.paths, script: script).run("ok") { seen.append(e) }
         #expect(seen == [.step("runtime"), .progress(0.4), .freeSpace(12)])
         await #expect(throws: SetupFailure.wrongFile) { for try await _ in SetupRunner(paths: s.paths, script: script).run("bad") {} }
+    }
+}
+
+@Suite struct Endings {
+    /// `Process.waitUntilExit` now and then missed the end of a program and waited for ever. Setup then stood still after a finished step.
+    @Test(.timeLimit(.minutes(1))) func everyStepIsSeenToEnd() async throws {
+        let s = Sandbox(), script = s.root.appending(path: "s.sh"); try FileManager.default.createDirectory(at: s.root, withIntermediateDirectories: true)
+        try "echo '@done'; [ \"$1\" = bad ] && exit 21; exit 0".write(to: script, atomically: true, encoding: .utf8)
+        let runner = SetupRunner(paths: s.paths, script: script)
+        try await withThrowingTaskGroup(of: Void.self) { g in
+            for i in 0..<400 {
+                if i >= 12 { try await g.next() }
+                g.addTask { if i % 2 == 0 { for try await _ in runner.run("ok") {} } else { _ = Engine.isGameRunning() } }
+            }
+            try await g.waitForAll()
+        }
     }
 }
 
@@ -204,6 +244,71 @@ import Testing
         let want = GameSettings.recommended(.balanced, for: airM4); #expect(try want.write(s.paths)); #expect(GameSettings.read(s.paths) == want)
         let text = try String(contentsOf: s.paths.engineConfig, encoding: .utf8); #expect(text.contains("master_volume = 0.3000\r\n")); #expect(!text.contains("antialiasing_technique = 3")); #expect(text.contains("resolution_scale = 85.0000\r\n")); #expect(text.hasSuffix("\r\n"))
         #expect(try Data(contentsOf: s.paths.gameConfig) == Data("\u{FEFF}Language=English\r\nBattleSize=\(want.battleSize)\r\nUIScale=1".utf8))   // bytes: reading as a String drops the BOM
+    }
+}
+
+@Suite struct FirstStart {
+    let mac = MacInfo(chip: "Apple M4", gpuCores: 10, performanceCores: 4, memoryGB: 24, displayWidth: 1470, displayHeight: 956)
+    /// Seen on 1.5.7: without `first_time = 0` the game puts its own choice over these, with SMAA x2 and motion blur.
+    @Test func gameStartsTunedAndInTheRightLanguage() throws {
+        let s = Sandbox(), want = GameSettings.recommended(.balanced, for: mac); try want.prepareFirstStart(s.paths, mac: mac, language: "tr")
+        let engine = try String(contentsOf: s.paths.engineConfig, encoding: .utf8), game = try String(contentsOf: s.paths.gameConfig, encoding: .utf8)
+        for line in ["first_time = 0", "antialiasing_technique = 2", "postfx_motion_blur = 0", "enable_dynamic_resolution_scale = 0", "display_width = 1470", "display_height = 956", "display_mode = 1"] { #expect(engine.contains(line + "\r\n"), "\(line)") }
+        #expect(game.contains("Language=Türkçe\r\n")); #expect(GameSettings.read(s.paths) == want)
+        let keys = engine.split(whereSeparator: \.isNewline).map { $0.prefix { $0 != " " } }; #expect(Set(keys).count == keys.count)
+    }
+    @Test func neverOverTheGamesOwnFiles() throws {
+        let s = Sandbox(); try FileManager.default.createDirectory(at: s.paths.engineConfig.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try "mine".write(to: s.paths.engineConfig, atomically: true, encoding: .utf8); try GameSettings.recommended(.sharp, for: mac).prepareFirstStart(s.paths, mac: mac, language: "xx")
+        #expect(try String(contentsOf: s.paths.engineConfig, encoding: .utf8) == "mine"); #expect(try String(contentsOf: s.paths.gameConfig, encoding: .utf8).hasPrefix("Language=English\r\n"))
+    }
+    @Test func everyAppLanguageHasAGameLanguage() throws {
+        let folder = URL(filePath: #filePath).appending(path: "../../../Resources").standardizedFileURL
+        let codes = try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasSuffix(".lproj") }.map { String($0.dropLast(6)) }; #expect(Set(codes) == Set(GameSettings.languages.keys))
+    }
+}
+
+@Suite struct Sessions {
+    /// One log line per second, as Apple's overlay writes it: frame number, two memory figures, then pairs of frame time and GPU time.
+    func frames(_ from: Int, _ count: Int, ms: Double) -> [String] { (from..<from + count).map { t in let c = String(format: "%02d:%02d:%02d", t / 3600 % 24, t / 60 % 60, t % 60); return "2026-12-24 \(c).500 wine[1:2] metal-HUD: 9,100.00,200.00," + Array(repeating: String(format: "%.2f,0.00", ms), count: Int(1000 / ms)).joined(separator: ",") } }
+    @Test func mapAndBattlesApartWithoutLoading() throws {
+        let game = "[10:00:00.000] X.GauntletInitialScreen::HandleResume \n[10:01:00.000] SandBox.View.Map.MapScreen::HandleResume \n[10:03:00.000] T.View.Screens.MissionScreen::HandleResume \n[10:05:00.000] SandBox.View.Map.MapScreen::HandleResume \n"
+        let m = 36_060, log = ["@game-start"] + frames(m - 60, 60, ms: 10) + frames(m, 10, ms: 200) + frames(m + 10, 110, ms: 20) + frames(m + 120, 110, ms: 25) + frames(m + 230, 10, ms: 50) + ["@game-end"]
+        let r = PlaySession.measure(frameLog: log.joined(separator: "\n"), gameLog: game)
+        let map = try #require(r.map), battle = try #require(r.battle); #expect(map.average == 50); #expect((36...38).contains(battle.average)); #expect(battle.low == 20)
+    }
+    @Test func pastMidnightAndTooShort() {
+        let r = PlaySession.measure(frameLog: frames(86_350, 100, ms: 20).joined(separator: "\n"), gameLog: "[23:59:00.000] A.MapScreen::HandleResume"); #expect(r.map?.average == 50)
+        #expect(PlaySession.measure(frameLog: frames(40, 20, ms: 20).joined(separator: "\n"), gameLog: "[00:00:10.000] A.MapScreen::HandleResume").map == nil)
+        #expect(PlaySession.measure(frameLog: "", gameLog: "").battle == nil)
+    }
+    @Test func lastStepIsFoundBehindHoursOfFrames() throws {
+        let s = Sandbox(); try FileManager.default.createDirectory(at: s.paths.logFile.deletingLastPathComponent(), withIntermediateDirectories: true); let e = Engine(paths: s.paths, script: s.root)
+        try ("@prepare\n@game-start\n" + frames(0, 900, ms: 16).joined(separator: "\n")).write(to: s.paths.logFile, atomically: true, encoding: .utf8); #expect(e.lastStep() == .gameStart)
+        let f = try FileHandle(forWritingTo: s.paths.logFile); try f.seekToEnd(); try f.write(contentsOf: Data("\n@game-end\n".utf8)); #expect(e.lastStep() == .gameEnd)
+    }
+    @Test func saveNamesReachTheGameWhole() throws {
+        let s = Sandbox(); s.save("save001.sav", modules: "Native"); s.save("my save.sav", modules: "Native"); let e = Engine(paths: s.paths, script: s.root), plan = LoadPlan.make(library: Library.scan(s.paths), enabled: [])
+        let last = SaveFile.all(s.paths).map { e.arguments(plan: plan, withMods: false, save: $0).suffix(2) }.map(Array.init); #expect(Set(last) == [["/continuesave", "save001"], ["/continuesave", "\"my save\""]])
+        #expect(e.arguments(plan: plan, withMods: false)[1] == "Bannerlord.exe"); #expect(e.arguments(plan: plan, withMods: false, save: SaveFile.all(s.paths)[0])[1].contains("BLSE"))
+    }
+}
+
+@Suite struct Releases {
+    func answer(_ tag: String, _ page: String = "https://github.com/x/y/releases/tag/v1") -> Data { Data(#"{"tag_name":"\#(tag)","html_url":"\#(page)","draft":false}"#.utf8) }
+    @Test func onlyNewerOnesFromGitHub() {
+        #expect(AppRelease.parse(answer("v1.10.0"), newerThan: "1.9.2")?.version == "1.10.0"); #expect(AppRelease.parse(answer("v1.9.2"), newerThan: "1.9.2") == nil); #expect(AppRelease.parse(answer("1.2"), newerThan: "1.2.0") == nil)
+        #expect(AppRelease.parse(answer("v2.0", "https://example.com/x"), newerThan: "1.0") == nil); #expect(AppRelease.parse(answer("nightly"), newerThan: "1.0") == nil); #expect(AppRelease.parse(Data(#"{"message":"Not Found"}"#.utf8), newerThan: "1.0") == nil)
+    }
+}
+
+@Suite struct Removing {
+    @Test func savesProfilesAndStrangersStay() throws {
+        let s = Sandbox(), fm = FileManager.default, bin = s.root.appending(path: "trash"); s.save("a.sav", modules: "Native"); try fm.createDirectory(at: bin, withIntermediateDirectories: true)
+        for f in ["runtime/bin/wine", "cache/x", "save-backups/b/a.sav", "profiles.json", "holiday.jpg"] { let u = s.paths.home.appending(path: f); try fm.createDirectory(at: u.deletingLastPathComponent(), withIntermediateDirectories: true); try Data().write(to: u) }
+        func trash(_ u: URL) throws { try fm.moveItem(at: u, to: bin.appending(path: UUID().uuidString)) }
+        try Removal.run(s.paths, trash: trash); #expect(try Set(fm.contentsOfDirectory(atPath: s.paths.home.path)) == ["kept", "save-backups", "profiles.json", "holiday.jpg"])
+        #expect(fm.fileExists(atPath: s.paths.kept.appending(path: "Game Saves/a.sav").path)); try Removal.run(s.paths, trash: trash); #expect(fm.fileExists(atPath: s.paths.kept.appending(path: "Game Saves/a.sav").path))   // twice does no harm
     }
 }
 
@@ -285,7 +390,7 @@ import Testing
         print("LIVE mods", lib.mods.count, "game", lib.gameVersion?.short ?? "?"); print("LIVE order", plan.order.joined(separator: " "))
         for (id, i) in plan.issues.sorted(by: { $0.key < $1.key }) { print("LIVE issue", id, i) }
         for s in SaveFile.all(paths) { let c = s.compare(library: lib, enabled: on); print("LIVE save", s.title, s.level ?? 0, s.gameVersion, "missing", c.missing.count, "off", c.off, "extra", c.extra.count, "old", c.olderGame) }
-        print("LIVE harmony", Engine(paths: paths, script: URL(fileURLWithPath: "/x")).environment(library: lib, showStats: false)["HARMONY_BIN"] ?? "-")
+        print("LIVE harmony", Engine(paths: paths, script: URL(fileURLWithPath: "/x")).environment(library: lib, stats: .off)["HARMONY_BIN"] ?? "-")
         #expect(plan.canLaunch); #expect(plan.order.count == on.count + lib.official.count)
     }
 }

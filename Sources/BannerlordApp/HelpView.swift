@@ -41,6 +41,8 @@ struct HelpView: View {
 
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
+    @Environment(Root.self) private var root
+    @State private var removing = false
     var body: some View {
         @Bindable var model = model
         Page(title: L("Settings")) { EmptyView() } content: {
@@ -50,6 +52,9 @@ struct SettingsView: View {
             Group2(title: L("Steam")) {
                 Row(title: L("Keep Steam running after the game"), detail: L("Off, it quits shortly after you stop playing. On, the next start is faster."), last: true) { Toggle(L("Keep Steam running after the game"), isOn: $model.keepSteam).labelsHidden().toggleStyle(.switch) }
             }
+            Group2(title: L("Updates")) {
+                Row(title: L("Look for new versions"), detail: L("When the app opens, it asks GitHub for the number of the newest version. Nothing else."), last: true) { Toggle(L("Look for new versions"), isOn: $model.lookForReleases).labelsHidden().toggleStyle(.switch) }
+            }
             Group2(title: L("Folders")) {
                 Row(title: L("Game and mods"), detail: (model.paths.home.path as NSString).abbreviatingWithTildeInPath) { show(model.paths.home) }
                 Row(title: L("Mods installed by hand")) { show(model.paths.modules) }
@@ -57,10 +62,17 @@ struct SettingsView: View {
             }
             Group2(title: L("About")) {
                 Row(title: "BannerlordML", detail: L("An independent fan project, not affiliated with TaleWorlds Entertainment or Valve. Mount & Blade and Bannerlord are trademarks of TaleWorlds Entertainment."), last: true) {
-                    Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "").foregroundStyle(Color.muted); Link("GitHub", destination: Links.project).foregroundStyle(Color.brass)
+                    Text(AppModel.version).foregroundStyle(Color.muted); Link("GitHub", destination: Links.project).foregroundStyle(Color.brass)
+                }
+            }
+            Group2(title: L("Remove")) {
+                Row(title: L("Remove the game"), detail: L("Moves the game, Steam and everything else this app downloaded to the Trash. Your saves and profiles stay."), last: true) {
+                    if model.isRemoving { ProgressView().controlSize(.small) } else { Button(L("Remove…")) { removing = true }.disabled(model.phase != .idle) }
                 }
             }
         }
+        .confirmationDialog(L("Remove the game from this Mac?"), isPresented: $removing) { Button(L("Remove"), role: .destructive) { Task { if await model.removeGame() { root.startOver() } } } }
+            message: { Text(L("The space is free once you empty the Trash. Saves, settings and mod profiles stay, and come back if you install again.")) }
     }
     private func show(_ url: URL) -> some View { Button(L("Show in Finder")) { model.reveal(url) }.disabled(!FileManager.default.fileExists(atPath: url.path)) }
 }

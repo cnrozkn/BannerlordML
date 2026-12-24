@@ -36,6 +36,7 @@ struct SaveRow: View {
             HStack(spacing: 12) {
                 Text(verdict(c)).font(.callout).foregroundStyle(c.missing.isEmpty && c.off.isEmpty ? Color.muted : .caution).help(explain(c))
                 if !c.off.isEmpty || !c.extra.isEmpty { Button(L("Use its mods")) { model.useMods(of: save) }.help(L("Opens a separate profile with this save's mods")) }
+                if model.canContinue(save) { ContinueButton(save: save) }
             }
         }
     }

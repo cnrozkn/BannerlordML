@@ -1,6 +1,10 @@
 /* The key is the English sentence. Translate only the right side; keep %@, %lld, %1$@ and %% as they are. */
 
 /* App */
+"Setup is not finished" = "L’installation n’est pas terminée";
+"The next time you open the app it goes on from here. Until then nothing keeps your Mac awake for the download." = "À la prochaine ouverture de l’app, elle reprendra ici. D’ici là, rien ne garde votre Mac éveillé pour le téléchargement.";
+"Keep going" = "Continuer";
+"Quit" = "Quitter";
 "Install Mod…" = "Installer un mod…";
 "Play" = "Jouer";
 "Copy Report" = "Copier le rapport";
@@ -25,6 +29,7 @@
 "Backup failed" = "Échec de la sauvegarde";
 "Saves cannot be restored while the game runs." = "Impossible de restaurer des parties pendant que le jeu est ouvert.";
 "Restore failed" = "Échec de la restauration";
+"The settings could not be saved" = "Impossible d’enregistrer les réglages";
 "Bannerlord has an update" = "Une mise à jour de Bannerlord est disponible";
 "Let Steam finish it first. Starting now would mix old and new files." = "Laissez d’abord Steam la terminer. Lancer le jeu maintenant mélangerait anciens et nouveaux fichiers.";
 "Fix the mod problems first" = "Réglez d’abord les problèmes de mods";
@@ -37,7 +42,7 @@
 "Steam did not open" = "Steam ne s’est pas ouvert";
 "Start the game once first" = "Lancez d’abord le jeu une fois";
 "Bannerlord creates its settings file the first time it runs." = "Bannerlord crée son fichier de réglages au premier lancement.";
-"The settings could not be saved" = "Impossible d’enregistrer les réglages";
+"The game could not be removed" = "Le jeu n’a pas pu être supprimé";
 "The game closed before it reached the menu" = "Le jeu s’est fermé avant d’atteindre le menu";
 "Try once without mods. If it happens again, copy the report and open an issue." = "Essayez une fois sans mods. Si cela se reproduit, copiez le rapport et ouvrez un ticket.";
 "The game is already running" = "Le jeu est déjà ouvert";
@@ -93,12 +98,21 @@
 "Open System Settings" = "Ouvrir Réglages Système";
 "Keep Steam running after the game" = "Laisser Steam ouvert après le jeu";
 "Off, it quits shortly after you stop playing. On, the next start is faster." = "Désactivé, Steam se ferme peu après la fin du jeu. Activé, le prochain lancement est plus rapide.";
+"Updates" = "Mises à jour";
+"Look for new versions" = "Rechercher les nouvelles versions";
+"When the app opens, it asks GitHub for the number of the newest version. Nothing else." = "À l’ouverture, l’app demande à GitHub le numéro de la dernière version. Rien d’autre.";
 "Folders" = "Dossiers";
 "Game and mods" = "Jeu et mods";
 "Mods installed by hand" = "Mods installés manuellement";
 "Save backups" = "Sauvegardes des parties";
 "About" = "À propos";
 "An independent fan project, not affiliated with TaleWorlds Entertainment or Valve. Mount & Blade and Bannerlord are trademarks of TaleWorlds Entertainment." = "Projet de fans indépendant, sans lien avec TaleWorlds Entertainment ni Valve. Mount & Blade et Bannerlord sont des marques de TaleWorlds Entertainment.";
+"Remove" = "Supprimer";
+"Remove the game" = "Supprimer le jeu";
+"Moves the game, Steam and everything else this app downloaded to the Trash. Your saves and profiles stay." = "Place dans la corbeille le jeu, Steam et tout ce que cette app a téléchargé. Vos parties et vos profils restent.";
+"Remove…" = "Supprimer…";
+"Remove the game from this Mac?" = "Supprimer le jeu de ce Mac ?";
+"The space is free once you empty the Trash. Saves, settings and mod profiles stay, and come back if you install again." = "L’espace est libéré quand vous videz la corbeille. Les parties, les réglages et les profils de mods restent, et reviennent si vous réinstallez.";
 
 /* HomeView */
 "No mods" = "Aucun mod";
@@ -119,6 +133,9 @@
 "Mods with a problem: %lld" = "Mods avec un problème : %lld";
 "Show" = "Afficher";
 "Mods are ready" = "Les mods sont prêts";
+"BannerlordML %@ is available" = "BannerlordML %@ est disponible";
+"Fixes after a game update come this way." = "Les corrections après une mise à jour du jeu arrivent par ici.";
+"Download" = "Télécharger";
 "A newer game environment is available" = "Un environnement de jeu plus récent est disponible";
 "Came with an update of this app." = "Fourni avec une mise à jour de cette app.";
 "Update" = "Mettre à jour";
@@ -132,6 +149,8 @@
 "Your own graphics settings" = "Vos propres réglages graphiques";
 "%1$lld%% resolution, up to %2$lld FPS" = "Résolution à %1$lld %%, jusqu’à %2$lld FPS";
 "Change" = "Modifier";
+"Continue" = "Continuer";
+"Opens this campaign straight away" = "Ouvre directement cette campagne";
 "%@ seems to have crashed the game" = "%@ semble avoir fait planter le jeu";
 "The game crashed" = "Le jeu a planté";
 "It happened while starting." = "C’est arrivé au lancement.";
@@ -229,6 +248,17 @@
 "While playing" = "Pendant le jeu";
 "Show FPS" = "Afficher les FPS";
 "Apple's performance overlay, in the corner of the game. Applies the next time you play." = "L’affichage des performances d’Apple, dans un coin du jeu. S’applique à la prochaine partie.";
+"Measure the frame rate" = "Mesurer la fluidité";
+"For the summary at the top. The numbers stay on your Mac." = "Pour le résumé en haut de page. Les chiffres restent sur votre Mac.";
+"Your last session" = "Votre dernière session";
+"Campaign map" = "Carte de campagne";
+"Battles and towns" = "Batailles et villes";
+"Battles were slow" = "Les batailles étaient lentes";
+"The Smooth battles setting means fewer soldiers and a lower resolution." = "Le réglage « Batailles fluides » signifie moins de soldats et une résolution plus basse.";
+"Nothing measured yet" = "Aucune mesure pour l’instant";
+"Play for a few minutes and your frame rate shows up here." = "Jouez quelques minutes et vos FPS s’afficheront ici.";
+"Turn on the measurement below and play for a few minutes." = "Activez la mesure plus bas, puis jouez quelques minutes.";
+"%1$lld FPS on average, %2$lld in slow moments" = "%1$lld FPS en moyenne, %2$lld dans les moments lents";
 "Smooth battles" = "Batailles fluides";
 "Balanced" = "Équilibré";
 "Best picture" = "Meilleure image";
@@ -262,8 +292,9 @@
 "Opening Steam" = "Ouverture de Steam";
 "Steam is updating itself" = "Steam se met à jour";
 "Sign in to your account in the Steam window" = "Connectez-vous à votre compte dans la fenêtre de Steam";
-"Press Install in the Steam window" = "Cliquez sur Installer dans la fenêtre de Steam";
 "Steam is downloading the game. Keep your Mac plugged in and its lid open." = "Steam télécharge le jeu. Laissez votre Mac branché et son écran ouvert.";
+"Press Install in the Steam window" = "Cliquez sur Installer dans la fenêtre de Steam";
+"Press Install in the Steam window and keep the folder it suggests. No Install button? Then this account may not own Bannerlord." = "Cliquez sur Installer dans la fenêtre Steam et gardez le dossier proposé. Pas de bouton Installer ? Ce compte ne possède peut-être pas Bannerlord.";
 "Checking this Mac" = "Vérification de ce Mac";
 "Installing Rosetta" = "Installation de Rosetta";
 "Downloading Wine and the graphics layer" = "Téléchargement de Wine et de la couche graphique";
@@ -276,13 +307,14 @@
 "Location: %@" = "Emplacement : %@";
 "Change…" = "Modifier…";
 "%lld GB free. The rest of your Mac stays as it is." = "%lld Go disponibles. Le reste de votre Mac ne change pas.";
+"Stopping" = "Arrêt en cours";
 "Stop watching" = "Arrêter le suivi";
 "Stop" = "Arrêter";
+"Not now" = "Pas maintenant";
 "This folder cannot be used" = "Ce dossier ne peut pas être utilisé";
 "Choose a disk formatted as APFS. exFAT and network drives cannot hold the game environment." = "Choisissez un disque au format APFS. Les disques exFAT et réseau ne peuvent pas accueillir l’environnement de jeu.";
 "Install Rosetta and continue" = "Installer Rosetta et continuer";
 "Continue anyway" = "Continuer quand même";
-"Continue" = "Continuer";
 "Try again" = "Réessayer";
 "Install" = "Installer";
 "Choose where to keep the game. It needs about 85 GB." = "Choisissez où conserver le jeu. Il occupe environ 85 Go.";
@@ -297,6 +329,8 @@
 "The game needs Apple's Rosetta. Installing it means you accept Apple's software license agreement." = "Le jeu a besoin de Rosetta d’Apple. En l’installant, vous acceptez le contrat de licence logicielle d’Apple.";
 "Steam for Mac is open. If it uses the same account, it can cut this download off. Quit it first." = "Steam pour Mac est ouvert. S’il utilise le même compte, il peut interrompre ce téléchargement. Quittez-le d’abord.";
 "Steam has not downloaded anything for 5 minutes. Check your connection and free space, and see whether the download is paused in Steam." = "Steam n’a rien téléchargé depuis 5 minutes. Vérifiez votre connexion et l’espace disponible, et regardez si le téléchargement est en pause dans Steam.";
+"The game is on the disk %@, which is not connected. Connect it, then try again." = "Le jeu se trouve sur le disque %@, qui n’est pas connecté. Connectez-le, puis réessayez.";
+"Steam is installing the game in %@, where this app cannot use it. Uninstall it there in Steam, then install it again in the folder Steam suggests." = "Steam installe le jeu dans %@, où cette app ne peut pas l’utiliser. Désinstallez-le à cet endroit dans Steam, puis réinstallez-le dans le dossier proposé par Steam.";
 "The download stopped. Check your connection and try again; it continues where it left off." = "Le téléchargement s’est arrêté. Vérifiez votre connexion et réessayez ; il reprendra là où il en était.";
 "The downloaded file is not the expected one, so it was not used. Try again." = "Le fichier téléchargé n’est pas celui attendu, il n’a donc pas été utilisé. Réessayez.";
 "The files could not be unpacked. Make sure there is disk space, then try again." = "Impossible de décompresser les fichiers. Vérifiez qu’il reste de l’espace disque, puis réessayez.";

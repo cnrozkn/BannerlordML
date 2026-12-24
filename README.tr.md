@@ -27,7 +27,8 @@ Bannerlord'un Mac sürümü yok, Mac'teki Steam de onu kurmuyor. BannerlordML, W
 - **Oynamadan önce uyarır.** Eksik gereksinimler, çakışmalar, eski oyun sürümü için yapılmış modlar ve Mac'te çöktüğünü gördüğümüz modlar.
 - **Seferleri ayrı tutar.** Her profilin kendi modları ve kendi sancağı vardır.
 - **Kayıtlarını korur.** Her başlangıçtan önce yedekler; her kaydın modlarının seninkinden farkını gösterir.
-- **Grafikleri ayarlar.** İşlemcine, belleğine ve ekranına göre hesaplanan üç hazır ayar.
+- **Doğrudan sefere döner.** Kaydın yanındaki **Devam Et**'e bas, oyun o seferde açılsın.
+- **Grafikleri ayarlar.** İşlemcine, belleğine ve ekranına göre hesaplanan üç hazır ayar. Oynadıktan sonra haritadaki ve savaşlardaki kare hızını gösterir.
 - **Çökmeleri açıklar.** Oyunun günlüğünü okur, sorumlu görünen modun adını verir.
 
 Ekran görüntüleri [İngilizce sayfada](README.md).
@@ -65,7 +66,7 @@ Yukarıdaki MacBook Air'de, 1920×1080 ve %85 çözünürlükle ölçtüklerimiz
 
 ## Kaldırma
 
-Kayıtlar dahil her şey tek klasörde: `~/Library/Application Support/BannerlordML` ya da seçtiğin yer. Kayıtlarını saklamak istiyorsan önce onları kopyala, sonra bu klasörü ve uygulamayı sil. Kurulum Apple'ın Rosetta'sını da kurmuş olabilir; onu başka uygulamalar da kullanır.
+**Ayarlar → Oyunu kaldır** oyunu, Steam'i ve uygulamanın indirdiği diğer her şeyi Çöp Sepeti'ne taşır. Kayıtların, ayarların ve mod profillerin kalır, yeniden kurarsan geri gelir. Onları da silmek için `~/Library/Application Support/BannerlordML` klasörünü (ya da seçtiğin yeri), sonra uygulamayı sil. Kurulum Apple'ın Rosetta'sını da kurmuş olabilir; onu başka uygulamalar da kullanır.
 
 ## Kendin derlemek için
 

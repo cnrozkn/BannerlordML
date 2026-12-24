@@ -21,6 +21,13 @@ final class AppModel {
     var notice: Notice?
     var page: Page = UserDefaults.standard.string(forKey: "startPage").flatMap(Page.init) ?? .home
     var showStats = UserDefaults.standard.bool(forKey: "showStats") { didSet { UserDefaults.standard.set(showStats, forKey: "showStats") } }
+    /// The frame rate summary needs Apple's overlay. Since macOS 26 it can be there without being seen.
+    static let canMeasureQuietly = ProcessInfo.processInfo.isOperatingSystemAtLeast(.init(majorVersion: 26, minorVersion: 0, patchVersion: 0))
+    var measure = UserDefaults.standard.object(forKey: "measure") as? Bool ?? true { didSet { UserDefaults.standard.set(measure, forKey: "measure") } }
+    private(set) var session: PlaySession?
+    var lookForReleases = UserDefaults.standard.object(forKey: "lookForReleases") as? Bool ?? true { didSet { UserDefaults.standard.set(lookForReleases, forKey: "lookForReleases"); if !lookForReleases { release = nil } } }
+    private(set) var release: AppRelease?
+    private(set) var isRemoving = false
     var keepSteam = UserDefaults.standard.bool(forKey: "keepSteam") { didSet { UserDefaults.standard.set(keepSteam, forKey: "keepSteam") } }
     private(set) var update = GameUpdate.none
     private(set) var settings: GameSettings?
@@ -33,8 +40,8 @@ final class AppModel {
     @ObservationIgnored private var sawGame = false
     @ObservationIgnored private var started = Date.distantPast
     @ObservationIgnored private var loaded = false
-    /// The game has never run here, so nobody has chosen graphics settings yet.
-    @ObservationIgnored private var untouched = false
+    @ObservationIgnored private var waiting: (withMods: Bool, save: SaveFile?)?
+    static let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
 
     init() {
         let script = Bundle.main.url(forResource: "engine", withExtension: "sh")
@@ -42,12 +49,14 @@ final class AppModel {
         engine = Engine(paths: paths, script: script)
         setup = SetupModel(paths: paths, engine: engine, script: script.deletingLastPathComponent().appending(path: "setup.sh"))
         store = ProfileStore.load(paths, defaultName: L("Main campaign"))
-        let screen = NSScreen.main ?? NSScreen.screens.first
+        let screen = NSScreen.screens.first   // the one with the menu bar: the game opens there
         mac = .current(displayWidth: Int(screen?.frame.width ?? 1440), displayHeight: Int(screen?.frame.height ?? 900), refreshRate: screen?.maximumFramesPerSecond ?? 60)
         reload()
+        let p = paths, scale = settings?.resolutionScale
+        Task { let s = await Task.detached { Engine.isGameRunning() ? PlaySession.last(p) : PlaySession.current(p, resolutionScale: scale) }.value; session = s }
         setup.finished = { [weak self] in
             guard let self else { return }
-            store = ProfileStore.load(paths, defaultName: L("Main campaign")); page = .home; reload()
+            store = ProfileStore.load(paths, defaultName: L("Main campaign")); page = .home; prepareFirstStart(); reload()
         }
     }
 
@@ -170,17 +179,30 @@ final class AppModel {
 
     // MARK: Playing
 
-    func launch(withMods: Bool, steamAsked: Bool = false) {
+    /// Before the game's first start: tuned for this Mac, in the language of this app.
+    private func prepareFirstStart() {
+        guard settings == nil else { return }
+        do { try GameSettings.recommended(.balanced, for: mac).prepareFirstStart(paths, mac: mac, language: Bundle.main.preferredLocalizations.first ?? "en") }
+        catch { notice = Notice(title: L("The settings could not be saved"), text: error.localizedDescription) }
+    }
+
+    /// Straight into this campaign. Not offered when the save needs mods that are off or gone, or comes from an older game.
+    func canContinue(_ save: SaveFile) -> Bool { let c = comparison(save); return c.missing.isEmpty && c.off.isEmpty && !c.olderGame && engine.canContinue }
+    func launchAnyway() { if let w = waiting { waiting = nil; launch(withMods: w.withMods, save: w.save, steamAsked: true) } }
+
+    func launch(withMods: Bool, save: SaveFile? = nil, steamAsked: Bool = false) {
         guard phase == .idle else { return }
         reload()
         if update != .none { notice = Notice(title: L("Bannerlord has an update"), text: L("Let Steam finish it first. Starting now would mix old and new files."), fix: .downloads); return }
         if withMods, !plan.canLaunch { page = .mods; notice = Notice(title: L("Fix the mod problems first"), text: L("Mods marked in red are missing something.")); return }
-        if SteamForMac.isRunning, !steamAsked { notice = Notice(title: L("Steam for Mac is open"), text: L("One Steam account cannot stay online in two places. Quit Steam for Mac, then play."), fix: .quitSteamForMac); return }
+        if SteamForMac.isRunning, !steamAsked { waiting = (withMods, save); notice = Notice(title: L("Steam for Mac is open"), text: L("One Steam account cannot stay online in two places. Quit Steam for Mac, then play."), fix: .quitSteamForMac); return }
         do { try SaveBackup.make(paths) } catch { notice = Notice(title: L("Your saves could not be backed up"), text: error.localizedDescription); return }
+        prepareFirstStart()
+        let stats: Engine.FrameStats = showStats ? .shown : measure && Self.canMeasureQuietly ? .quiet : .off
         let modded = withMods && !active.isEmpty, plan = modded ? self.plan : LoadPlan.make(library: library, enabled: [])
         do {
-            crash = nil; sawGame = false; loaded = false; untouched = settings == nil; started = Date(); phase = .starting(nil)
-            process = try engine.launch(plan: plan, library: library, withMods: modded, showStats: showStats, keepSteam: keepSteam)
+            crash = nil; sawGame = false; loaded = false; started = Date(); phase = .starting(nil)
+            process = try engine.launch(plan: plan, library: library, withMods: modded, save: save, stats: stats, keepSteam: keepSteam)
         } catch { phase = .idle; notice = Notice(title: L("The game did not start"), text: error.localizedDescription, fix: .report) }
     }
 
@@ -205,14 +227,31 @@ final class AppModel {
 
     func copyReport() {
         let v = ProcessInfo.processInfo.operatingSystemVersion
-        copy(Diagnostics.report(app: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?", mac: mac, macOS: "\(v.majorVersion).\(v.minorVersion).\(v.patchVersion)", freeGB: freeSpace(paths.home),
-                                state: SetupState.read(paths), library: library, plan: plan, settings: settings, crash: crash, paths: paths))
+        copy(Diagnostics.report(app: Self.version, mac: mac, macOS: "\(v.majorVersion).\(v.minorVersion).\(v.patchVersion)", freeGB: freeSpace(paths.home),
+                                state: SetupState.read(paths), library: library, plan: plan, settings: settings, session: session, crash: crash, paths: paths))
+    }
+
+    /// Stops Steam, then moves everything that can be downloaded again to the Trash.
+    func removeGame() async -> Bool {
+        guard phase == .idle, !setup.isRunning else { return false }
+        isRemoving = true; defer { isRemoving = false }
+        let e = engine, p = paths
+        do { try await Task.detached { try e.stopEverything(); try Removal.run(p) }.value; return true }
+        catch { notice = Notice(title: L("The game could not be removed"), text: error.localizedDescription); return false }
+    }
+
+    /// Asks once when the app opens, then once a day.
+    func watchReleases() async {
+        while !Task.isCancelled {
+            if lookForReleases { release = await AppRelease.latest(Links.latestRelease, newerThan: Self.version) }
+            try? await Task.sleep(for: .seconds(86_400))
+        }
     }
 
     /// Follows the game: started here, or already running when the app opened.
     func watch() async {
-        // `open -a BannerlordML --args -play mods` starts the game straight away.
-        if setup.isReady, let how = UserDefaults.standard.string(forKey: "play"), !Engine.isGameRunning() { launch(withMods: how != "plain") }
+        // `open -a BannerlordML --args -play mods` starts the game straight away, `-play mods -save save001` in that campaign.
+        if setup.isReady, let how = UserDefaults.standard.string(forKey: "play"), !Engine.isGameRunning() { let name = UserDefaults.standard.string(forKey: "save"); launch(withMods: how != "plain", save: name.flatMap { n in saves.first { $0.title == n } }) }
         var tick = 0
         while !Task.isCancelled {
             let running = await Task.detached { Engine.isGameRunning() }.value
@@ -232,13 +271,13 @@ final class AppModel {
     private func ended(status: Int32) {
         phase = .idle; reload()
         defer { sawGame = false }
+        if sawGame { let p = paths, scale = settings?.resolutionScale; Task { session = await Task.detached { PlaySession.record(p, resolutionScale: scale) }.value } }
         if !sawGame, let failure = Engine.Failure(rawValue: status) { notice = message(failure); return }
         crash = CrashReport.latest(paths, enabled: active, since: started)
         if loaded { if let v = library.gameVersion?.short { UserDefaults.standard.set(v, forKey: "lastPlayedVersion"); updatedFrom = nil } }
         // Gone before the menu and nothing in the log: a crash below the game's own error handling. Say so instead of going quiet.
         else if crash == nil { notice = Notice(title: L("The game closed before it reached the menu"), text: L("Try once without mods. If it happens again, copy the report and open an issue."), fix: .report) }
         if crash != nil { page = .home }
-        if untouched, settings != nil { untouched = false; apply(.recommended(.balanced, for: mac)) }   // never over somebody's own choice
     }
 
     private func message(_ f: Engine.Failure) -> Notice {

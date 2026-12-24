@@ -66,6 +66,7 @@ struct HomeView: View {
                 let c = model.comparison(s)
                 Row(title: s.character.isEmpty ? s.title : s.character, detail: s.facts, last: s == shown.last) {
                     if !c.missing.isEmpty || !c.off.isEmpty { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Color.caution).help(L("Made with other mods. See Saves.")) }
+                    else if model.canContinue(s) { ContinueButton(save: s) }
                 }
             }
         }
@@ -76,6 +77,7 @@ struct HomeView: View {
             gameRow
             if model.blockers > 0 { Row(icon: "exclamationmark.octagon.fill", tint: .alarm, title: L("Mods with a problem: %lld", model.blockers)) { Button(L("Show")) { model.page = .mods } } }
             else { Row(icon: "checkmark.circle.fill", tint: .good, title: L("Mods are ready"), detail: model.setup.state.modSupport ? nil : L("Mod support is missing")) { EmptyView() } }
+            if let new = model.release { Row(icon: "arrow.down.circle.fill", tint: .brass, title: L("BannerlordML %@ is available", new.version), detail: L("Fixes after a game update come this way.")) { Link(L("Download"), destination: new.page).foregroundStyle(Color.brass) } }
             if model.setup.isOutdated { Row(icon: "arrow.down.circle.fill", tint: .brass, title: L("A newer game environment is available"), detail: L("Came with an update of this app.")) { Button(L("Update")) { model.setup.repair() }.disabled(model.phase != .idle) } }
             performanceRow
         }
@@ -98,6 +100,12 @@ struct HomeView: View {
         let best = GameSettings.recommended(.balanced, for: model.mac), tuned = model.settings.map { s in GameSettings.Preset.allCases.contains { GameSettings.recommended($0, for: model.mac) == s } } ?? false
         Row(icon: "gauge.with.dots.needle.67percent", tint: tuned ? .good : .muted, title: tuned ? L("Tuned for this Mac") : L("Your own graphics settings"), detail: model.settings.map { L("%1$lld%% resolution, up to %2$lld FPS", $0.resolutionScale, $0.frameCap) } ?? L("%1$lld%% resolution, up to %2$lld FPS", best.resolutionScale, best.frameCap), last: true) { Button(L("Change")) { model.page = .performance } }
     }
+}
+
+struct ContinueButton: View {
+    @Environment(AppModel.self) private var model
+    let save: SaveFile
+    var body: some View { Button(L("Continue")) { model.launch(withMods: true, save: save) }.disabled(model.phase != .idle).help(L("Opens this campaign straight away")).accessibilityLabel(L("Continue") + ", " + (save.character.isEmpty ? save.title : save.character)) }
 }
 
 struct CrashBanner: View {

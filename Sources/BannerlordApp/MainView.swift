@@ -35,7 +35,7 @@ struct MainView: View {
             case .steam: Button(L("Open Steam")) { model.openSteam() }
             case .downloads: Button(L("Show downloads in Steam")) { model.openDownloads() }
             case .report: Button(L("Copy report")) { model.copyReport() }
-            case .quitSteamForMac: Button(L("Quit Steam and play")) { SteamForMac.quit(); model.launch(withMods: true, steamAsked: true) }; Button(L("Play anyway")) { model.launch(withMods: true, steamAsked: true) }
+            case .quitSteamForMac: Button(L("Quit Steam and play")) { SteamForMac.quit(); model.launchAnyway() }; Button(L("Play anyway")) { model.launchAnyway() }
             case nil: EmptyView()
             }
             Button(n.fix == nil ? L("OK") : L("Cancel"), role: .cancel) {}
