@@ -60,7 +60,7 @@ public struct GameSettings: Codable, Equatable, Sendable {
     public var frameCap: Int
     public var battleSize: Int           // index into battleSizes
     public var foliage: Int, shadows: Int, characters: Int, environment: Int, textures: Int
-    /// How much memory the game may fill with textures. On an M4 the lowest step took 850 MB less than the highest; texture quality alone, 260.
+    /// How much memory the game may fill with textures. On an M4 the lowest step took about 1 GB less than the highest; texture quality alone, 130 MB.
     public var textureBudget: Int
     public var ambientOcclusion: Bool
 

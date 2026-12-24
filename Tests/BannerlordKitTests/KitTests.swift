@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Testing
 @testable import BannerlordKit
@@ -180,6 +181,11 @@ import Testing
         try write(old, log); let size = SetupState.signInLogSize(s.paths); #expect(size == old.utf8.count); #expect(SetupState.signedIn(s.paths)); #expect(!SetupState.signedIn(s.paths, after: size))
         try write(old + "[2] [Logging On, 4, 3] x\n", log); #expect(!SetupState.signedIn(s.paths, after: size)); try write(old + "[2] [Logging On, 4, 3] x\n[3] [Logged On, 4, 3] ok\n", log); #expect(SetupState.signedIn(s.paths, after: size))
         try write("[9] [Logged On] y\n", log); #expect(SetupState.signedIn(s.paths, after: 500))   // Steam began a new file
+    }
+    @Test func aSignInPageThatNeverCameIsNoticed() throws {
+        let s = Sandbox(), log = s.paths.steam.appending(path: "logs/webhelper.txt"), old = "[1] webhelper launched pid: 1\n[1] LoadEnd\n"; #expect(!SetupState.hasNoSignInPage(s.paths, after: 0))
+        try write(old, log); let size = SetupState.browserLogSize(s.paths); #expect(!SetupState.hasNoSignInPage(s.paths, after: size)); try write(old + "[2] webhelper launched pid: 2\n", log); #expect(SetupState.hasNoSignInPage(s.paths, after: size))
+        try write(old + "[2] webhelper launched pid: 2\n[2] STARTUP LoadEnd t=5\n", log); #expect(!SetupState.hasNoSignInPage(s.paths, after: size))
     }
     @Test func gameInAnotherLibraryIsNoticed() throws {
         let s = Sandbox(), disk = s.root.appending(path: "disk"), dos = s.paths.home.appending(path: "prefix/dosdevices"); try FileManager.default.createDirectory(at: dos, withIntermediateDirectories: true)
@@ -616,6 +622,25 @@ import Testing
         await #expect(throws: Engine.Failure.unknown) { try await engine.workshop(.add, "55") }; await #expect(throws: (any Error).self) { try await engine.workshop(.add, "1; rm") }
     }
     @Test func namesAreReadable() { #expect(["Bannerlord.MoreTraitInfo", "RTSCamera", "MBFastDialogue", "True_Levies", "BetterTime"].map(ModInfo.readable) == ["More Trait Info", "RTS Camera", "MB Fast Dialogue", "True Levies", "Better Time"]) }
+    /// The first Steam freezes the way we saw it: its browser starts and never loads a page. The second one signs in.
+    @Test(.timeLimit(.minutes(1))) func aFrozenSteamIsStartedAgain() async throws {
+        let s = Sandbox(), fm = FileManager.default, wine = s.paths.runtime.appending(path: "bin/wine"), logs = s.paths.steam.appending(path: "logs"), starts = s.root.appending(path: "starts")
+        func put(_ t: String, _ u: URL) throws { try fm.createDirectory(at: u.deletingLastPathComponent(), withIntermediateDirectories: true); try t.write(to: u, atomically: true, encoding: .utf8) }
+        try put("""
+        #!/bin/zsh
+        case "$*" in
+          *steam.exe*-silent*) echo x >> '\(starts.path)'; echo "[1] Startup - webhelper launched pid: 312" >> '\(logs.path)/webhelper.txt'
+            [ $(wc -l < '\(starts.path)') -lt 2 ] || { echo "[2] STARTUP LoadEnd" >> '\(logs.path)/webhelper.txt'; echo '[2] [Logged On, 4, 3] ok' >> '\(logs.path)/connection_log.txt' } ;;
+          *workshop.exe*) print "@ok ${@[-1]} 1" ;;
+        esac
+        """, wine); try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: wine.path)
+        for f in [s.paths.steam.appending(path: "steam.exe"), logs.appending(path: "webhelper.txt"), s.paths.gameBin.appending(path: "Steamworks.NET.dll"), s.paths.runtime.appending(path: "share/wine/mono/wine-mono-9.4.0/lib/mono/4.5/mcs.exe"), s.paths.home.appending(path: "run/workshop.exe")] { try put("", f) }
+        try put("[1] [Logged Off, 0, 0]\n", logs.appending(path: "connection_log.txt"))
+        let script = URL(filePath: #filePath).appending(path: "../../../Resources/engine.sh").standardizedFileURL, source = try Data(contentsOf: script.deletingLastPathComponent().appending(path: "Workshop.cs"))
+        try put(SHA256.hash(data: source).map { String(format: "%02x", $0) }.joined(), s.paths.home.appending(path: "run/workshop.stamp"))       // already compiled
+        let p = Process(); p.executableURL = URL(filePath: "/bin/zsh"); p.arguments = [script.path, "workshop", "add", "7"]; p.environment = ["APP_HOME": s.paths.home.path, "FREEZE_SECONDS": "2", "PATH": "/usr/bin:/bin"]; p.standardOutput = FileHandle.nullDevice; p.standardError = FileHandle.nullDevice
+        try p.run(); while p.isRunning { try await Task.sleep(for: .milliseconds(50)) }; #expect(p.terminationStatus == 0); #expect(try String(contentsOf: starts, encoding: .utf8) == "x\nx\n")
+    }
     /// The browser and the opening video are out of the way during a game. They must be back whatever happened in between.
     @Test func whatWasPutAwayComesBack() async throws {
         let s = Sandbox(), fm = FileManager.default, cef = s.paths.steam.appending(path: "bin/cef/cef.win64"), videos = s.paths.modules.appending(path: "Native/Videos"), wine = s.paths.runtime.appending(path: "bin/wine")

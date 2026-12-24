@@ -43,6 +43,14 @@ public struct SetupState: Equatable, Sendable {
         return last?.contains("[Logged On") ?? false
     }
 
+    /// Steam's sign-in is a page in a browser of its own. Now and then that browser starts and never loads it: then there is no window to sign in with.
+    public static func hasNoSignInPage(_ paths: Paths, after: Int) -> Bool {
+        guard let data = try? Data(contentsOf: browserLog(paths), options: .mappedIfSafe) else { return false }
+        let new = String(decoding: data.count >= after ? data.dropFirst(after) : data, as: UTF8.self); return new.contains("webhelper launched") && !new.contains("LoadEnd")
+    }
+    private static func browserLog(_ paths: Paths) -> URL { paths.steam.appending(path: "logs/webhelper.txt") }
+    public static func browserLogSize(_ paths: Paths) -> Int { (try? browserLog(paths).resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0 }
+
     private static func connectionLog(_ paths: Paths) -> URL { paths.steam.appending(path: "logs/connection_log.txt") }
     public static func signInLogSize(_ paths: Paths) -> Int { (try? connectionLog(paths).resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0 }
 

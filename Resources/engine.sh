@@ -22,7 +22,7 @@ HERE="${0:A:h}"; . "$HERE/env.sh"
 CFG="$DOCS/Mount and Blade II Bannerlord/Configs/engine_config.txt"
 BIN="$GAME/bin/Win64_Shipping_Client"
 BIN_WIN='C:\Program Files (x86)\Steam\steamapps\common\Mount & Blade II Bannerlord\bin\Win64_Shipping_Client'
-LOGIN_LOG="$STEAM/logs/connection_log.txt"
+LOGIN_LOG="$STEAM/logs/connection_log.txt"; WEB_LOG="$STEAM/logs/webhelper.txt"
 mkdir -p "$RUN" "$LOGS"
 
 mode() { cat "$RUN/steam-mode" 2>/dev/null || true; }
@@ -33,7 +33,7 @@ start_steam() {  # start_steam window|game [ARG]. Wine fixes the sync mode when 
   if steam_running && [ "$(mode)" != "$want" ]; then echo "@steam-switch"; stop_wine || return 14; fi
   [ "$want" = game ] && export WINEMSYNC=1 || export WINEMSYNC=0
   if steam_running; then ( cd "$STEAM" && wine steam.exe "${@:-steam://open/main}" >/dev/null 2>&1 ); return 0; fi   # an open Steam brings its window to the front
-  echo "@steam-start"; print -r -- "$want" > "$RUN/steam-mode"; bring_back
+  echo "@steam-start"; print -r -- "$want" > "$RUN/steam-mode"; bring_back; WEB_LINE=$(( $(cat "$WEB_LOG" 2>/dev/null | wc -l) ))
   local flags=(-no-cef-sandbox); [ "$want" = game ] && flags+=(-silent)
   # Not nohup: macOS strips DYLD_* from system programs, Wine then loses FreeType and Steam draws no text at all.
   ( trap '' HUP; cd "$STEAM"; exec wine steam.exe $flags "$@" >"$LOGS/steam.log" 2>&1 </dev/null ) &!
@@ -87,12 +87,19 @@ quit_steam() {  # asked nicely, Steam notes how far a download got. In game mode
 }
 request_ignored() { [ -f "$MANIFEST" ] && ! grep -q '"buildid"' "$MANIFEST"; }
 
-wait_signed_in() {  # wait_signed_in LINE [SECONDS]. Slow Macs and slow networks need longer, and Steam may be updating itself first: gives up only when nothing moves
-  local boot="$STEAM/logs/bootstrap_log.txt" quiet=0 seen="" now
-  until signed_in "$1"; do
+# Now and then the browser Steam signs in with freezes in its first second (once in about sixty starts), and Steam waits for it for ever.
+browser_frozen() { local new; new=$(tail -n +$(( ${WEB_LINE:-0} + 1 )) "$WEB_LOG" 2>/dev/null) || return 1; [[ "$new" == *'webhelper launched'* && "$new" != *LoadEnd* ]]; }
+
+wait_signed_in() {  # wait_signed_in LINE SECONDS [MODE ARG..]. Slow Macs and slow networks need longer, and Steam may be updating itself first:
+  # gives up only when nothing moves. With MODE a frozen Steam is started a second time.
+  local boot="$STEAM/logs/bootstrap_log.txt" n=$1 patience=$2 quiet=0 frozen=0 seen="" now; shift 2
+  until signed_in $n; do
     now="$(stat -f %z "$boot" "$LOGIN_LOG" 2>/dev/null | tr '\n' ' ')"
     if [ "$now" = "$seen" ]; then quiet=$((quiet+1)); else quiet=0; fi; seen="$now"
-    [ $quiet -lt ${2:-60} ] || return 1; sleep 1
+    [ $quiet -lt $patience ] || return 1
+    if [ $# -gt 0 ] && browser_frozen; then frozen=$((frozen+1)); else frozen=0; fi
+    if [ $frozen -ge ${FREEZE_SECONDS:-20} ]; then quit_steam || return 1; n=$(log_lines); start_steam "$@"; shift $#; quiet=0; frozen=0; fi
+    sleep 1
   done
 }
 log_lines() { [ -f "$LOGIN_LOG" ] && echo $(( $(wc -l < "$LOGIN_LOG") )) || echo 0; }
@@ -130,7 +137,7 @@ case "${1:-}" in
       [ "$(from_manifest AutoUpdateBehavior)" = 2 ] && updates 0      # the update somebody asked for is through
       n=$(log_lines); start_steam game; fresh=1
     fi
-    wait_signed_in $n || exit 14
+    if [ -n "${fresh:-}" ]; then wait_signed_in $n 60 game; else wait_signed_in $n 60; fi || exit 14
     [ -z "${fresh:-}" ] || sleep 2                   # Steam learns of an update in the second after the sign-in
     flags=$(from_manifest StateFlags); flags=${flags:-4}
     # Steam has an update: never start the game while its files change. When updates are held it only knows about one (2, 16).
@@ -162,8 +169,8 @@ case "${1:-}" in
     [ -x "$RUNTIME/bin/wine" ] && [ -f "$STEAM/steam.exe" ] || exit 15
     game_running && exit 10
     workshop_helper || exit 18
-    n=0; if ! steam_running; then n=$(log_lines); start_steam window -silent; fi      # shows a window only when somebody has to sign in
-    wait_signed_in $n 300 || exit 14        # somebody may be looking for the code Steam sent to their phone
+    n=0 again=(); if ! steam_running; then n=$(log_lines); again=(window -silent); start_steam $again; fi      # shows a window only when somebody has to sign in
+    wait_signed_in $n 300 $again || exit 14        # somebody may be looking for the code Steam sent to their phone
     cd "$BIN"; code=0
     MONO_PATH="$(z "$BIN")" SteamAppId=$APPID SteamGameId=$APPID wine "$(z "$RUN/workshop.exe")" "$what" "$@" 2>>"$LOGS/workshop.log" | tr -d '\r' | grep '^@' || code=$?
     [ "$what" = needs ] && exit 0      # a mod that needs nothing has nothing to say

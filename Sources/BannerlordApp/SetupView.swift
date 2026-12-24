@@ -108,12 +108,16 @@ final class SetupModel {
         let p = paths, e = engine
         let (open, size) = await Task.detached { (e.isSteamOpen(), SetupState.signInLogSize(p)) }.value
         try Task.checkCancellation()
+        var browser = SetupState.browserLogSize(paths), blankSince: Date?, retries = 0
         if !open || !SetupState.signedIn(paths) { showSignIn() }
         var asked = false
         while true {
             signedIn = SetupState.signedIn(paths, after: open ? 0 : size); if signedIn { return }
             progress = SetupState.steamUpdate(paths).flatMap { $0 < 1 ? $0 : nil }
             detail = progress != nil ? L("Steam is updating itself") : L("Sign in to your account in the Steam window. The download then starts by itself.")
+            if !open, retries < 3, SetupState.hasNoSignInPage(paths, after: browser) {
+                if blankSince == nil { blankSince = Date() } else if Date().timeIntervalSince(blankSince!) > 25 { blankSince = nil; retries += 1; browser = SetupState.browserLogSize(paths); _ = try? engine.beginDownload(again: true) }
+            } else { blankSince = nil }
             if progress == nil, !asked, SetupState.signInLogSize(paths) > size { asked = true; call() }      // Steam has started talking, so its window is there
             try await Task.sleep(for: .seconds(2))
         }
