@@ -195,7 +195,6 @@
 "A newer game environment is available" = "Há um ambiente de jogo mais recente";
 "Came with an update of this app." = "Veio com uma atualização deste app.";
 "Update" = "Atualizar";
-"Steam installs it. Check your mods before you go on with a campaign." = "O Steam faz a instalação. Confira seus mods antes de continuar uma campanha.";
 "Bannerlord is updating" = "O Bannerlord está sendo atualizado";
 "Bannerlord went from %1$@ to %2$@" = "O Bannerlord passou de %1$@ para %2$@";
 "Mods not confirmed for it yet: %lld. If the game crashes, turn those off first." = "Mods ainda não confirmados para esta versão: %lld. Se o jogo travar, desative esses primeiro.";
@@ -495,3 +494,17 @@
 "You are using %1$@. Steam has %2$@." = "Você usa a %1$@. O Steam tem a %2$@.";
 "Your chronicle starts with your next saves" = "Sua crônica começa com os próximos saves";
 "first fief" = "primeiro feudo";
+
+/* Game updates */
+"A newer version is waiting. Update when your campaign is over, or once your mods are ready." = "Há uma versão nova esperando. Atualize quando sua campanha acabar ou quando seus mods estiverem prontos.";
+"Allow updates" = "Permitir atualizações";
+"Bannerlord stays at %@" = "O Bannerlord fica na %@";
+"Check your connection and free space, and see what Steam says about it." = "Verifique a conexão e o espaço livre e veja o que o Steam diz.";
+"It can break mods until their authors catch up. Your saves stay on this Mac either way." = "Ela pode quebrar mods até os autores se atualizarem. Seus saves ficam neste Mac de qualquer forma.";
+"Quit Steam, then try again." = "Feche o Steam e tente de novo.";
+"Stay at this game version" = "Ficar nesta versão do jogo";
+"Stay at this version" = "Ficar nesta versão";
+"Stays at this version until you allow an update" = "Fica nesta versão até você permitir uma atualização";
+"Steam updates Bannerlord on its own, and a new version can break mods and campaigns. With this on, an update waits until you ask for it." = "O Steam atualiza o Bannerlord sozinho, e uma versão nova pode quebrar mods e campanhas. Com isto ativado, a atualização espera você pedir.";
+"The update does not start" = "A atualização não começa";
+"Update now" = "Atualizar agora";

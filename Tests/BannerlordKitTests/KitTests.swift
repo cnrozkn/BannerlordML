@@ -474,6 +474,12 @@ import Testing
         try FileManager.default.createDirectory(at: s.paths.steamApps, withIntermediateDirectories: true)
         try "\t\"StateFlags\"\t\t\"\(flags)\"\n\t\"BytesToDownload\"\t\t\"\(total)\"\n\t\"BytesDownloaded\"\t\t\"\(have)\"".write(to: s.paths.manifest, atomically: true, encoding: .utf8)
     }
+    @Test func aHeldUpdateDoesNotStopTheGame() throws {
+        let s = Sandbox(); func put(_ flags: Int, _ behaviour: Int) throws { try manifest(flags, s); let old = try String(contentsOf: s.paths.manifest, encoding: .utf8); try (old + "\n\t\"AutoUpdateBehavior\"\t\t\"\(behaviour)\"").write(to: s.paths.manifest, atomically: true, encoding: .utf8) }
+        try put(6, 1); #expect(GameUpdate.read(s.paths) == .held); #expect(GameUpdate.isHeld(s.paths)); #expect(!GameUpdate.read(s.paths).isUnderWay); try put(20, 1); #expect(GameUpdate.read(s.paths) == .held)
+        try put(6, 0); #expect(GameUpdate.read(s.paths) == .waiting); #expect(GameUpdate.read(s.paths).isUnderWay); #expect(!GameUpdate.isHeld(s.paths)); try put(4, 1); #expect(GameUpdate.read(s.paths) == .none)
+        try put(1030, 1); #expect(GameUpdate.read(s.paths) == .waiting)        // Steam had begun before updates were held
+    }
     @Test func updateNeverLooksLikeAMissingGame() throws {
         let s = Sandbox(); try FileManager.default.createDirectory(at: s.paths.gameBin, withIntermediateDirectories: true); try Data().write(to: s.paths.gameBin.appending(path: "Bannerlord.exe"))
         try manifest(4, s); #expect(GameUpdate.read(s.paths) == .none); try manifest(6, s); #expect(GameUpdate.read(s.paths) == .waiting); #expect(SetupState.read(s.paths).game)

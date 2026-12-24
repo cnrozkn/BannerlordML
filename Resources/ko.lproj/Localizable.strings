@@ -195,7 +195,6 @@
 "A newer game environment is available" = "새 버전의 게임 환경이 있습니다";
 "Came with an update of this app." = "이 앱의 업데이트에 포함되어 있습니다.";
 "Update" = "업데이트";
-"Steam installs it. Check your mods before you go on with a campaign." = "Steam에서 설치합니다. 캠페인을 이어 하기 전에 모드를 확인하세요.";
 "Bannerlord is updating" = "Bannerlord 업데이트 중";
 "Bannerlord went from %1$@ to %2$@" = "Bannerlord 버전 변경: %1$@ → %2$@";
 "Mods not confirmed for it yet: %lld. If the game crashes, turn those off first." = "이 버전에서 아직 확인되지 않은 모드: %lld개. 게임이 충돌하면 이 모드들을 먼저 끄세요.";
@@ -495,3 +494,17 @@
 "You are using %1$@. Steam has %2$@." = "사용 중인 버전은 %1$@, Steam 버전은 %2$@입니다.";
 "Your chronicle starts with your next saves" = "연대기는 다음 저장부터 시작됩니다";
 "first fief" = "첫 봉지";
+
+/* Game updates */
+"A newer version is waiting. Update when your campaign is over, or once your mods are ready." = "새 버전이 기다리고 있습니다. 캠페인이 끝나거나 모드가 준비되면 업데이트하세요.";
+"Allow updates" = "업데이트 허용";
+"Bannerlord stays at %@" = "Bannerlord가 %@에 머무릅니다";
+"Check your connection and free space, and see what Steam says about it." = "네트워크 연결과 여유 공간을 확인하고 Steam의 메시지를 살펴보세요.";
+"It can break mods until their authors catch up. Your saves stay on this Mac either way." = "제작자가 맞출 때까지 모드가 깨질 수 있습니다. 저장 파일은 어느 쪽이든 이 Mac에 남습니다.";
+"Quit Steam, then try again." = "Steam을 종료한 다음 다시 시도하세요.";
+"Stay at this game version" = "이 게임 버전에 머무르기";
+"Stay at this version" = "이 버전에 머무르기";
+"Stays at this version until you allow an update" = "업데이트를 허용할 때까지 이 버전에 머무릅니다";
+"Steam updates Bannerlord on its own, and a new version can break mods and campaigns. With this on, an update waits until you ask for it." = "Steam은 Bannerlord를 스스로 업데이트하며, 새 버전은 모드와 캠페인을 망가뜨릴 수 있습니다. 이 옵션을 켜면 요청할 때까지 업데이트가 기다립니다.";
+"The update does not start" = "업데이트가 시작되지 않습니다";
+"Update now" = "지금 업데이트";

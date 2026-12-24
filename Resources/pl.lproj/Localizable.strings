@@ -195,7 +195,6 @@
 "A newer game environment is available" = "Dostępne jest nowsze środowisko gry";
 "Came with an update of this app." = "Pojawiło się wraz z aktualizacją tej aplikacji.";
 "Update" = "Uaktualnij";
-"Steam installs it. Check your mods before you go on with a campaign." = "Zainstaluje ją Steam. Przed dalszą grą w kampanii sprawdź mody.";
 "Bannerlord is updating" = "Trwa aktualizacja Bannerlord";
 "Bannerlord went from %1$@ to %2$@" = "Bannerlord: zmiana wersji z %1$@ na %2$@";
 "Mods not confirmed for it yet: %lld. If the game crashes, turn those off first." = "Mody jeszcze niepotwierdzone dla tej wersji: %lld. Jeśli gra ulegnie awarii, najpierw wyłącz właśnie je.";
@@ -495,3 +494,17 @@
 "You are using %1$@. Steam has %2$@." = "Używasz %1$@. Steam ma %2$@.";
 "Your chronicle starts with your next saves" = "Kronika zacznie się od następnych zapisów";
 "first fief" = "pierwsze lenno";
+
+/* Game updates */
+"A newer version is waiting. Update when your campaign is over, or once your mods are ready." = "Czeka nowsza wersja. Zaktualizuj po zakończeniu kampanii albo gdy mody będą gotowe.";
+"Allow updates" = "Zezwól na aktualizacje";
+"Bannerlord stays at %@" = "Bannerlord zostaje przy %@";
+"Check your connection and free space, and see what Steam says about it." = "Sprawdź połączenie i wolne miejsce oraz zobacz, co mówi Steam.";
+"It can break mods until their authors catch up. Your saves stay on this Mac either way." = "Może popsuć mody, dopóki autorzy ich nie dostosują. Zapisy tak czy inaczej zostają na tym Macu.";
+"Quit Steam, then try again." = "Zamknij Steam i spróbuj ponownie.";
+"Stay at this game version" = "Zostań przy tej wersji gry";
+"Stay at this version" = "Zostań przy tej wersji";
+"Stays at this version until you allow an update" = "Zostaje przy tej wersji, dopóki nie zezwolisz na aktualizację";
+"Steam updates Bannerlord on its own, and a new version can break mods and campaigns. With this on, an update waits until you ask for it." = "Steam sam aktualizuje Bannerlorda, a nowa wersja może popsuć mody i kampanie. Po włączeniu aktualizacja czeka, aż o nią poprosisz.";
+"The update does not start" = "Aktualizacja się nie rozpoczyna";
+"Update now" = "Zaktualizuj teraz";

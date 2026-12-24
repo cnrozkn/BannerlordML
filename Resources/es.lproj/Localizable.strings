@@ -195,7 +195,6 @@
 "A newer game environment is available" = "Hay un entorno del juego más reciente";
 "Came with an update of this app." = "Ha llegado con una actualización de esta app.";
 "Update" = "Actualizar";
-"Steam installs it. Check your mods before you go on with a campaign." = "Steam la instala. Revisa tus mods antes de seguir con una campaña.";
 "Bannerlord is updating" = "Bannerlord se está actualizando";
 "Bannerlord went from %1$@ to %2$@" = "Bannerlord ha pasado de %1$@ a %2$@";
 "Mods not confirmed for it yet: %lld. If the game crashes, turn those off first." = "Mods aún sin confirmar para esta versión: %lld. Si el juego falla, desactiva primero esos.";
@@ -495,3 +494,17 @@
 "You are using %1$@. Steam has %2$@." = "Usas la %1$@. Steam tiene la %2$@.";
 "Your chronicle starts with your next saves" = "Tu crónica empieza con tus próximas partidas guardadas";
 "first fief" = "primer feudo";
+
+/* Game updates */
+"A newer version is waiting. Update when your campaign is over, or once your mods are ready." = "Hay una versión nueva esperando. Actualiza cuando termines tu campaña o cuando tus mods estén listos.";
+"Allow updates" = "Permitir actualizaciones";
+"Bannerlord stays at %@" = "Bannerlord se queda en %@";
+"Check your connection and free space, and see what Steam says about it." = "Comprueba la conexión y el espacio libre, y mira qué dice Steam.";
+"It can break mods until their authors catch up. Your saves stay on this Mac either way." = "Puede romper mods hasta que sus autores se pongan al día. Tus partidas se quedan en este Mac en cualquier caso.";
+"Quit Steam, then try again." = "Cierra Steam e inténtalo de nuevo.";
+"Stay at this game version" = "Quedarse en esta versión del juego";
+"Stay at this version" = "Quedarse en esta versión";
+"Stays at this version until you allow an update" = "Se queda en esta versión hasta que permitas una actualización";
+"Steam updates Bannerlord on its own, and a new version can break mods and campaigns. With this on, an update waits until you ask for it." = "Steam actualiza Bannerlord por su cuenta, y una versión nueva puede romper mods y campañas. Con esto activado, la actualización espera a que la pidas.";
+"The update does not start" = "La actualización no empieza";
+"Update now" = "Actualizar ahora";

@@ -37,6 +37,7 @@ struct MainView: View {
         .alert(model.notice?.title ?? "", isPresented: Binding(get: { model.notice != nil }, set: { if !$0 { model.notice = nil } }), presenting: model.notice) { n in
             switch n.fix {
             case .steam: Button(L("Open Steam")) { model.openSteam() }
+            case .update: Button(L("Update now")) { model.updateGame() }
             case .downloads: Button(L("Show downloads in Steam")) { model.openDownloads() }
             case .report: Button(L("Copy report")) { model.copyReport() }
             case .quitSteamForMac: Button(L("Quit Steam and play")) { SteamForMac.quit(); model.launchAnyway() }; Button(L("Play anyway")) { model.launchAnyway() }

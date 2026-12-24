@@ -195,7 +195,6 @@
 "A newer game environment is available" = "新しいゲーム環境があります";
 "Came with an update of this app." = "このアプリのアップデートに含まれています。";
 "Update" = "アップデート";
-"Steam installs it. Check your mods before you go on with a campaign." = "Steamがインストールします。キャンペーンを続ける前にMODを確認してください。";
 "Bannerlord is updating" = "Bannerlordをアップデート中";
 "Bannerlord went from %1$@ to %2$@" = "Bannerlordが%1$@から%2$@になりました";
 "Mods not confirmed for it yet: %lld. If the game crashes, turn those off first." = "このバージョンで未確認のMOD：%lld。ゲームがクラッシュする場合は、まずこれらをオフにしてください。";
@@ -495,3 +494,17 @@
 "You are using %1$@. Steam has %2$@." = "使用中は%1$@、Steam側は%2$@です。";
 "Your chronicle starts with your next saves" = "年代記は次のセーブから始まります";
 "first fief" = "最初の領土";
+
+/* Game updates */
+"A newer version is waiting. Update when your campaign is over, or once your mods are ready." = "新しいバージョンが待っています。キャンペーンが終わってから、またはModが対応してからアップデートしてください。";
+"Allow updates" = "アップデートを許可";
+"Bannerlord stays at %@" = "Bannerlordは%@のままです";
+"Check your connection and free space, and see what Steam says about it." = "インターネット接続と空き容量を確認し、Steamの表示を見てください。";
+"It can break mods until their authors catch up. Your saves stay on this Mac either way." = "作者が対応するまでModが動かなくなることがあります。セーブデータはどちらの場合もこのMacに残ります。";
+"Quit Steam, then try again." = "Steamを終了してから、もう一度お試しください。";
+"Stay at this game version" = "このゲームバージョンのままにする";
+"Stay at this version" = "このバージョンのままにする";
+"Stays at this version until you allow an update" = "アップデートを許可するまで、このバージョンのままです";
+"Steam updates Bannerlord on its own, and a new version can break mods and campaigns. With this on, an update waits until you ask for it." = "SteamはBannerlordを自動でアップデートし、新しいバージョンでModやキャンペーンが壊れることがあります。オンにすると、あなたが求めるまでアップデートを待ちます。";
+"The update does not start" = "アップデートが始まりません";
+"Update now" = "今すぐアップデート";

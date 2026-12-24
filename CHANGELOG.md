@@ -17,6 +17,7 @@ First public version.
 - Finds the mod that crashes the game at startup, by starting it with fewer and fewer mods
 - Goes back to the version of a Workshop mod that worked, after Steam has replaced it
 - Asks before removing a mod that saves use
+- Holds the game at its version until you ask for the update, which Steam then installs out of sight
 - Chronicle: gold, troops and fiefs of a campaign day by day, also as a picture
 - Steam Workshop: search in the app, add and remove mods without opening Steam, with the mods they need and a warning for mods made for an older game
 - Nexus Mods: search in the app, install straight from the Downloads folder, and updates for mods installed by hand

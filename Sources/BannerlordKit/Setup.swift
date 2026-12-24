@@ -81,10 +81,16 @@ public struct SetupState: Equatable, Sendable {
 /// Steam updates the game on its own as soon as it runs. Starting the game's program ourselves in the middle of that would
 /// mix old and new files, so the app looks here first.
 public enum GameUpdate: Equatable, Sendable {
-    case none, waiting, running(Double?)
+    /// `held`: there is one, and it waits until somebody asks for it.
+    case none, waiting, running(Double?), held
+    /// The game's files are about to change, or changing.
+    public var isUnderWay: Bool { switch self { case .waiting, .running: true; case .none, .held: false } }
+    /// Steam leaves this game alone until told otherwise.
+    public static func isHeld(_ paths: Paths) -> Bool { Manifest(contentsOf: paths.manifest)?["AutoUpdateBehavior"] == 1 }
 
     public static func read(_ paths: Paths) -> GameUpdate {
         guard let manifest = Manifest(contentsOf: paths.manifest), let flags = manifest["StateFlags"], flags & 4 != 0, flags != 4 else { return .none }
+        if manifest["AutoUpdateBehavior"] == 1, flags & ~22 == 0 { return .held }
         guard let d = SteamDownload.read(paths), d.bytes > 0 else { return .waiting }
         return .running(d.fraction)
     }

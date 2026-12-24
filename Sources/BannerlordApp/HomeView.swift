@@ -91,14 +91,26 @@ struct HomeView: View {
     @ViewBuilder private var gameRow: some View {
         let version = model.library.gameVersion?.short ?? "?"
         switch model.update {
-        case .waiting: Row(icon: "arrow.down.circle.fill", tint: .brass, title: L("Bannerlord has an update"), detail: L("Steam installs it. Check your mods before you go on with a campaign.")) { Button(L("Update")) { model.openDownloads() }.disabled(model.phase != .idle) }
-        case let .running(p): Row(icon: "arrow.down.circle.fill", tint: .brass, title: L("Bannerlord is updating"), detail: p.map(percent)) { Button(L("Show")) { model.openDownloads() } }
+        case _ where model.isUpdating && !isRunning: Row(icon: "arrow.down.circle.fill", tint: .brass, title: L("Bannerlord is updating"), detail: L("Steam is preparing the download")) { ProgressView().controlSize(.small) }
+        case .waiting: Row(icon: "arrow.down.circle.fill", tint: .brass, title: L("Bannerlord has an update"), detail: L("It can break mods until their authors catch up. Your saves stay on this Mac either way.")) { updateMenu }
+        case let .running(p): Row(icon: "arrow.down.circle.fill", tint: .brass, title: L("Bannerlord is updating"), detail: p.map(percent)) { ProgressView(value: p ?? 0).frame(width: 70).tint(.brass) }
+        case .held: Row(icon: "lock.fill", tint: .brass, title: L("Bannerlord stays at %@", version), detail: L("A newer version is waiting. Update when your campaign is over, or once your mods are ready.")) { updateMenu }
         case .none:
             if let old = model.updatedFrom {
                 let n = model.toWatch.count
                 Row(icon: "sparkles", tint: .caution, title: L("Bannerlord went from %1$@ to %2$@", old, version), detail: n == 0 ? nil : L("Mods not confirmed for it yet: %lld. If the game crashes, turn those off first.", n)) { if n > 0 { Button(L("Show")) { model.page = .mods } } }
-            } else { Row(icon: "checkmark.circle.fill", tint: .good, title: L("Bannerlord %@", version), detail: L("No update is waiting")) { EmptyView() } }
+            } else { Row(icon: "checkmark.circle.fill", tint: .good, title: L("Bannerlord %@", version), detail: model.holdsUpdates ? L("Stays at this version until you allow an update") : L("No update is waiting")) { lock } }
         }
+    }
+
+    private var isRunning: Bool { if case .running = model.update { true } else { false } }
+    private var updateMenu: some View {
+        Menu { Button(L("Update now")) { model.updateGame() }; if model.holdsUpdates { Button(L("Allow updates")) { model.holdUpdates(false) } } else { Button(L("Stay at this version")) { model.holdUpdates(true) } } }
+            label: { MenuLabel(text: L("Update")) }.buttonStyle(.plain).menuIndicator(.hidden).fixedSize().disabled(model.phase != .idle)
+    }
+    private var lock: some View {
+        let title = model.holdsUpdates ? L("Allow updates") : L("Stay at this version")
+        return Button { model.holdUpdates(!model.holdsUpdates) } label: { Image(systemName: model.holdsUpdates ? "lock.fill" : "lock.open").foregroundStyle(model.holdsUpdates ? Color.brass : .muted) }.help(title).accessibilityLabel(title).disabled(model.phase != .idle || !model.changing.isEmpty)
     }
 
     @ViewBuilder private var performanceRow: some View {

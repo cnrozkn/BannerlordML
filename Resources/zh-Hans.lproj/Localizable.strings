@@ -195,7 +195,6 @@
 "A newer game environment is available" = "有更新版本的游戏环境";
 "Came with an update of this app." = "随本 App 的更新一并提供。";
 "Update" = "更新";
-"Steam installs it. Check your mods before you go on with a campaign." = "将由 Steam 安装。继续战役前，请先检查模组。";
 "Bannerlord is updating" = "Bannerlord 正在更新";
 "Bannerlord went from %1$@ to %2$@" = "Bannerlord 已从 %1$@ 更新到 %2$@";
 "Mods not confirmed for it yet: %lld. If the game crashes, turn those off first." = "尚未确认兼容此版本的模组：%lld。如果游戏崩溃，请先停用这些模组。";
@@ -495,3 +494,17 @@
 "You are using %1$@. Steam has %2$@." = "你在使用 %1$@，Steam 上是 %2$@。";
 "Your chronicle starts with your next saves" = "编年史从你接下来的存档开始";
 "first fief" = "第一块领地";
+
+/* Game updates */
+"A newer version is waiting. Update when your campaign is over, or once your mods are ready." = "有新版本在等待。请在战役结束后或模组准备好后再更新。";
+"Allow updates" = "允许更新";
+"Bannerlord stays at %@" = "Bannerlord 保持在 %@";
+"Check your connection and free space, and see what Steam says about it." = "请检查网络连接和可用空间，并查看 Steam 的提示。";
+"It can break mods until their authors catch up. Your saves stay on this Mac either way." = "在作者跟进之前，它可能会让模组失效。无论如何，你的存档都会留在这台 Mac 上。";
+"Quit Steam, then try again." = "请退出 Steam，然后重试。";
+"Stay at this game version" = "保持此游戏版本";
+"Stay at this version" = "保持此版本";
+"Stays at this version until you allow an update" = "在你允许更新之前保持此版本";
+"Steam updates Bannerlord on its own, and a new version can break mods and campaigns. With this on, an update waits until you ask for it." = "Steam 会自行更新 Bannerlord，而新版本可能会破坏模组和战役。启用后，更新会等到你要求时才进行。";
+"The update does not start" = "更新没有开始";
+"Update now" = "立即更新";

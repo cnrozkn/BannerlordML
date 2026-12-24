@@ -56,6 +56,7 @@ struct SettingsView: View {
                 Row(title: L("App language"), detail: L("Follows your Mac. You can choose another one for this app in System Settings."), last: true) { Button(L("Open System Settings")) { NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.Localization-Settings.extension")!) } }
             }
             Group2(title: L("Steam")) {
+                Row(title: L("Stay at this game version"), detail: L("Steam updates Bannerlord on its own, and a new version can break mods and campaigns. With this on, an update waits until you ask for it.")) { Toggle(L("Stay at this game version"), isOn: Binding(get: { model.holdsUpdates }, set: { model.holdUpdates($0) })).labelsHidden().toggleStyle(.switch).disabled(model.phase != .idle || !model.changing.isEmpty || model.isUpdating) }
                 Row(title: L("Keep Steam running after the game"), detail: L("Off, it quits shortly after you stop playing. On, the next start is faster."), last: true) { Toggle(L("Keep Steam running after the game"), isOn: $model.keepSteam).labelsHidden().toggleStyle(.switch) }
             }
             Group2(title: L("Cheats")) {

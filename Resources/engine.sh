@@ -5,7 +5,9 @@
 #   begin [again]       open Steam with Bannerlord already on its list: it only shows its sign-in, then downloads out of sight.
 #                       again: close Steam first, for a download that got stuck
 #   install             have Steam ask whether to install Bannerlord (signed in)
-#   update | verify     show Steam's downloads, or have it check every game file
+#   update              have Steam update the game now, out of sight
+#   hold on|off         leave the game at its version until somebody asks for the update
+#   downloads | verify  show Steam's downloads, or have it check every game file
 #   workshop list | needs ID | add ID.. | remove ID..    the account's Workshop mods, without showing Steam (game closed)
 #   status              machine-readable state
 #   close               end the game at once, without saving
@@ -61,6 +63,11 @@ request_game() {
   printf '"AppState"\n{\n\t"appid"\t\t"%s"\n\t"Universe"\t\t"1"\n\t"name"\t\t"%s"\n\t"StateFlags"\t\t"1026"\n\t"installdir"\t\t"%s"\n}\n' \
     "$APPID" "Mount & Blade II: Bannerlord" "${GAME:t}" > "$MANIFEST.new" && mv -f "$MANIFEST.new" "$MANIFEST"
 }
+from_manifest() { tr -d '\r' < "$MANIFEST" 2>/dev/null | awk -F'"' -v k="$1" '$2==k{print $4; exit}'; }
+# Steam's own setting for each game: 0 keeps it up to date, 1 updates it only when Steam itself starts it, which this app never
+# does, 2 puts it before everything else. Steam writes the file when it quits, so it is only changed while Steam is closed.
+updates() { [ -f "$MANIFEST" ] && N=$1 perl -i -pe 's/^(\s*"AutoUpdateBehavior"\s+")\d+/$1$ENV{N}/' "$MANIFEST"; }
+
 quit_steam() {  # asked nicely, Steam notes how far a download got. In game mode it does not listen.
   if [ "$(mode)" = window ] && steam_running; then
     ( cd "$STEAM"; wine steam.exe -shutdown >/dev/null 2>&1 ) || true
@@ -109,11 +116,14 @@ case "${1:-}" in
     if steam_running && [ "$(mode)" = game ]; then export WINEMSYNC=1; n=0
     else
       downloading && exit 17                         # switching modes would stop a download in the middle
-      n=$(log_lines); start_steam game
+      [ "$(from_manifest AutoUpdateBehavior)" = 2 ] && updates 0      # the update somebody asked for is through
+      n=$(log_lines); start_steam game; fresh=1
     fi
     wait_signed_in $n || exit 14
-    flags=$(tr -d '\r' < "$MANIFEST" 2>/dev/null | awk -F'"' '$2=="StateFlags"{print $4; exit}')
-    [ "${flags:-4}" = 4 ] || exit 16                 # Steam has an update: never start the game while its files change
+    [ -z "${fresh:-}" ] || sleep 2                   # Steam learns of an update in the second after the sign-in
+    flags=$(from_manifest StateFlags); flags=${flags:-4}
+    # Steam has an update: never start the game while its files change. When updates are held it only knows about one (2, 16).
+    [ "$flags" = 4 ] || { [ "$(from_manifest AutoUpdateBehavior)" = 1 ] && [ $(( flags & ~22 )) = 0 ]; } || exit 16
     mono_safe_prefabs
     [ -n "${HARMONY_BIN:-}" ] && export MONO_PATH="$HARMONY_BIN"
     set_config safely_exited 1                       # or a half-finished quit asks about safe mode
@@ -143,7 +153,9 @@ case "${1:-}" in
     [ "$what" = needs ] && exit 0      # a mod that needs nothing has nothing to say
     exit $code ;;
   steam)   game_running && exit 10; start_steam window "${@:2}" ;;
-  update)  game_running && exit 10; start_steam window "steam://open/downloads" ;;
+  update)  game_running && exit 10; quit_steam || exit 14; updates 2; start_steam window -silent ;;
+  hold)    game_running && exit 10; quit_steam || exit 14; [ "${2:-}" = off ] && updates 0 || updates 1 ;;
+  downloads) game_running && exit 10; start_steam window "steam://open/downloads" ;;
   verify)  game_running && exit 10; start_steam window "steam://validate/$APPID" ;;
   begin)
     game_running && exit 10

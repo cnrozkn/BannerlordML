@@ -62,7 +62,11 @@ public struct Engine: Sendable {
     public func beginDownload(again: Bool = false) throws -> Process { try plain(again ? ["begin", "again"] : ["begin"]) }
     /// Steam's own question, for when that did not work.
     public func installGame() throws -> Process { try plain(["install"]) }
-    public func showDownloads() throws -> Process { try plain(["update"]) }
+    public func showDownloads() throws -> Process { try plain(["downloads"]) }
+    /// Steam updates the game now, without its window and before anything else it may have planned.
+    public func updateGame() throws -> Process { try plain(["update"]) }
+    /// Leaves the game at its version, or lets Steam update it again. Closes Steam.
+    public func holdUpdates(_ on: Bool) async throws { try await Task.detached { [self] in try finish(["hold", on ? "on" : "off"]) }.value }
     public func quitSteam() throws -> Process { try plain(["stop"]) }
     public func verifyGame() throws -> Process { try plain(["verify"]) }
 
@@ -81,8 +85,10 @@ public struct Engine: Sendable {
     public func closeGame() throws -> Process { try plain(["close"]) }
 
     /// Stops Steam and everything else of this environment, and returns once it is gone.
-    public func stopEverything() throws {
-        let p = Process(); p.executableURL = URL(fileURLWithPath: "/bin/zsh"); p.arguments = [script.path, "stop"]; p.standardInput = FileHandle.nullDevice; p.standardOutput = FileHandle.nullDevice; p.standardError = FileHandle.nullDevice
+    public func stopEverything() throws { try finish(["stop"]) }
+    /// Runs one command to its end.
+    private func finish(_ arguments: [String]) throws {
+        let p = Process(); p.executableURL = URL(fileURLWithPath: "/bin/zsh"); p.arguments = [script.path] + arguments; p.standardInput = FileHandle.nullDevice; p.standardOutput = FileHandle.nullDevice; p.standardError = FileHandle.nullDevice
         p.environment = ProcessInfo.processInfo.environment.merging(["APP_HOME": paths.home.path]) { $1 }
         let status = try Ending(starting: p).wait(); if status != 0 { throw Failure(rawValue: status) ?? .unknown }
     }

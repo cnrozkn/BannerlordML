@@ -31,7 +31,7 @@ Bannerlord has no Mac version, and Steam on a Mac will not install it. Bannerlor
 - **Protects your saves.** They are backed up before every start, and each one shows how its mods differ from yours.
 - **Goes straight back in.** Press **Continue** next to a save and the game opens in that campaign.
 - **Tunes the graphics.** Three presets worked out from your chip, memory and display. After you play, the app shows your frame rate on the map and in battles. If it was slow, it suggests one change that fits what it measured, and the next session shows whether that helped.
-- **Protects your campaign.** Steam updates mods without asking. The app keeps the versions your last good session ran with, says what changed, and goes back to the earlier one with a click. It asks before you remove a mod your saves use.
+- **Protects your campaign.** Steam updates mods without asking. The app keeps the versions your last good session ran with, says what changed, and goes back to the earlier one with a click. It asks before you remove a mod your saves use. And it can hold Bannerlord itself at its version until your campaign is over; when you want the update, Steam installs it out of sight.
 - **Keeps a chronicle.** Gold, troops and fiefs of each campaign, day by day, with a picture of it to share.
 - **Explains crashes.** It reads the game's log and names the mod that looks responsible. If the log says nothing, **Help → Find it** starts the game with fewer and fewer mods until it knows which one stops it.
 - **Knows the Mac side.** It tells you when Low Power Mode slows the game down and why F1 to F9 change the brightness instead of giving orders.

@@ -6,7 +6,7 @@ import BannerlordKit
 final class AppModel {
     enum Phase: Equatable { case idle, starting(Engine.Step?), running }
     enum Page: String, Hashable, CaseIterable { case home, mods, find, saves, performance, help, settings }
-    enum Fix { case steam, quitSteamForMac, downloads, report }
+    enum Fix { case steam, quitSteamForMac, downloads, update, report }
     struct Notice: Identifiable { let id = UUID(); var title: String; var text = ""; var fix: Fix? }
 
     let paths = Paths.standard
@@ -65,6 +65,9 @@ final class AppModel {
     private(set) var isRemoving = false
     var keepSteam = UserDefaults.standard.bool(forKey: "keepSteam") { didSet { UserDefaults.standard.set(keepSteam, forKey: "keepSteam") } }
     private(set) var update = GameUpdate.none
+    private(set) var holdsUpdates = false
+    /// Somebody pressed Update, and Steam is at it.
+    private(set) var isUpdating = false
     private(set) var settings: GameSettings?
     /// Set when the game's version changed since the last launch from here.
     private(set) var updatedFrom: String?
@@ -114,14 +117,14 @@ final class AppModel {
     /// The same work off the main thread, for the regular check: thousands of mod files on a slow disk would stall the window.
     func refresh() async { let p = paths; apply(await Task.detached { Self.scan(p) }.value) }
 
-    private struct Scan: Sendable { var library: Library, saves: [SaveFile], backups: [SaveBackup], update: GameUpdate, settings: GameSettings?, history: ModHistory, updated: [String: ModHistory.Kept], journal: Journal }
+    private struct Scan: Sendable { var library: Library, saves: [SaveFile], backups: [SaveBackup], update: GameUpdate, holdsUpdates: Bool, settings: GameSettings?, history: ModHistory, updated: [String: ModHistory.Kept], journal: Journal }
     nonisolated private static func scan(_ p: Paths) -> Scan {
         let library = Library.scan(p), saves = SaveFile.all(p), history = ModHistory.load(p)
-        return Scan(library: library, saves: saves, backups: SaveBackup.all(p), update: GameUpdate.read(p), settings: GameSettings.read(p), history: history, updated: history.changes(in: library), journal: note(saves, p))
+        return Scan(library: library, saves: saves, backups: SaveBackup.all(p), update: GameUpdate.read(p), holdsUpdates: GameUpdate.isHeld(p), settings: GameSettings.read(p), history: history, updated: history.changes(in: library), journal: note(saves, p))
     }
     nonisolated private static func note(_ saves: [SaveFile], _ p: Paths) -> Journal { var j = Journal.load(p); if j.note(saves) { try? j.save(p) }; return j }
     private func apply(_ s: Scan) {
-        library = s.library; saves = s.saves; backups = s.backups; update = s.update; settings = s.settings; history = s.history; updated = s.updated; journal = s.journal
+        library = s.library; saves = s.saves; backups = s.backups; update = s.update; holdsUpdates = s.holdsUpdates; settings = s.settings; history = s.history; updated = s.updated; journal = s.journal
         if bannerColors.isEmpty { bannerColors = BannerColors.read(paths) }
         cheats = GameSettings.cheats(paths); isLowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
         plan = LoadPlan.make(library: library, enabled: enabled)
@@ -392,7 +395,7 @@ final class AppModel {
     func launch(withMods: Bool, save: SaveFile? = nil, steamAsked: Bool = false) {
         guard phase == .idle else { return }
         reload()
-        if update != .none { notice = Notice(title: L("Bannerlord has an update"), text: L("Let Steam finish it first. Starting now would mix old and new files."), fix: .downloads); return }
+        if isUpdating || update.isUnderWay { notice = message(.updateWaiting); return }
         if withMods, !plan.canLaunch { page = .mods; notice = Notice(title: L("Fix the mod problems first"), text: L("Mods marked in red are missing something.")); return }
         if SteamForMac.isRunning, !steamAsked { waiting = (withMods, save); notice = Notice(title: L("Steam for Mac is open"), text: L("One Steam account cannot stay online in two places. Quit Steam for Mac, then play."), fix: .quitSteamForMac); return }
         do { try SaveBackup.make(paths) } catch { notice = Notice(title: L("Your saves could not be backed up"), text: error.localizedDescription); return }
@@ -408,6 +411,34 @@ final class AppModel {
     func openSteam() { steam { try engine.showSteam() } }
     func openWorkshop() { steam { try engine.showWorkshop() } }
     func openDownloads() { steam { try engine.showDownloads() } }
+
+    /// Out of sight, like the first download. Steam's window only comes up when nothing happens for two minutes.
+    func updateGame() {
+        guard phase == .idle, !isUpdating, !setup.isRunning else { return }
+        do { _ = try engine.updateGame() } catch { notice = Notice(title: L("Steam did not open"), text: error.localizedDescription); return }
+        isUpdating = true; steamIsOurs = true; let held = holdsUpdates
+        Task {
+            defer { isUpdating = false }
+            let begun = Date(); var moved = Date(), last = update
+            while phase == .idle {
+                try? await Task.sleep(for: .seconds(2)); await refresh(); SteamWindow.hide(paths)
+                if update != last { last = update; moved = Date() }
+                if case let .running(p) = update, p != nil { moved = max(moved, SteamDownload.read(paths)?.lastSign ?? moved) }
+                if update == .none, Date().timeIntervalSince(begun) > 12 {       // it takes Steam a moment to sign in and look
+                    isUpdating = false
+                    if held { holdUpdates(true) } else { try? await Task.sleep(for: .seconds(60)); closeOurSteam() }      // this update was wanted, the next one is not
+                    return
+                }
+                if Date().timeIntervalSince(moved) > 120 { notice = Notice(title: L("The update does not start"), text: L("Check your connection and free space, and see what Steam says about it."), fix: .downloads); return }
+            }
+        }
+    }
+    /// A new version can break mods and campaigns. Held, it waits until somebody asks for it.
+    func holdUpdates(_ on: Bool) {
+        guard phase == .idle, !isUpdating, !setup.isRunning, changing.isEmpty else { return }
+        holdsUpdates = on; steamIsOurs = false; let e = engine
+        Task { do { try await e.holdUpdates(on) } catch { notice = Notice(title: L("Steam did not make the change"), text: L("Quit Steam, then try again.")) }; await refresh() }
+    }
     func quitSteam() { steam { try engine.quitSteam() } }
     func verifyGame() { steam { try engine.verifyGame() } }
     private func steam(_ action: () throws -> Process) {
@@ -420,7 +451,7 @@ final class AppModel {
 
     func findCrashingMod() {
         guard phase == .idle, hunt == nil else { return }
-        if update != .none { notice = message(.updateWaiting); return }
+        if isUpdating || update.isUnderWay { notice = message(.updateWaiting); return }
         if SteamForMac.isRunning { notice = Notice(title: L("Steam for Mac is open"), text: L("One Steam account cannot stay online in two places. Quit Steam for Mac, then try again.")); return }
         let suspects = CrashHunt.suspects(plan: plan, library: library), libraries = plan.order.filter(ModInfo.libraries.contains)
         phase = .starting(nil); crash = nil; hunt = Hunt(expected: CrashHunt.expectedStarts(suspects.count))
@@ -497,6 +528,8 @@ final class AppModel {
         // `-savePicture FILE` writes the newest campaign's picture.
         if let file = UserDefaults.standard.string(forKey: "savePicture"), let save = saves.first(where: { journal.course($0.game).count > 1 }) { try? Poster(save: save, banner: banner(of: save), course: journal.course(save.game)).png?.write(to: URL(fileURLWithPath: file)) }
         if setup.isReady, let item = UserDefaults.standard.string(forKey: "addMod") { subscribe(item, name: item) }
+        if setup.isReady, UserDefaults.standard.bool(forKey: "updateGame") { updateGame() }       // `-updateGame YES`, `-holdUpdates YES` or `NO`
+        if setup.isReady, UserDefaults.standard.object(forKey: "holdUpdates") != nil { holdUpdates(UserDefaults.standard.bool(forKey: "holdUpdates")) }
         if setup.isReady, let id = UserDefaults.standard.string(forKey: "goBack"), let mod = library.mods.first(where: { $0.id == id }) { goBack(mod) }       // `-goBack ID`: to the version kept of it
         if setup.isReady, let item = UserDefaults.standard.string(forKey: "dropMod"), let mod = library.mods.first(where: { $0.source == .workshop(item) }) { unsubscribe(mod) }
         if setup.isReady, let how = UserDefaults.standard.string(forKey: "play"), !Engine.isGameRunning() { if how == "find" { findCrashingMod() } else { let name = UserDefaults.standard.string(forKey: "save"); launch(withMods: how != "plain", save: name.flatMap { n in saves.first { $0.title == n } }) } }
@@ -541,7 +574,7 @@ final class AppModel {
         case .blseMissing: Notice(title: L("Mod support is missing"), text: L("Open Help and choose Repair."))
         case .steamOffline: Notice(title: L("Steam did not connect"), text: L("Check your connection. You may also need to sign in again in Steam's window."), fix: .steam)
         case .steamBusy: Notice(title: L("Steam is still downloading"), text: L("Starting the game now would stop the download. Wait until it finishes."), fix: .downloads)
-        case .updateWaiting: Notice(title: L("Bannerlord has an update"), text: L("Let Steam finish it first. Starting now would mix old and new files."), fix: .downloads)
+        case .updateWaiting: Notice(title: L("Bannerlord has an update"), text: L("Let Steam finish it first. Starting now would mix old and new files."), fix: isUpdating ? nil : .update)
         case .notSetUp: Notice(title: L("The game environment is incomplete"), text: L("Open Help and choose Repair."))
         case .unknown: Notice(title: L("The game did not start"), text: L("Copy the report and open an issue, so it can be fixed."), fix: .report)
         }
