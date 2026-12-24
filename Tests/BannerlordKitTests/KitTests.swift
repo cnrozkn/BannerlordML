@@ -150,9 +150,9 @@ import Testing
     func write(_ text: String, _ url: URL) throws { try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true); try text.write(to: url, atomically: true, encoding: .utf8) }
     @Test func progressThenInstalled() throws {
         let s = Sandbox(); #expect(SetupState.read(s.paths) == SetupState())
-        try write("\"AppState\"\n{\n\t\"StateFlags\"\t\t\"1026\"\n\t\"BytesToStage\"\t\t\"1000000\"\n\t\t\"BytesToStage\"\t\t\"5\"\n}", s.paths.manifest)
-        try write(String(repeating: "x", count: 500_000), s.paths.downloading.appending(path: "a.bin"))
-        let p = try #require(SetupState.read(s.paths).gameProgress); #expect((0.45...0.6).contains(p)); #expect(!SetupState.read(s.paths).game)
+        try write("\"AppState\"\n{\n\t\"StateFlags\"\t\t\"1026\"\n\t\"BytesToDownload\"\t\t\"1000000\"\n\t\"BytesDownloaded\"\t\t\"500000\"\n\t\t\"BytesToDownload\"\t\t\"5\"\n}", s.paths.manifest)
+        try write(String(repeating: "x", count: 900_000), s.paths.downloading.appending(path: "reserved.bin"))      // Steam takes the room first: no progress
+        #expect(SetupState.read(s.paths).download?.fraction == 0.5); #expect(!SetupState.read(s.paths).game)
         try write("\t\"StateFlags\"\t\t\"4\"", s.paths.manifest); #expect(!SetupState.read(s.paths).game)  // the program must exist too
         try write("", s.paths.gameBin.appending(path: "Bannerlord.exe")); #expect(SetupState.read(s.paths).game)
     }
@@ -164,6 +164,9 @@ import Testing
         for line in ["Downloading update (870 of 3,480 KB)...", "Update wird heruntergeladen (870 von 3.480 KB) …", "Téléchargement : (870 sur 3\u{202F}480 Ko)", "Download in corso (870 di 3.480 KB)...", "Descargando archivos (870 de 3.480 KB)...", "Baixando atualização (870 de 3.480 KB)...", "Pobieranie aktualizacji (870 z 3\u{A0}480 KB)…", "Загрузка обновления (870 из 3 480 КБ)...", "更新をダウンロード中（870 / 3,480 KB）...", "업데이트 다운로드 중...(870/3,480KB)", "正在下载更新 (已下载 870，共 3,480 KB)...", "正在下載更新（已下載 870 KB，共 3,480 KB）…"] {
             try write("[2026-12-24 02:35:09] \(line)\n", log); #expect(SetupState.steamUpdate(s.paths) == 0.25, "\(line)")
         }
+        // A new Steam comes in two parts and must not start again from zero in the middle
+        let first = "[2026-12-24 18:04:30] Güncelleme indiriliyor (0 / 336 229 KB)...\n[2026-12-24 18:06:00] Güncelleme indiriliyor (336 229 / 336 229 KB)...\n"; try write("[2026-12-23 10:00:00] x (5 / 10 KB)\n" + first, log); #expect(abs((SetupState.steamUpdate(s.paths) ?? 0) - 0.567) < 0.001)
+        try write(first + "[2026-12-24 18:07:10] Güncelleme indiriliyor (0 / 256 733 KB)...\n", log); #expect(abs((SetupState.steamUpdate(s.paths) ?? 0) - 0.567) < 0.001); try write(first + "[2026-12-24 18:09:30] Güncelleme indiriliyor (256 733 / 256 733 KB)...\n", log); #expect(SetupState.steamUpdate(s.paths) == 1)
         try write("[2026-12-24 02:36:58] Verification complete\n", log); #expect(SetupState.steamUpdate(s.paths) == nil)
     }
     @Test func signInFollowsTheLastLine() throws {
@@ -185,8 +188,8 @@ import Testing
         try write("x", disk.appending(path: "Steam Games/steamapps/appmanifest_261550.acf")); #expect(SetupState.otherLibrary(s.paths) == "D:\\Steam Games")
     }
     @Test func downloadWithoutASizeStillCountsAsStarted() throws {
-        let s = Sandbox(); #expect(!SetupState.read(s.paths).gameStarted); try write("\"StateFlags\"\t\t\"1026\"\n\t\"BytesToStage\"\t\t\"0\"", s.paths.manifest)
-        let state = SetupState.read(s.paths); #expect(state.gameStarted); #expect(state.gameProgress == nil); #expect(state.gameBytes == 0)
+        let s = Sandbox(); #expect(!SetupState.read(s.paths).gameStarted); try write("\"StateFlags\"\t\t\"1026\"\n\t\"BytesToDownload\"\t\t\"0\"", s.paths.manifest)
+        let state = SetupState.read(s.paths); #expect(state.gameStarted); #expect(state.download == nil)
     }
     @Test func aMissingDiskIsNamed() {
         #expect(Paths(home: URL(fileURLWithPath: "/Volumes/No Such Disk 9/BannerlordML")).missingDisk == "No Such Disk 9"); #expect(Paths(home: URL(fileURLWithPath: "/Users/x/BannerlordML")).missingDisk == nil)
@@ -362,12 +365,18 @@ import Testing
     }
 }
 
-@Suite struct Pace {
-    @Test func speedAndTimeLeft() {
-        var p = DownloadPace(); let t = Date(timeIntervalSince1970: 0); p.add(0, at: t); #expect(p.bytesPerSecond == nil); for i in 1...10 { p.add(i * 40_000_000, at: t + Double(i) * 4) }
-        #expect(p.bytesPerSecond == 10_000_000); #expect(p.secondsLeft(of: 1_400_000_000) == 100); #expect(p.secondsLeft(of: 1) == nil)
-        for i in 1...60 { p.add(400_000_000, at: t + 40 + Double(i) * 4) }; #expect(p.bytesPerSecond == nil)          // stands still
-        p.add(5, at: t + 300); #expect(p.bytesPerSecond == nil)                                                      // Steam moved the files away
+@Suite struct Downloading {
+    let start = { let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd HH:mm:ss"; return f.date(from: "2026-12-24 18:12:50")! }()
+    /// Lines from the first complete installation, 24 December 2026.
+    let log = "[2026-12-24 18:12:04] AppID 261550 preallocated 4399 files (60851 MB) \n[2026-12-24 18:12:40] Current download rate: 900.000 Mbps\n[2026-12-24 18:13:50] Current download rate: 24.000 Mbps\n[2026-12-24 18:14:50] Current download rate: 16.000 Mbps\n"
+    @Test func speedIsAddedToTheLastSavedNumber() {
+        let d = SteamDownload.add(up: log, to: 107_000_000, savedAt: start, total: 49_812_619_520, now: start + 130); #expect(d.bytes == 107_000_000 + 3_000_000 * 60 + 2_000_000 * 60); #expect(d.bytesPerSecond == 2_500_000); #expect(d.lastSign == start + 120); #expect(d.fraction < 0.01)
+        #expect((18_000...22_000).contains(d.secondsLeft ?? 0))
+    }
+    @Test func pausesAndTheEnd() {
+        let d = SteamDownload.add(up: log + "[2026-12-24 20:14:50] Current download rate: 8.000 Mbps\n", to: 0, savedAt: start, total: 400_000_000, now: start + 7_330); #expect(d.bytes == 300_000_000 + 90_000_000); #expect(d.bytesPerSecond == 1_000_000)
+        #expect(SteamDownload.add(up: log, to: 399_999_999, savedAt: start, total: 400_000_000, now: start + 130).fraction == 0.99); #expect(SteamDownload.add(up: log, to: 5, savedAt: start, total: 9, now: start + 4_000).bytesPerSecond == nil)
+        #expect(SteamDownload.add(up: "", to: 0, savedAt: start, total: 9, now: start).lastSign == nil)
     }
 }
 
@@ -414,16 +423,15 @@ import Testing
 }
 
 @Suite struct Updating {
-    func manifest(_ flags: Int, stage: Int = 0, _ s: Sandbox) throws {
+    func manifest(_ flags: Int, total: Int = 0, have: Int = 0, _ s: Sandbox) throws {
         try FileManager.default.createDirectory(at: s.paths.steamApps, withIntermediateDirectories: true)
-        try "\t\"StateFlags\"\t\t\"\(flags)\"\n\t\"BytesToStage\"\t\t\"\(stage)\"".write(to: s.paths.manifest, atomically: true, encoding: .utf8)
+        try "\t\"StateFlags\"\t\t\"\(flags)\"\n\t\"BytesToDownload\"\t\t\"\(total)\"\n\t\"BytesDownloaded\"\t\t\"\(have)\"".write(to: s.paths.manifest, atomically: true, encoding: .utf8)
     }
     @Test func updateNeverLooksLikeAMissingGame() throws {
         let s = Sandbox(); try FileManager.default.createDirectory(at: s.paths.gameBin, withIntermediateDirectories: true); try Data().write(to: s.paths.gameBin.appending(path: "Bannerlord.exe"))
         try manifest(4, s); #expect(GameUpdate.read(s.paths) == .none); try manifest(6, s); #expect(GameUpdate.read(s.paths) == .waiting); #expect(SetupState.read(s.paths).game)
-        try manifest(1030, stage: 1_000_000, s); try FileManager.default.createDirectory(at: s.paths.downloading, withIntermediateDirectories: true); try Data(repeating: 1, count: 400_000).write(to: s.paths.downloading.appending(path: "x"))
-        guard case let .running(p?) = GameUpdate.read(s.paths) else { Issue.record("no progress"); return }; #expect((0.35...0.5).contains(p)); #expect(SetupState.read(s.paths).game)
-        try manifest(1026, stage: 10, s); #expect(GameUpdate.read(s.paths) == .none); #expect(!SetupState.read(s.paths).game)   // still the first download
+        try manifest(1030, total: 1_000_000, have: 400_000, s); #expect(GameUpdate.read(s.paths) == .running(0.4)); #expect(SetupState.read(s.paths).game)
+        try manifest(1026, total: 10, s); #expect(GameUpdate.read(s.paths) == .none); #expect(!SetupState.read(s.paths).game)   // still the first download
     }
     /// An environment is current only when both halves are: Wine with its graphics layer, and the Windows folder made from it.
     @Test func halfUpdatedEnvironmentIsOutdated() async throws {

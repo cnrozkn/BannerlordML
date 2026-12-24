@@ -109,21 +109,20 @@ final class SetupModel {
     }
 
     private func download() async throws {
-        active = .game; progress = nil; askSteamToInstall()
-        var bytes: Int?, moved = Date(), rate = DownloadPace(); let began = Date()
-        if !state.gameStarted { call() }
+        active = .game; progress = nil; let began = Date()
+        if !state.gameStarted { askSteamToInstall(); call() }                        // reopened in the middle: Steam goes on by itself
         while !state.game {
-            progress = state.gameProgress; NSApp.dockTile.badgeLabel = progress.map(percent)
-            if let have = state.gameBytes, state.gameStarted { rate.add(have) }
-            pace = rate.bytesPerSecond.map { speed in
+            let d = state.download; progress = d?.fraction; NSApp.dockTile.badgeLabel = progress.map(percent)
+            pace = d?.bytesPerSecond.map { speed in
                 let each = Int64(speed).formatted(.byteCount(style: .file))
-                guard let left = state.gameTotal.flatMap(rate.secondsLeft) else { return L("%@ per second", each) }
+                guard let left = d?.secondsLeft else { return L("%@ per second", each) }
                 return L("%1$@ per second, about %2$@ left", each, Duration.seconds(max(60, left)).formatted(.units(allowed: [.hours, .minutes], width: .wide, maximumUnitCount: left > 36_000 ? 1 : 2)))
             }
-            if state.gameBytes != bytes { bytes = state.gameBytes; moved = Date(); if problem == .stalled { problem = nil } }
-            else if state.gameStarted, problem == nil, Date().timeIntervalSince(moved) > 300 { problem = .stalled }       // only says so; goes on by itself when Steam does
-            if state.gameStarted { detail = L("Steam is downloading the game. Keep your Mac plugged in and its lid open."); if case .elsewhere = problem { problem = nil } }
-            else {
+            let quiet = Date().timeIntervalSince(max(d?.lastSign ?? began, began)) > 300
+            if state.gameStarted {
+                if quiet { if problem == nil { problem = .stalled } } else if problem == .stalled { problem = nil }     // only says so; goes on by itself when Steam does
+                detail = L("Steam is downloading the game. Keep your Mac plugged in and its lid open."); if case .elsewhere = problem { problem = nil }
+            } else {
                 if let folder = SetupState.otherLibrary(paths) { problem = .elsewhere(folder) }
                 detail = Date().timeIntervalSince(began) < 180 ? L("Press Install in the Steam window") : L("Press Install in the Steam window and keep the folder it suggests. No Install button? Then this account may not own Bannerlord.")
             }

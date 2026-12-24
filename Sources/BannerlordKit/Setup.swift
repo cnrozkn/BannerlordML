@@ -14,11 +14,8 @@ public struct SetupState: Equatable, Sendable {
     public var modSupport = false
     /// Steam has accepted the installation, even if it has not said how large it is.
     public var gameStarted = false
-    /// 0...1 while Steam downloads the game.
-    public var gameProgress: Double?
-    /// What Steam has on disk so far. Moves while the last percent, which is not shown, still loads.
-    public var gameBytes: Int?
-    public var gameTotal: Int?
+    /// While Steam downloads the game. Nil until it has said how large it is.
+    public var download: SteamDownload?
     public var isComplete: Bool { environment && game && modSupport }
 
     public static func read(_ paths: Paths) -> SetupState {
@@ -28,10 +25,7 @@ public struct SetupState: Equatable, Sendable {
         let manifest = Manifest(contentsOf: paths.manifest)
         // Bit 4 means installed and stays set while an update waits, so an update never sends people back to setup.
         s.game = (manifest?["StateFlags"] ?? 0) & 4 != 0 && fm.fileExists(atPath: paths.gameBin.appending(path: "Bannerlord.exe").path)
-        if !s.game, let manifest {
-            let bytes = allocatedSize(paths.downloading); s.gameStarted = true; s.gameBytes = bytes
-            if let total = ["BytesToStage", "BytesToDownload", "SizeOnDisk"].lazy.compactMap({ manifest[$0] }).first(where: { $0 > 0 }) { s.gameTotal = total; s.gameProgress = min(0.99, Double(bytes) / Double(total)) }
-        }
+        if !s.game, manifest != nil { s.gameStarted = true; s.download = SteamDownload.read(paths) }
         s.modSupport = fm.fileExists(atPath: paths.blse.path) && Set(ModInfo.libraries).isSubset(of: Library.scan(paths).mods.map(\.id))
         return s
     }
@@ -63,22 +57,22 @@ public struct SetupState: Equatable, Sendable {
     /// 0...1 while Steam updates itself, which it does before the first sign-in. Its log is localized; the numbers are not.
     public static func steamUpdate(_ paths: Paths) -> Double? {
         guard let data = try? Data(contentsOf: paths.steam.appending(path: "logs/bootstrap_log.txt")) else { return nil }
-        let text = String(decoding: data.suffix(2_000), as: UTF8.self)
-        guard let line = text.split(whereSeparator: \.isNewline).last, let inside = line.matches(of: #/[(（]([^()（）]*)[)）]/#).last?.1 else { return nil }
         // "(94,079 / 188,158 KB)", "(870 of 336,229 KB)", "（已下載 870 KB，共 336 229 KB）": two numbers, whatever stands between them
-        let numbers = inside.matches(of: #/\d[\d.,\s\u{A0}\u{202F}]*/#).compactMap { Double($0.0.filter(\.isNumber)) }
-        guard numbers.count == 2, let all = numbers.max(), all > 0 else { return nil }
-        return numbers.min()! / all
-    }
-
-    /// Bytes really on disk: Steam reserves full-size files first, so file sizes would show 100 % at once.
-    static func allocatedSize(_ folder: URL) -> Int {
-        guard let walk = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: [.totalFileAllocatedSizeKey]) else { return 0 }
-        return walk.reduce(0) { $0 + (((($1 as? URL)?.resourceValuesOrNil)?.totalFileAllocatedSize) ?? 0) }
+        func numbers(_ line: Substring) -> (done: Double, all: Double)? {
+            guard let inside = line.matches(of: #/[(（]([^()（）]*)[)）]/#).last?.1 else { return nil }
+            let n = inside.matches(of: #/\d[\d.,\s\u{A0}\u{202F}]*/#).compactMap { Double($0.0.filter(\.isNumber)) }
+            guard n.count == 2, let all = n.max(), all > 0 else { return nil }; return (n.min()!, all)
+        }
+        let lines = String(decoding: data.suffix(200_000), as: UTF8.self).split(whereSeparator: \.isNewline)
+        guard let last = lines.last, numbers(last) != nil else { return nil }
+        let day = last.prefix(11)                                                     // "[2026-12-24": older updates are other stories
+        var parts: [(done: Double, all: Double)] = []
+        for n in lines.filter({ $0.hasPrefix(day) }).compactMap(numbers) { if parts.last?.all == n.all { parts[parts.count - 1].done = n.done } else { parts.append(n) } }
+        // A new Steam comes in two parts, 336 and 257 MB. Counted as one, or it would start again from zero in the middle.
+        let known = parts.reduce(0) { $0 + $1.all }, all = parts[0].all > 300_000 ? max(known, 592_962) : known
+        return (parts.dropLast().reduce(0) { $0 + $1.all } + parts[parts.count - 1].done) / all
     }
 }
-
-private extension URL { var resourceValuesOrNil: URLResourceValues? { try? resourceValues(forKeys: [.totalFileAllocatedSizeKey]) } }
 
 /// Steam updates the game on its own as soon as it runs. Starting the game's program ourselves in the middle of that would
 /// mix old and new files, so the app looks here first.
@@ -87,9 +81,8 @@ public enum GameUpdate: Equatable, Sendable {
 
     public static func read(_ paths: Paths) -> GameUpdate {
         guard let manifest = Manifest(contentsOf: paths.manifest), let flags = manifest["StateFlags"], flags & 4 != 0, flags != 4 else { return .none }
-        guard let total = manifest["BytesToStage"], total > 0 else { return .waiting }
-        let done = Double(SetupState.allocatedSize(paths.downloading)) / Double(total)
-        return done > 0 ? .running(min(0.99, done)) : .waiting
+        guard let d = SteamDownload.read(paths), d.bytes > 0 else { return .waiting }
+        return .running(d.fraction)
     }
 }
 
