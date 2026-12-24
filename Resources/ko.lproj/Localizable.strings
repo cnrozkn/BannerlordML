@@ -329,8 +329,6 @@
 "Your last session" = "지난 플레이";
 "Campaign map" = "캠페인 지도";
 "Battles and towns" = "전투와 도시";
-"Battles were slow" = "전투가 느렸습니다";
-"The Smooth battles setting means fewer soldiers and a lower resolution." = "‘부드러운 전투’ 설정은 병사 수와 해상도를 낮춥니다.";
 "Nothing measured yet" = "아직 측정한 내용이 없습니다";
 "Play for a few minutes and your frame rate shows up here." = "몇 분만 플레이하면 여기에 프레임 속도가 표시됩니다.";
 "Turn on the measurement below and play for a few minutes." = "아래에서 측정을 켜고 몇 분간 플레이하세요.";
@@ -457,3 +455,15 @@
 "The Steam Workshop did not answer" = "Steam 창작마당이 응답하지 않았습니다";
 "The Workshop could not be reached" = "창작마당에 연결할 수 없습니다";
 "Unsubscribe" = "구독 취소";
+
+/* Advice */
+"%1$@, %2$lld FPS before you changed the settings" = "%1$@, 설정을 바꾸기 전에는 %2$lld FPS";
+"At %1$lld%% resolution instead of %2$lld%% it should run smoother." = "해상도를 %2$lld%%에서 %1$lld%%로 낮추면 더 부드러워질 것입니다.";
+"At %1$lld%% resolution instead of %2$lld%% the picture gets sharper." = "해상도를 %2$lld%%에서 %1$lld%%로 높이면 화면이 더 선명해집니다.";
+"Battles ran at %lld FPS" = "전투는 %lld FPS로 실행되었습니다";
+"Change back" = "되돌리기";
+"Settings before that" = "그 전 설정";
+"Simpler plants, shadows and distant scenery should make it smoother." = "식물, 그림자, 먼 풍경을 단순하게 하면 더 부드러워질 것입니다.";
+"The map ran at %lld FPS" = "지도는 %lld FPS로 실행되었습니다";
+"With up to %1$lld soldiers instead of %2$lld they should run smoother." = "병사를 최대 %2$lld명에서 %1$lld명으로 줄이면 더 부드러워질 것입니다.";
+"Your Mac has power to spare" = "Mac의 성능에 여유가 있습니다";

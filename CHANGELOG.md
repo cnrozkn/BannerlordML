@@ -11,7 +11,7 @@ First public version.
 - Save backups before every start
 - Continue: from the app straight into a campaign
 - Graphics presets worked out from the Mac's chip, memory and display, in place before the first start
-- Frame rate of the last session, on the map and in battles
+- Frame rate of the last session, on the map and in battles, with one suggested change when it was slow and a comparison with before
 - Says when a newer version of the app is out
 - Removes the game again and keeps saves and profiles
 - Finds the mod that crashes the game at startup, by starting it with fewer and fewer mods

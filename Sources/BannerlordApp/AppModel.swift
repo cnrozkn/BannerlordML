@@ -25,6 +25,7 @@ final class AppModel {
     static let canMeasureQuietly = ProcessInfo.processInfo.isOperatingSystemAtLeast(.init(majorVersion: 26, minorVersion: 0, patchVersion: 0))
     var measure = UserDefaults.standard.object(forKey: "measure") as? Bool ?? true { didSet { UserDefaults.standard.set(measure, forKey: "measure") } }
     private(set) var session: PlaySession?
+    var advice: Advice? { Advice.make(session, now: settings) }
     var lookForReleases = UserDefaults.standard.object(forKey: "lookForReleases") as? Bool ?? true { didSet { UserDefaults.standard.set(lookForReleases, forKey: "lookForReleases"); if !lookForReleases { release = nil } } }
     private(set) var release: AppRelease?
     private(set) var cheats: Bool?
@@ -76,8 +77,8 @@ final class AppModel {
         let screen = NSScreen.screens.first   // the one with the menu bar: the game opens there
         mac = .current(displayWidth: Int(screen?.frame.width ?? 1440), displayHeight: Int(screen?.frame.height ?? 900), refreshRate: screen?.maximumFramesPerSecond ?? 60)
         reload()
-        let p = paths, scale = settings?.resolutionScale
-        Task { let s = await Task.detached { Engine.isGameRunning() ? PlaySession.last(p) : PlaySession.current(p, resolutionScale: scale) }.value; session = s }
+        let p = paths, used = settings
+        Task { let s = await Task.detached { Engine.isGameRunning() ? PlaySession.last(p) : PlaySession.current(p, settings: used) }.value; session = s }
         setup.finished = { [weak self] in
             guard let self else { return }
             store = ProfileStore.load(paths, defaultName: L("Main campaign")); page = .home; prepareFirstStart(); reload()
@@ -473,7 +474,7 @@ final class AppModel {
     private func ended(status: Int32) {
         phase = .idle; reload()
         defer { sawGame = false }
-        if sawGame { let p = paths, scale = settings?.resolutionScale; Task { session = await Task.detached { PlaySession.record(p, resolutionScale: scale) }.value } }
+        if sawGame { let p = paths, used = settings; Task { session = await Task.detached { PlaySession.record(p, settings: used) }.value } }
         if !sawGame, let failure = Engine.Failure(rawValue: status) { notice = message(failure); return }
         crash = CrashReport.latest(paths, enabled: active, since: started)
         if loaded { if let v = library.gameVersion?.short { UserDefaults.standard.set(v, forKey: "lastPlayedVersion"); updatedFrom = nil } }

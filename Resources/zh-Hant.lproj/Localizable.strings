@@ -329,8 +329,6 @@
 "Your last session" = "上次遊玩";
 "Campaign map" = "戰役地圖";
 "Battles and towns" = "戰鬥與城鎮";
-"Battles were slow" = "戰鬥執行緩慢";
-"The Smooth battles setting means fewer soldiers and a lower resolution." = "「流暢戰鬥」會減少士兵數量並降低解析度。";
 "Nothing measured yet" = "尚無測量資料";
 "Play for a few minutes and your frame rate shows up here." = "玩幾分鐘後，這裡會顯示你的影格率。";
 "Turn on the measurement below and play for a few minutes." = "打開下方的測量，然後玩幾分鐘。";
@@ -457,3 +455,15 @@
 "The Steam Workshop did not answer" = "Steam 工作坊沒有回應";
 "The Workshop could not be reached" = "無法連接工作坊";
 "Unsubscribe" = "取消訂閱";
+
+/* Advice */
+"%1$@, %2$lld FPS before you changed the settings" = "%1$@，更改設定前為 %2$lld FPS";
+"At %1$lld%% resolution instead of %2$lld%% it should run smoother." = "將解析度從 %2$lld%% 降到 %1$lld%%，執行應該會更流暢。";
+"At %1$lld%% resolution instead of %2$lld%% the picture gets sharper." = "將解析度從 %2$lld%% 提高到 %1$lld%%，畫面會更清晰。";
+"Battles ran at %lld FPS" = "戰鬥以 %lld FPS 執行";
+"Change back" = "改回去";
+"Settings before that" = "之前的設定";
+"Simpler plants, shadows and distant scenery should make it smoother." = "更簡單的植物、陰影和遠景應該會讓遊戲更流暢。";
+"The map ran at %lld FPS" = "地圖以 %lld FPS 執行";
+"With up to %1$lld soldiers instead of %2$lld they should run smoother." = "將士兵上限從 %2$lld 減到 %1$lld，戰鬥應該會更流暢。";
+"Your Mac has power to spare" = "你的 Mac 還有餘力";

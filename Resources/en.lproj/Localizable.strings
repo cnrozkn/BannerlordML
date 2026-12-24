@@ -222,6 +222,14 @@
 "Your own graphics settings" = "Your own graphics settings";
 "%1$lld%% resolution, up to %2$lld FPS" = "%1$lld%% resolution, up to %2$lld FPS";
 "Change" = "Change";
+"Use" = "Use";
+"The map ran at %lld FPS" = "The map ran at %lld FPS";
+"Battles ran at %lld FPS" = "Battles ran at %lld FPS";
+"Your Mac has power to spare" = "Your Mac has power to spare";
+"At %1$lld%% resolution instead of %2$lld%% the picture gets sharper." = "At %1$lld%% resolution instead of %2$lld%% the picture gets sharper.";
+"At %1$lld%% resolution instead of %2$lld%% it should run smoother." = "At %1$lld%% resolution instead of %2$lld%% it should run smoother.";
+"With up to %1$lld soldiers instead of %2$lld they should run smoother." = "With up to %1$lld soldiers instead of %2$lld they should run smoother.";
+"Simpler plants, shadows and distant scenery should make it smoother." = "Simpler plants, shadows and distant scenery should make it smoother.";
 "Continue" = "Continue";
 "Opens this campaign straight away" = "Opens this campaign straight away";
 "%@ seems to have crashed the game" = "%@ seems to have crashed the game";
@@ -327,7 +335,6 @@
 "Quit the game to change these." = "Quit the game to change these.";
 "%1$lld%% resolution, up to %2$lld soldiers." = "%1$lld%% resolution, up to %2$lld soldiers.";
 "In use" = "In use";
-"Use" = "Use";
 "Adjust yourself" = "Adjust yourself";
 "Resolution" = "Resolution";
 "Lower is faster and softer. The map gains the most." = "Lower is faster and softer. The map gains the most.";
@@ -345,11 +352,12 @@
 "Your last session" = "Your last session";
 "Campaign map" = "Campaign map";
 "Battles and towns" = "Battles and towns";
-"Battles were slow" = "Battles were slow";
-"The Smooth battles setting means fewer soldiers and a lower resolution." = "The Smooth battles setting means fewer soldiers and a lower resolution.";
+"Settings before that" = "Settings before that";
+"Change back" = "Change back";
 "Nothing measured yet" = "Nothing measured yet";
 "Play for a few minutes and your frame rate shows up here." = "Play for a few minutes and your frame rate shows up here.";
 "Turn on the measurement below and play for a few minutes." = "Turn on the measurement below and play for a few minutes.";
+"%1$@, %2$lld FPS before you changed the settings" = "%1$@, %2$lld FPS before you changed the settings";
 "%1$lld FPS on average, %2$lld in slow moments" = "%1$lld FPS on average, %2$lld in slow moments";
 "Smooth battles" = "Smooth battles";
 "Balanced" = "Balanced";

@@ -329,8 +329,6 @@
 "Your last session" = "Deine letzte Sitzung";
 "Campaign map" = "Kampagnenkarte";
 "Battles and towns" = "Schlachten und Städte";
-"Battles were slow" = "Die Schlachten waren langsam";
-"The Smooth battles setting means fewer soldiers and a lower resolution." = "„Flüssige Schlachten“ bedeutet weniger Soldaten und eine niedrigere Auflösung.";
 "Nothing measured yet" = "Noch nichts gemessen";
 "Play for a few minutes and your frame rate shows up here." = "Spiel ein paar Minuten, dann erscheint hier deine Bildrate.";
 "Turn on the measurement below and play for a few minutes." = "Schalte unten die Messung ein und spiel ein paar Minuten.";
@@ -457,3 +455,15 @@
 "The Steam Workshop did not answer" = "Der Steam Workshop hat nicht geantwortet";
 "The Workshop could not be reached" = "Der Workshop ist nicht erreichbar";
 "Unsubscribe" = "Abo beenden";
+
+/* Advice */
+"%1$@, %2$lld FPS before you changed the settings" = "%1$@, vor der Änderung %2$lld FPS";
+"At %1$lld%% resolution instead of %2$lld%% it should run smoother." = "Mit %1$lld %% statt %2$lld %% Auflösung sollte es flüssiger laufen.";
+"At %1$lld%% resolution instead of %2$lld%% the picture gets sharper." = "Mit %1$lld %% statt %2$lld %% Auflösung wird das Bild schärfer.";
+"Battles ran at %lld FPS" = "Schlachten liefen mit %lld FPS";
+"Change back" = "Zurückwechseln";
+"Settings before that" = "Einstellungen davor";
+"Simpler plants, shadows and distant scenery should make it smoother." = "Einfachere Pflanzen, Schatten und Fernsicht sollten es flüssiger machen.";
+"The map ran at %lld FPS" = "Die Karte lief mit %lld FPS";
+"With up to %1$lld soldiers instead of %2$lld they should run smoother." = "Mit bis zu %1$lld statt %2$lld Soldaten sollten sie flüssiger laufen.";
+"Your Mac has power to spare" = "Dein Mac hat noch Reserven";

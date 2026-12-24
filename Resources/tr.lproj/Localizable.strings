@@ -329,8 +329,6 @@
 "Your last session" = "Son oturumun";
 "Campaign map" = "Sefer haritası";
 "Battles and towns" = "Savaşlar ve şehirler";
-"Battles were slow" = "Savaşlar yavaştı";
-"The Smooth battles setting means fewer soldiers and a lower resolution." = "“Akıcı savaşlar” ayarı daha az asker ve daha düşük çözünürlük demektir.";
 "Nothing measured yet" = "Henüz ölçüm yok";
 "Play for a few minutes and your frame rate shows up here." = "Birkaç dakika oyna, kare hızın burada görünür.";
 "Turn on the measurement below and play for a few minutes." = "Aşağıdan ölçümü aç ve birkaç dakika oyna.";
@@ -457,3 +455,15 @@
 "The Steam Workshop did not answer" = "Steam Atölyesi yanıt vermedi";
 "The Workshop could not be reached" = "Atölyeye ulaşılamadı";
 "Unsubscribe" = "Abonelikten Çık";
+
+/* Advice */
+"%1$@, %2$lld FPS before you changed the settings" = "%1$@, ayarı değiştirmeden önce %2$lld FPS";
+"At %1$lld%% resolution instead of %2$lld%% it should run smoother." = "Çözünürlük %%%2$lld yerine %%%1$lld olursa daha akıcı çalışması beklenir.";
+"At %1$lld%% resolution instead of %2$lld%% the picture gets sharper." = "Çözünürlük %%%2$lld yerine %%%1$lld olursa görüntü netleşir.";
+"Battles ran at %lld FPS" = "Savaşlar %lld FPS ile çalıştı";
+"Change back" = "Geri Al";
+"Settings before that" = "Önceki ayarlar";
+"Simpler plants, shadows and distant scenery should make it smoother." = "Daha sade bitkiler, gölgeler ve uzak manzara oyunu akıcılaştırabilir.";
+"The map ran at %lld FPS" = "Harita %lld FPS ile çalıştı";
+"With up to %1$lld soldiers instead of %2$lld they should run smoother." = "En çok %2$lld yerine %1$lld askerle daha akıcı çalışması beklenir.";
+"Your Mac has power to spare" = "Mac'inde kullanılmayan güç var";

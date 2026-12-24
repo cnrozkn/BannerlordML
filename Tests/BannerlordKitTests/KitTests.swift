@@ -245,6 +245,28 @@ import Testing
     let airM4 = MacInfo(chip: "Apple M4", gpuCores: 10, performanceCores: 4, memoryGB: 24, displayWidth: 1920, displayHeight: 1080)
     let proM3 = MacInfo(chip: "Apple M3 Pro", gpuCores: 18, performanceCores: 6, memoryGB: 18, displayWidth: 1512, displayHeight: 982)
     let studio = MacInfo(chip: "Apple M4 Max", gpuCores: 40, performanceCores: 12, memoryGB: 64, displayWidth: 2560, displayHeight: 1440)
+    /// With the numbers from the first evening on an M4: map 41 FPS, a siege at 42, field battles at 57.
+    @Test func adviceFollowsWhatWasMeasured() throws {
+        typealias Part = PlaySession.Part
+        var s = GameSettings.recommended(.balanced, for: airM4); s.resolutionScale = 85; s.battleSize = 2
+        func advice(_ map: Part?, _ battle: Part?, before: PlaySession.Run? = nil, now: GameSettings? = nil) -> Advice? { Advice.make(PlaySession(date: .now, settings: s, map: map, battle: battle, before: before), now: now ?? s) }
+        func part(_ average: Int, _ low: Int = 40, _ seconds: Int = 200) -> Part { Part(seconds: seconds, average: average, low: low) }
+        #expect(advice(part(41), part(57))?.change == .resolution(from: 85, to: 75)); #expect(advice(part(41), part(57))?.reason == .slowMap(41))
+        #expect(advice(part(49), part(42))?.change == .soldiers(from: 400, to: 300)); #expect(advice(nil, part(42))?.settings.battleSize == 1)
+        #expect(advice(part(41), part(42))?.reason == .slowMap(41))                                      // resolution helps both
+        #expect(advice(part(57), part(57, 27)) == nil); #expect(advice(part(57), part(57, 25, 600))?.reason == .slowBattles(57))      // slow moments of a short session are loading
+        #expect(advice(part(30, 20, 60), nil) == nil); #expect(advice(nil, nil) == nil); #expect(Advice.make(nil, now: s) == nil)
+        var other = s; other.resolutionScale = 75; #expect(advice(part(30), nil, now: other) == nil)     // already changed: play first
+        // Lowering the resolution from 95 to 85 did nothing, so the next step is another one. When it helped, it goes on.
+        var was = s; was.resolutionScale = 95
+        #expect(advice(part(41), nil, before: .init(settings: was, map: part(40), battle: nil))?.change == .effects); #expect(advice(part(41), nil, before: .init(settings: was, map: part(33), battle: nil))?.change == .resolution(from: 85, to: 75))
+        // Room to spare: only after a long steady session, and never back to what was given up
+        #expect(advice(part(60, 58, 400), part(59, 56, 400))?.change == .resolution(from: 85, to: 95)); #expect(advice(part(60, 58, 400), nil) == nil); #expect(advice(part(60, 58, 400), part(59, 40, 400)) == nil)
+        #expect(advice(part(60, 58, 400), part(59, 56, 400), before: .init(settings: was, map: part(44), battle: nil)) == nil)
+        // At the bottom there is nothing left to advise
+        s.resolutionScale = 50; s.foliage = 0; s.shadows = 0; s.environment = 0; s.ambientOcclusion = false; s.battleSize = 0; #expect(advice(part(20), part(20)) == nil)
+        s.frameCap = 30; #expect(advice(part(30, 28, 400), part(29, 27, 400)) == nil)
+    }
     @Test func recommendationsFollowTheMac() {
         let a = GameSettings.recommended(.balanced, for: airM1), b = GameSettings.recommended(.balanced, for: airM4), c = GameSettings.recommended(.balanced, for: proM3), d = GameSettings.recommended(.balanced, for: studio)
         #expect(b.resolutionScale == 85); #expect(b.foliage == 1); #expect(!b.ambientOcclusion)   // what we measured and settled on
@@ -301,6 +323,14 @@ import Testing
         let r = PlaySession.measure(frameLog: frames(86_350, 100, ms: 20).joined(separator: "\n"), gameLog: "[23:59:00.000] A.MapScreen::HandleResume"); #expect(r.map?.average == 50)
         #expect(PlaySession.measure(frameLog: frames(40, 20, ms: 20).joined(separator: "\n"), gameLog: "[00:00:10.000] A.MapScreen::HandleResume").map == nil)
         #expect(PlaySession.measure(frameLog: "", gameLog: "").battle == nil)
+    }
+    @Test func remembersWhatItWasBeforeAChange() throws {
+        let s = Sandbox(); func put(_ t: String, _ u: URL) throws { try FileManager.default.createDirectory(at: u.deletingLastPathComponent(), withIntermediateDirectories: true); try t.write(to: u, atomically: true, encoding: .utf8) }
+        let old = GameSettings.recommended(.sharp, for: .init(chip: "Apple M4", gpuCores: 10, performanceCores: 4, memoryGB: 24, displayWidth: 1920, displayHeight: 1080)); var new = old; new.resolutionScale = 70
+        func play(_ ms: Double, _ settings: GameSettings) throws -> PlaySession? { try put("[10:00:00.000] A.MapScreen::HandleResume", s.paths.gameLogs.appending(path: "rgl_log_7.txt")); try put(frames(36_000, 100, ms: ms).joined(separator: "\n"), s.paths.logFile); return PlaySession.record(s.paths, settings: settings) }
+        #expect(try play(25, old)?.before == nil); let second = try #require(try play(20, new)); #expect(second.map?.average == 50); #expect(second.before?.map?.average == 40); #expect(second.before?.settings == old)
+        #expect(try play(18, new)?.before?.settings == old); #expect(PlaySession.last(s.paths)?.before?.map?.average == 40)
+        try put(#"{"date":819814628.2,"resolutionScale":100,"map":{"average":60,"seconds":39,"low":57}}"#, s.paths.sessionFile); #expect(PlaySession.last(s.paths)?.map?.average == 60)      // written by an earlier version
     }
     @Test func lastStepIsFoundBehindHoursOfFrames() throws {
         let s = Sandbox(); try FileManager.default.createDirectory(at: s.paths.logFile.deletingLastPathComponent(), withIntermediateDirectories: true); let e = Engine(paths: s.paths, script: s.root)

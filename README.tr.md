@@ -30,7 +30,7 @@ Bannerlord'un Mac sürümü yok, Mac'teki Steam de onu kurmuyor. BannerlordML, W
 - **Mod listesi paylaşır.** Bir profilin modlarını küçük bir dosya ya da metin olarak kaydet. Açan kişi aynı profili, eksik modların bağlantılarıyla birlikte alır.
 - **Kayıtlarını korur.** Her başlangıçtan önce yedekler; her kaydın modlarının seninkinden farkını gösterir.
 - **Doğrudan sefere döner.** Kaydın yanındaki **Devam Et**'e bas, oyun o seferde açılsın.
-- **Grafikleri ayarlar.** İşlemcine, belleğine ve ekranına göre hesaplanan üç hazır ayar. Oynadıktan sonra haritadaki ve savaşlardaki kare hızını gösterir.
+- **Grafikleri ayarlar.** İşlemcine, belleğine ve ekranına göre hesaplanan üç hazır ayar. Oynadıktan sonra haritadaki ve savaşlardaki kare hızını gösterir. Yavaşsa ölçtüğüne uyan tek bir değişiklik önerir; işe yarayıp yaramadığını bir sonraki oturum gösterir.
 - **Çökmeleri açıklar.** Oyunun günlüğünü okur, sorumlu görünen modun adını verir. Günlük bir şey söylemiyorsa **Yardım → Bul**, oyunu giderek daha az modla başlatıp suçluyu bulur.
 - **Mac tarafını bilir.** Düşük Güç Modu oyunu yavaşlattığında ve F1–F9 emir vermek yerine parlaklığı değiştirdiğinde söyler.
 

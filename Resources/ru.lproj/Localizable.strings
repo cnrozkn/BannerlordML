@@ -329,8 +329,6 @@
 "Your last session" = "Последний сеанс";
 "Campaign map" = "Карта кампании";
 "Battles and towns" = "Битвы и города";
-"Battles were slow" = "Битвы шли медленно";
-"The Smooth battles setting means fewer soldiers and a lower resolution." = "«Плавные битвы» — это меньше солдат и ниже разрешение.";
 "Nothing measured yet" = "Измерений пока нет";
 "Play for a few minutes and your frame rate shows up here." = "Поиграйте несколько минут, и здесь появится частота кадров.";
 "Turn on the measurement below and play for a few minutes." = "Включите измерение ниже и поиграйте несколько минут.";
@@ -457,3 +455,15 @@
 "The Steam Workshop did not answer" = "Мастерская Steam не ответила";
 "The Workshop could not be reached" = "Не удалось связаться с Мастерской";
 "Unsubscribe" = "Отписаться";
+
+/* Advice */
+"%1$@, %2$lld FPS before you changed the settings" = "%1$@, до смены настроек %2$lld FPS";
+"At %1$lld%% resolution instead of %2$lld%% it should run smoother." = "При разрешении %1$lld%% вместо %2$lld%% игра должна идти плавнее.";
+"At %1$lld%% resolution instead of %2$lld%% the picture gets sharper." = "При разрешении %1$lld%% вместо %2$lld%% картинка станет чётче.";
+"Battles ran at %lld FPS" = "Битвы шли с частотой %lld FPS";
+"Change back" = "Вернуть";
+"Settings before that" = "Прежние настройки";
+"Simpler plants, shadows and distant scenery should make it smoother." = "Более простые растения, тени и дальние виды должны сделать игру плавнее.";
+"The map ran at %lld FPS" = "Карта шла с частотой %lld FPS";
+"With up to %1$lld soldiers instead of %2$lld they should run smoother." = "Если солдат будет не более %1$lld вместо %2$lld, битвы должны идти плавнее.";
+"Your Mac has power to spare" = "У вашего Mac есть запас мощности";

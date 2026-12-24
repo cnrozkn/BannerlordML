@@ -43,16 +43,20 @@ struct PerformanceView: View {
     }
 
     @ViewBuilder private func lastSession(_ now: GameSettings?) -> some View {
-        let s = model.session, slow = (s?.battle).map { $0.average < 40 || $0.low < 28 } ?? false, smooth = GameSettings.recommended(.smooth, for: model.mac)
+        let s = model.session, advice = model.advice, before = s?.settings == now ? s?.before : nil
         Group2(title: L("Your last session")) {
-            if let m = s?.map { part(L("Campaign map"), m, last: s?.battle == nil) }
-            if let b = s?.battle { part(L("Battles and towns"), b, last: !slow || now == smooth) }
-            if slow, now != smooth { Row(icon: "lightbulb.fill", tint: .brass, title: L("Battles were slow"), detail: L("The Smooth battles setting means fewer soldiers and a lower resolution."), last: true) { Button(L("Use")) { save(smooth) }.disabled(model.phase != .idle || model.settings == nil) } }
+            if let m = s?.map { part(L("Campaign map"), m, before?.map, last: s?.battle == nil && before == nil && advice == nil) }
+            if let b = s?.battle { part(L("Battles and towns"), b, before?.battle, last: before == nil && advice == nil) }
+            if let before, before.settings != now {
+                Row(icon: "arrow.uturn.backward.circle.fill", title: L("Settings before that"), detail: L("%1$lld%% resolution, up to %2$lld soldiers.", before.settings.resolutionScale, GameSettings.battleSizes[min(max(0, before.settings.battleSize), GameSettings.battleSizes.count - 1)]), last: advice == nil) { Button(L("Change back")) { save(before.settings) }.disabled(model.phase != .idle) }
+            }
+            if let advice { AdviceRow(advice: advice, last: true) }
             if s == nil { Row(icon: "gauge.with.dots.needle.0percent", title: L("Nothing measured yet"), detail: AppModel.canMeasureQuietly && model.measure || model.showStats ? L("Play for a few minutes and your frame rate shows up here.") : L("Turn on the measurement below and play for a few minutes."), last: true) { EmptyView() } }
         }
     }
-    private func part(_ title: String, _ p: PlaySession.Part, last: Bool) -> some View {
-        Row(title: title, detail: Duration.seconds(p.seconds).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .abbreviated, maximumUnitCount: 2)), last: last) { Text(L("%1$lld FPS on average, %2$lld in slow moments", p.average, p.low)).monospacedDigit() }
+    private func part(_ title: String, _ p: PlaySession.Part, _ before: PlaySession.Part?, last: Bool) -> some View {
+        let time = Duration.seconds(p.seconds).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .abbreviated, maximumUnitCount: 2))
+        return Row(title: title, detail: before.map { L("%1$@, %2$lld FPS before you changed the settings", time, $0.average) } ?? time, last: last) { Text(L("%1$lld FPS on average, %2$lld in slow moments", p.average, p.low)).monospacedDigit() }
     }
 
     private func save(_ s: GameSettings) { model.apply(s); draft = nil }

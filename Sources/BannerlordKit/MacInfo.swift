@@ -50,7 +50,7 @@ public struct MacInfo: Equatable, Sendable {
 }
 
 /// The game settings that matter on a Mac. Read from and written to the game's own files, while it is closed.
-public struct GameSettings: Equatable, Sendable {
+public struct GameSettings: Codable, Equatable, Sendable {
     public enum Preset: String, CaseIterable, Sendable { case smooth, balanced, sharp }
 
     public var resolutionScale: Int      // percent

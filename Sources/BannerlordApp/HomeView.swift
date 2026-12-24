@@ -81,6 +81,7 @@ struct HomeView: View {
             if model.isLowPower { Row(icon: "battery.25percent", tint: .caution, title: L("Low Power Mode is on"), detail: L("It slows the game down a lot. Turn it off while you play.")) { Button(L("Settings")) { NSWorkspace.shared.open(Links.batterySettings) } } }
             if let new = model.release { Row(icon: "arrow.down.circle.fill", tint: .brass, title: L("BannerlordML %@ is available", new.version), detail: L("Fixes after a game update come this way.")) { Link(L("Download"), destination: new.page).foregroundStyle(Color.brass) } }
             if model.setup.isOutdated { Row(icon: "arrow.down.circle.fill", tint: .brass, title: L("A newer game environment is available"), detail: L("Came with an update of this app.")) { Button(L("Update")) { model.setup.repair() }.disabled(model.phase != .idle) } }
+            if let a = model.advice, !a.isOptional, !model.isLowPower { AdviceRow(advice: a, last: false) }
             performanceRow
         }
     }
@@ -101,6 +102,24 @@ struct HomeView: View {
     @ViewBuilder private var performanceRow: some View {
         let best = GameSettings.recommended(.balanced, for: model.mac), tuned = model.settings.map { s in GameSettings.Preset.allCases.contains { GameSettings.recommended($0, for: model.mac) == s } } ?? false
         Row(icon: "gauge.with.dots.needle.67percent", tint: tuned ? .good : .muted, title: tuned ? L("Tuned for this Mac") : L("Your own graphics settings"), detail: model.settings.map { L("%1$lld%% resolution, up to %2$lld FPS", $0.resolutionScale, $0.frameCap) } ?? L("%1$lld%% resolution, up to %2$lld FPS", best.resolutionScale, best.frameCap), last: true) { Button(L("Change")) { model.page = .performance } }
+    }
+}
+
+/// "The map ran at 41 FPS. At 75% resolution instead of 85% it should run smoother." With a button that does it.
+struct AdviceRow: View {
+    @Environment(AppModel.self) private var model
+    let advice: Advice, last: Bool
+    var body: some View { Row(icon: "lightbulb.fill", tint: .brass, title: advice.title, detail: advice.detail, last: last) { Button(L("Use")) { model.apply(advice.settings) }.disabled(model.phase != .idle) } }
+}
+extension Advice {
+    var isOptional: Bool { if case .roomToSpare = reason { true } else { false } }
+    var title: String { switch reason { case let .slowMap(n): L("The map ran at %lld FPS", n); case let .slowBattles(n): L("Battles ran at %lld FPS", n); case .roomToSpare: L("Your Mac has power to spare") } }
+    var detail: String {
+        switch change {
+        case let .resolution(old, new): isOptional ? L("At %1$lld%% resolution instead of %2$lld%% the picture gets sharper.", new, old) : L("At %1$lld%% resolution instead of %2$lld%% it should run smoother.", new, old)
+        case let .soldiers(old, new): L("With up to %1$lld soldiers instead of %2$lld they should run smoother.", new, old)
+        case .effects: L("Simpler plants, shadows and distant scenery should make it smoother.")
+        }
     }
 }
 
