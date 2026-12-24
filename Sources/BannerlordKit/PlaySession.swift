@@ -19,21 +19,23 @@ public struct PlaySession: Codable, Equatable, Sendable {
     public var settings: GameSettings?
     public var map: Part?
     public var battle: Part?
+    /// The share of the time macOS was short of memory, 0...1.
+    public var memoryShort: Double?
     /// The last session with other settings, to see what a change did.
     public var before: Run?
     var run: Run? { settings.map { Run(settings: $0, map: map, battle: battle) } }
-    public init(date: Date, settings: GameSettings?, map: Part?, battle: Part?, before: Run? = nil) { self.date = date; self.settings = settings; self.map = map; self.battle = battle; self.before = before }
+    public init(date: Date, settings: GameSettings?, map: Part?, battle: Part?, memoryShort: Double? = nil, before: Run? = nil) { self.date = date; self.settings = settings; self.map = map; self.battle = battle; self.memoryShort = memoryShort; self.before = before }
 
     /// Reads the session that just ended and keeps it. Without enough frames the last known one stays.
     @discardableResult
-    public static func record(_ paths: Paths, settings: GameSettings?, now: Date = Date()) -> PlaySession? {
+    public static func record(_ paths: Paths, settings: GameSettings?, memoryShort: Double? = nil, now: Date = Date()) -> PlaySession? {
         let fm = FileManager.default
         func date(_ u: URL) -> Date { (try? u.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast }
         let logs = ((try? fm.contentsOfDirectory(at: paths.gameLogs, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []).filter { $0.lastPathComponent.range(of: #"^rgl_log_\d+\.txt$"#, options: .regularExpression) != nil }
         guard let log = logs.max(by: { date($0) < date($1) }), let game = try? Data(contentsOf: log, options: .mappedIfSafe), let frames = try? Data(contentsOf: paths.logFile, options: .mappedIfSafe) else { return last(paths) }
         let (map, battle) = measure(frameLog: String(decoding: frames, as: UTF8.self), gameLog: String(decoding: game, as: UTF8.self))
         guard map != nil || battle != nil else { return last(paths) }
-        let old = last(paths), session = PlaySession(date: now, settings: settings, map: map, battle: battle, before: old?.settings == settings ? old?.before : old?.run ?? old?.before)
+        let old = last(paths), session = PlaySession(date: now, settings: settings, map: map, battle: battle, memoryShort: memoryShort, before: old?.settings == settings ? old?.before : old?.run ?? old?.before)
         if let data = try? JSONEncoder().encode(session) { try? data.write(to: paths.sessionFile, options: .atomic) }
         return session
     }

@@ -11,6 +11,9 @@ First public version.
 - Save backups before every start
 - Continue: from the app straight into a campaign
 - Graphics presets worked out from the Mac's chip, memory and display, in place before the first start
+- Steam without its browser during a game: 2.3 GB more memory for it
+- Skips the opening video, 16 seconds at every start
+- Settings for Macs with little memory, and a hint when it ran short while playing
 - Frame rate of the last session, on the map and in battles, with one suggested change when it was slow and a comparison with before
 - Says when a newer version of the app is out
 - Removes the game again and keeps saves and profiles

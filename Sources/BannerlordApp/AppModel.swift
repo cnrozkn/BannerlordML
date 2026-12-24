@@ -67,6 +67,7 @@ final class AppModel {
     private(set) var hunt: Hunt?
     @ObservationIgnored private var hunting: Task<Void, Never>?
     private(set) var isRemoving = false
+    var skipIntro = UserDefaults.standard.object(forKey: "skipIntro") as? Bool ?? true { didSet { UserDefaults.standard.set(skipIntro, forKey: "skipIntro") } }
     var keepSteam = UserDefaults.standard.bool(forKey: "keepSteam") { didSet { UserDefaults.standard.set(keepSteam, forKey: "keepSteam") } }
     private(set) var update = GameUpdate.none
     private(set) var holdsUpdates = false
@@ -82,6 +83,7 @@ final class AppModel {
     @ObservationIgnored private var sawGame = false
     /// The main menu was really there, and these are the mods the game was started with. Nothing when it was not started here.
     @ObservationIgnored private var sawMenu = false
+    @ObservationIgnored private var looks = (all: 0, short: 0)
     @ObservationIgnored private var played: [ModInfo] = []
     @ObservationIgnored private var started = Date.distantPast
     @ObservationIgnored private var loaded = false
@@ -460,7 +462,7 @@ final class AppModel {
         let modded = withMods && !active.isEmpty, plan = modded ? self.plan : LoadPlan.make(library: library, enabled: [])
         do {
             crash = nil; sawGame = false; loaded = false; sawMenu = false; started = Date(); phase = .starting(nil); played = modded ? active : []
-            process = try engine.launch(plan: plan, library: library, withMods: modded, save: save, stats: stats, keepSteam: keepSteam)
+            process = try engine.launch(plan: plan, library: library, withMods: modded, save: save, stats: stats, keepSteam: keepSteam, skipIntro: skipIntro)
         } catch { phase = .idle; notice = Notice(title: L("The game did not start"), text: error.localizedDescription, fix: .report) }
     }
 
@@ -596,7 +598,7 @@ final class AppModel {
         while !Task.isCancelled {
             if hunt != nil, hunting != nil { try? await Task.sleep(for: .seconds(1)); continue }   // it starts and ends the game itself
             let running = await Task.detached { Engine.isGameRunning() }.value
-            if running { sawGame = true }
+            if running { sawGame = true; if loaded { looks.all += 1; if MacInfo.isShortOfMemory { looks.short += 1 } } }
             if let p = process {
                 if running, !loaded { sawMenu = engine.reachedMenu(since: started); loaded = sawMenu || Date().timeIntervalSince(started) > 240 }
                 if p.isRunning, engine.lastStep() != .gameEnd { phase = running && loaded ? .running : .starting(engine.lastStep()) }
@@ -614,9 +616,9 @@ final class AppModel {
     private func ended(status: Int32) {
         let good = sawMenu && GameSettings.gameQuitNormally(paths) ? played : []; played = []; sawMenu = false
         phase = .idle; reload()
-        defer { sawGame = false }
+        defer { sawGame = false; looks = (0, 0) }
         if !arrivals.isEmpty { Task { try? await Task.sleep(for: .seconds(60)); if phase == .idle { resumeArrivals() } } }     // after Steam has closed behind the game
-        if sawGame { let p = paths, used = settings; Task { session = await Task.detached { PlaySession.record(p, settings: used) }.value } }
+        if sawGame { let p = paths, used = settings, short = looks.all > 40 ? Double(looks.short) / Double(looks.all) : nil; Task { session = await Task.detached { PlaySession.record(p, settings: used, memoryShort: short) }.value } }
         if !sawGame, let failure = Engine.Failure(rawValue: status) { notice = message(failure); return }
         crash = CrashReport.latest(paths, enabled: active, since: started)
         if loaded { if let v = library.gameVersion?.short { UserDefaults.standard.set(v, forKey: "lastPlayedVersion"); updatedFrom = nil } }

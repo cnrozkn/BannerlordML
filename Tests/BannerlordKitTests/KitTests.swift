@@ -260,6 +260,9 @@ import Testing
         // Lowering the resolution from 95 to 85 did nothing, so the next step is another one. When it helped, it goes on.
         var was = s; was.resolutionScale = 95
         #expect(advice(part(41), nil, before: .init(settings: was, map: part(40), battle: nil))?.change == .effects); #expect(advice(part(41), nil, before: .init(settings: was, map: part(33), battle: nil))?.change == .resolution(from: 85, to: 75))
+        // Memory comes first, and only when it was short for a good part of the time
+        func squeezed(_ share: Double, _ g: GameSettings) -> Advice? { Advice.make(PlaySession(date: .now, settings: g, map: part(41), battle: nil, memoryShort: share), now: g) }
+        #expect(squeezed(0.6, s)?.reason == .lowMemory); #expect(squeezed(0.6, s)?.settings.textureBudget == s.textureBudget - 1); #expect(squeezed(0.1, s)?.reason == .slowMap(41)); var plain = s; plain.textureBudget = 0; plain.textures = 0; #expect(squeezed(0.6, plain)?.reason == .slowMap(41))
         // Room to spare: only after a long steady session, and never back to what was given up
         #expect(advice(part(60, 58, 400), part(59, 56, 400))?.change == .resolution(from: 85, to: 95)); #expect(advice(part(60, 58, 400), nil) == nil); #expect(advice(part(60, 58, 400), part(59, 40, 400)) == nil)
         #expect(advice(part(60, 58, 400), part(59, 56, 400), before: .init(settings: was, map: part(44), battle: nil)) == nil)
@@ -270,7 +273,7 @@ import Testing
     @Test func recommendationsFollowTheMac() {
         let a = GameSettings.recommended(.balanced, for: airM1), b = GameSettings.recommended(.balanced, for: airM4), c = GameSettings.recommended(.balanced, for: proM3), d = GameSettings.recommended(.balanced, for: studio)
         #expect(b.resolutionScale == 85); #expect(b.foliage == 1); #expect(!b.ambientOcclusion)   // what we measured and settled on
-        #expect((60...75).contains(a.resolutionScale)); #expect(a.textures == 0); #expect(c.resolutionScale == 100); #expect(d.resolutionScale == 100)
+        #expect((60...75).contains(a.resolutionScale)); #expect(a.textures == 0); #expect(a.textureBudget == 0); #expect(b.textureBudget == 3); #expect(c.textureBudget == 2); #expect(c.resolutionScale == 100); #expect(d.resolutionScale == 100)
         #expect(a.battleSize <= b.battleSize && b.battleSize <= c.battleSize && c.battleSize <= d.battleSize); #expect(d.shadows > b.shadows)
         for mac in [airM1, airM4, proM3, studio] {
             let s = GameSettings.Preset.allCases.map { GameSettings.recommended($0, for: mac) }
@@ -613,6 +616,15 @@ import Testing
         await #expect(throws: Engine.Failure.unknown) { try await engine.workshop(.add, "55") }; await #expect(throws: (any Error).self) { try await engine.workshop(.add, "1; rm") }
     }
     @Test func namesAreReadable() { #expect(["Bannerlord.MoreTraitInfo", "RTSCamera", "MBFastDialogue", "True_Levies", "BetterTime"].map(ModInfo.readable) == ["More Trait Info", "RTS Camera", "MB Fast Dialogue", "True Levies", "Better Time"]) }
+    /// The browser and the opening video are out of the way during a game. They must be back whatever happened in between.
+    @Test func whatWasPutAwayComesBack() async throws {
+        let s = Sandbox(), fm = FileManager.default, cef = s.paths.steam.appending(path: "bin/cef/cef.win64"), videos = s.paths.modules.appending(path: "Native/Videos"), wine = s.paths.runtime.appending(path: "bin/wine")
+        func put(_ t: String, _ u: URL) throws { try fm.createDirectory(at: u.deletingLastPathComponent(), withIntermediateDirectories: true); try t.write(to: u, atomically: true, encoding: .utf8) }
+        try put("#!/bin/sh\n", wine); try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: wine.path); try put("", s.paths.steam.appending(path: "steam.exe"))
+        try put("browser", cef.appending(path: "steamwebhelper.exe.away")); try put("old", videos.appending(path: "a.ivf.away")); try put("new", videos.appending(path: "a.ivf"))      // the Mac lost power, then Steam repaired one of them
+        let p = try Engine(paths: s.paths, script: URL(filePath: #filePath).appending(path: "../../../Resources/engine.sh").standardizedFileURL).beginDownload(); while p.isRunning { try await Task.sleep(for: .milliseconds(20)) }
+        #expect(try fm.contentsOfDirectory(atPath: cef.path) == ["steamwebhelper.exe"]); #expect(try fm.contentsOfDirectory(atPath: videos.path) == ["a.ivf"]); #expect(try String(contentsOf: videos.appending(path: "a.ivf"), encoding: .utf8) == "new")
+    }
     /// Somebody presses Play or Add while Steam is still closing. A Steam started now would be closed along with the old one.
     @Test(.timeLimit(.minutes(1))) func nothingStartsWhileSteamIsClosing() async throws {
         let s = Sandbox(), wine = s.paths.runtime.appending(path: "bin/wine"), calls = s.root.appending(path: "calls"), run = s.paths.home.appending(path: "run"), fm = FileManager.default

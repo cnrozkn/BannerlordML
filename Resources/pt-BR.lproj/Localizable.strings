@@ -511,3 +511,7 @@
 "Not arrived: %@" = "Não chegou: %@";
 "Steam stopped downloading. Check your connection and free space, then add it again." = "O Steam parou de baixar. Verifique a conexão e o espaço livre e adicione de novo.";
 "Steam is offline. Check your connection, or sign in again in its window." = "O Steam está offline. Verifique a conexão ou inicie a sessão de novo na janela dele.";
+"Your Mac ran short of memory" = "Faltou memória no seu Mac";
+"Simpler textures need less of it. Quitting other apps while you play helps too." = "Texturas mais simples precisam de menos. Fechar outros apps enquanto joga também ajuda.";
+"Skip the opening video" = "Pular o vídeo de abertura";
+"The logos take 16 seconds at every start." = "Os logotipos duram 16 segundos a cada início.";

@@ -33,7 +33,7 @@ start_steam() {  # start_steam window|game [ARG]. Wine fixes the sync mode when 
   if steam_running && [ "$(mode)" != "$want" ]; then echo "@steam-switch"; stop_wine || return 14; fi
   [ "$want" = game ] && export WINEMSYNC=1 || export WINEMSYNC=0
   if steam_running; then ( cd "$STEAM" && wine steam.exe "${@:-steam://open/main}" >/dev/null 2>&1 ); return 0; fi   # an open Steam brings its window to the front
-  echo "@steam-start"; print -r -- "$want" > "$RUN/steam-mode"
+  echo "@steam-start"; print -r -- "$want" > "$RUN/steam-mode"; bring_back
   local flags=(-no-cef-sandbox); [ "$want" = game ] && flags+=(-silent)
   # Not nohup: macOS strips DYLD_* from system programs, Wine then loses FreeType and Steam draws no text at all.
   ( trap '' HUP; cd "$STEAM"; exec wine steam.exe $flags "$@" >"$LOGS/steam.log" 2>&1 </dev/null ) &!
@@ -135,6 +135,8 @@ case "${1:-}" in
     flags=$(from_manifest StateFlags); flags=${flags:-4}
     # Steam has an update: never start the game while its files change. When updates are held it only knows about one (2, 16).
     [ "$flags" = 4 ] || { [ "$(from_manifest AutoUpdateBehavior)" = 1 ] && [ $(( flags & ~22 )) = 0 ]; } || exit 16
+    drop_browser
+    [ "${SKIP_INTRO:-0}" != 1 ] || put_away "$GAME/Modules/Native/Videos/"TWLogo_and_Partners.ivf(N)     # 16 seconds of logos; without the file the game goes on
     mono_safe_prefabs
     [ -n "${HARMONY_BIN:-}" ] && export MONO_PATH="$HARMONY_BIN"
     set_config safely_exited 1                       # or a half-finished quit asks about safe mode
@@ -144,7 +146,7 @@ case "${1:-}" in
     echo "@game-start"
     print -r -- $$ > "$RUN/session"
     cd "$BIN"; code=0; wine "$BIN_WIN\\$exe" "$@" || code=$?
-    game_mode auto; echo "@game-end"
+    game_mode auto; echo "@game-end"; bring_back videos      # the browser stays away as long as this Steam runs
     # Steam gets time to upload the saves, then stops: it would sit in memory and on the battery for nothing.
     if [ "${KEEP_STEAM:-0}" != 1 ]; then
       # Mod updates may still be coming in. Another start, or somebody opening Steam's window, takes over from here.

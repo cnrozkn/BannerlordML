@@ -31,6 +31,7 @@ Bannerlord'un Mac sürümü yok, Mac'teki Steam de onu kurmuyor. BannerlordML, W
 - **Kayıtlarını korur.** Her başlangıçtan önce yedekler; her kaydın modlarının seninkinden farkını gösterir.
 - **Doğrudan sefere döner.** Kaydın yanındaki **Devam Et**'e bas, oyun o seferde açılsın.
 - **Grafikleri ayarlar.** İşlemcine, belleğine ve ekranına göre hesaplanan üç hazır ayar. Oynadıktan sonra haritadaki ve savaşlardaki kare hızını gösterir. Yavaşsa ölçtüğüne uyan tek bir değişiklik önerir; işe yarayıp yaramadığını bir sonraki oturum gösterir.
+- **Belleği oyuna bırakır.** Steam'in mağazası ve kütüphanesi, kimse görmese de oyunun yanında 2 GB'tan fazla yer tutan bir tarayıcıdır. Uygulama, Steam giriş yapınca onu kapatır: bizim Mac'te Steam 2,6 GB'tan 270 MB'a indi. İstersen her açılıştaki 16 saniyelik logoları da atlar.
 - **Seferini korur.** Steam modları sormadan günceller. Uygulama son sorunsuz oturumundaki sürümleri saklar, neyin değiştiğini söyler ve tek tıkla önceki sürüme döner. Kayıtlarının kullandığı bir modu kaldırmadan önce sorar. İstersen Bannerlord'un kendisini de seferin bitene kadar aynı sürümde tutar; güncellemeyi istediğinde Steam ortada görünmeden kurar.
 - **Sefer günlüğü tutar.** Her seferin altını, askeri ve tımarı gün gün; paylaşmak için resmi de var.
 - **Çökmeleri açıklar.** Oyunun günlüğünü okur, sorumlu görünen modun adını verir. Günlük bir şey söylemiyorsa **Yardım → Bul**, oyunu giderek daha az modla başlatıp suçluyu bulur.

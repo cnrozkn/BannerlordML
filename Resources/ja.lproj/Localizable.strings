@@ -511,3 +511,7 @@
 "Not arrived: %@" = "届いていません: %@";
 "Steam stopped downloading. Check your connection and free space, then add it again." = "Steamがダウンロードを中止しました。インターネット接続と空き容量を確認してから、もう一度追加してください。";
 "Steam is offline. Check your connection, or sign in again in its window." = "Steamがオフラインです。接続を確認するか、Steamのウインドウでもう一度サインインしてください。";
+"Your Mac ran short of memory" = "Macのメモリが不足しました";
+"Simpler textures need less of it. Quitting other apps while you play helps too." = "テクスチャを簡素にすると、必要なメモリが減ります。プレイ中にほかのアプリを終了するのも効果的です。";
+"Skip the opening video" = "オープニング映像をスキップ";
+"The logos take 16 seconds at every start." = "ロゴの表示に毎回16秒かかります。";

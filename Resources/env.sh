@@ -26,6 +26,18 @@ leftovers() {
   [ -n "$all" ] || return 0
   lsof -n -P -w -Fpn -p "$all" 2>/dev/null | awk -v id="/$id/" '/^p/ {p=substr($0,2)} /^n/ && index($0,id) && !seen[p]++ {print p}'
 }
+# Files that are out of the way during a game get this ending, and lose it again before anything else starts.
+put_away() { local f; for f in "$@"; do mv -f "$f" "$f.away" || true; done; }
+bring_back() {  # bring_back [videos]
+  local f all=("$GAME/Modules/Native/Videos/"*.away(N)); [ "${1:-}" = videos ] || all+=("$STEAM/bin/cef/"*/steamwebhelper.exe.away(N))
+  for f in $all; do
+    if [ -f "${f%.away}" ]; then rm -f "$f"; else mv -f "$f" "${f%.away}"; fi
+  done
+}
+# Steam's library and store are a browser that takes about 2 GB. Nobody sees it during a game, and on a Mac with 8 GB the game needs
+# that room. Steam starts it again at once unless the program is out of reach, and cannot sign in without it: so it goes after the
+# sign-in. Asked through our own Wine, so another Steam keeps its browser.
+drop_browser() { put_away "$STEAM/bin/cef/"*/steamwebhelper.exe(N); wine taskkill /f /im steamwebhelper.exe >/dev/null 2>&1 || true; }
 stop_wine() {
   local i p
   if server_running; then
@@ -34,6 +46,7 @@ stop_wine() {
     if server_running; then return 1; fi
   fi
   p=(${(f)"$(leftovers)"}); [ ${#p} -eq 0 ] || kill -KILL $p 2>/dev/null || true
+  bring_back
 }
 
 # A Wine program only joins a running server that uses the same sync mode, so follow the one Steam was started with.

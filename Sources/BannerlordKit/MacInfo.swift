@@ -28,6 +28,9 @@ public struct MacInfo: Equatable, Sendable {
     var graphicsPower: Double { Double(gpuCores) * ([1: 0.6, 2: 0.75, 3: 0.9, 4: 1.0][generation] ?? 1.15) }
     var megapixels: Double { max(0.5, Double(displayWidth * displayHeight) / 1_000_000) }
 
+    /// macOS says so itself: 1 is normal, 2 and 4 mean it is squeezing or swapping memory.
+    public static var isShortOfMemory: Bool { sysctlInt("kern.memorystatus_vm_pressure_level") ?? 1 > 1 }
+
     private static func sysctl(_ name: String) -> String? {
         var size = 0; guard sysctlbyname(name, nil, &size, nil, 0) == 0, size > 1 else { return nil }
         var buffer = [CChar](repeating: 0, count: size); guard sysctlbyname(name, &buffer, &size, nil, 0) == 0 else { return nil }
@@ -57,6 +60,8 @@ public struct GameSettings: Codable, Equatable, Sendable {
     public var frameCap: Int
     public var battleSize: Int           // index into battleSizes
     public var foliage: Int, shadows: Int, characters: Int, environment: Int, textures: Int
+    /// How much memory the game may fill with textures. On an M4 the lowest step took 850 MB less than the highest; texture quality alone, 260.
+    public var textureBudget: Int
     public var ambientOcclusion: Bool
 
     public static let battleSizes = [200, 300, 400, 500, 600, 800, 1000]
@@ -71,12 +76,12 @@ public struct GameSettings: Codable, Equatable, Sendable {
         return GameSettings(resolutionScale: min(100, max(50, Int(scale / 5) * 5)), frameCap: 60,
                             battleSize: max(0, crowd + (preset == .smooth ? -1 : preset == .sharp ? 1 : 0)),
                             foliage: [0, 1, 3, 4][tier], shadows: [0, 1, 2, 3][tier], characters: [1, 2, 3, 4][tier], environment: [1, 2, 3, 4][tier],
-                            textures: mac.memoryGB <= 8 ? 0 : mac.memoryGB < 24 ? 1 : 2, ambientOcclusion: tier >= 2)
+                            textures: mac.memoryGB <= 8 ? 0 : mac.memoryGB < 24 ? 1 : 2, textureBudget: mac.memoryGB <= 8 ? 0 : mac.memoryGB < 24 ? 2 : 3, ambientOcclusion: tier >= 2)
     }
 
     private var engineValues: [(String, String)] {
         [("resolution_scale", String(format: "%.4f", locale: Locale(identifier: "en_US_POSIX"), Double(resolutionScale))), ("max_framerate", "\(frameCap)"), ("foliage_quality", "\(foliage)"),
-         ("shadowmap_resolution", "\(shadows)"), ("character_detail", "\(characters)"), ("environment_detail", "\(environment)"), ("texture_quality", "\(textures)"), ("occlusion_technique", ambientOcclusion ? "1" : "0")]
+         ("shadowmap_resolution", "\(shadows)"), ("character_detail", "\(characters)"), ("environment_detail", "\(environment)"), ("texture_quality", "\(textures)"), ("texture_budget", "\(textureBudget)"), ("occlusion_technique", ambientOcclusion ? "1" : "0")]
     }
     /// Not a matter of taste on a Mac: SMAA x2 shakes, dynamic resolution hangs, motion blur hides low frame rates badly.
     static let fixed = [("antialiasing_technique", "2"), ("enable_dynamic_resolution_scale", "0"), ("postfx_motion_blur", "0")]
@@ -85,11 +90,11 @@ public struct GameSettings: Codable, Equatable, Sendable {
         guard let engine = ConfigFile(paths.engineConfig, separator: " = "), let game = ConfigFile(paths.gameConfig, separator: "=") else { return nil }
         func n(_ key: String, _ fallback: Int) -> Int { engine[key].flatMap { Double($0) }.map { Int($0) } ?? fallback }
         return GameSettings(resolutionScale: n("resolution_scale", 100), frameCap: n("max_framerate", 60), battleSize: game["BattleSize"].flatMap { Int($0) } ?? 2, foliage: n("foliage_quality", 2),
-                            shadows: n("shadowmap_resolution", 1), characters: n("character_detail", 2), environment: n("environment_detail", 2), textures: n("texture_quality", 1), ambientOcclusion: n("occlusion_technique", 1) != 0)
+                            shadows: n("shadowmap_resolution", 1), characters: n("character_detail", 2), environment: n("environment_detail", 2), textures: n("texture_quality", 1), textureBudget: n("texture_budget", 3), ambientOcclusion: n("occlusion_technique", 1) != 0)
     }
 
     /// What the game picks for itself on an M4 and this app does not tune. A key that is missing falls to the lowest value, even a small window.
-    static let firstStart = [("first_time", "0"), ("display_mode", "1"), ("number_of_ragdolls", "2"), ("max_simultaneous_sound_event_count", "3"), ("texture_filtering", "3"), ("texture_budget", "3"), ("shader_quality", "1"),
+    static let firstStart = [("first_time", "0"), ("display_mode", "1"), ("number_of_ragdolls", "2"), ("max_simultaneous_sound_event_count", "3"), ("texture_filtering", "3"), ("shader_quality", "1"),
         ("terrain_quality", "1"), ("particle_quality", "1"), ("particle_detail", "1"), ("lighting_quality", "2"), ("decal_quality", "2"), ("water_quality", "1"), ("shadowmap_type", "2"), ("shadowmap_filtering", "1"), ("animation_sampling_quality", "0"), ("enable_cloth_simulation", "1"), ("enable_flora_sway", "1"), ("enable_gpu_particle", "1"),
         ("postfx_dof", "1"), ("postfx_sssss", "1"), ("postfx_bloom", "1"), ("postfx_sunshafts", "1"), ("postfx_grain", "1")]
     /// The game's own names for its languages, by the app's language codes.

@@ -511,3 +511,7 @@
 "Not arrived: %@" = "도착하지 않음: %@";
 "Steam stopped downloading. Check your connection and free space, then add it again." = "Steam이 다운로드를 멈췄습니다. 네트워크 연결과 여유 공간을 확인한 다음 다시 추가하세요.";
 "Steam is offline. Check your connection, or sign in again in its window." = "Steam이 오프라인입니다. 네트워크 연결을 확인하거나 Steam 윈도우에서 다시 로그인하세요.";
+"Your Mac ran short of memory" = "Mac의 메모리가 부족했습니다";
+"Simpler textures need less of it. Quitting other apps while you play helps too." = "텍스처를 단순하게 하면 메모리가 덜 필요합니다. 플레이하는 동안 다른 앱을 종료하는 것도 도움이 됩니다.";
+"Skip the opening video" = "오프닝 영상 건너뛰기";
+"The logos take 16 seconds at every start." = "시작할 때마다 로고가 16초 동안 나옵니다.";

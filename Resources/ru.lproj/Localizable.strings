@@ -511,3 +511,7 @@
 "Not arrived: %@" = "Не прибыло: %@";
 "Steam stopped downloading. Check your connection and free space, then add it again." = "Steam прекратил загрузку. Проверьте подключение и свободное место, затем добавьте снова.";
 "Steam is offline. Check your connection, or sign in again in its window." = "Steam не в сети. Проверьте подключение или войдите снова в его окне.";
+"Your Mac ran short of memory" = "Вашему Mac не хватило памяти";
+"Simpler textures need less of it. Quitting other apps while you play helps too." = "Более простые текстуры занимают меньше памяти. Также помогает закрыть другие программы на время игры.";
+"Skip the opening video" = "Пропускать вступительный ролик";
+"The logos take 16 seconds at every start." = "Логотипы занимают 16 секунд при каждом запуске.";

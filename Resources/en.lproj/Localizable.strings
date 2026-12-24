@@ -260,10 +260,12 @@
 "Use" = "Use";
 "The map ran at %lld FPS" = "The map ran at %lld FPS";
 "Battles ran at %lld FPS" = "Battles ran at %lld FPS";
+"Your Mac ran short of memory" = "Your Mac ran short of memory";
 "Your Mac has power to spare" = "Your Mac has power to spare";
 "At %1$lld%% resolution instead of %2$lld%% the picture gets sharper." = "At %1$lld%% resolution instead of %2$lld%% the picture gets sharper.";
 "At %1$lld%% resolution instead of %2$lld%% it should run smoother." = "At %1$lld%% resolution instead of %2$lld%% it should run smoother.";
 "With up to %1$lld soldiers instead of %2$lld they should run smoother." = "With up to %1$lld soldiers instead of %2$lld they should run smoother.";
+"Simpler textures need less of it. Quitting other apps while you play helps too." = "Simpler textures need less of it. Quitting other apps while you play helps too.";
 "Simpler plants, shadows and distant scenery should make it smoother." = "Simpler plants, shadows and distant scenery should make it smoother.";
 "Continue" = "Continue";
 "Opens this campaign straight away" = "Opens this campaign straight away";
@@ -387,6 +389,8 @@
 "Soldiers in a battle" = "Soldiers in a battle";
 "Limited by the processor. In large sieges this helps more than anything else." = "Limited by the processor. In large sieges this helps more than anything else.";
 "While playing" = "While playing";
+"Skip the opening video" = "Skip the opening video";
+"The logos take 16 seconds at every start." = "The logos take 16 seconds at every start.";
 "Show FPS" = "Show FPS";
 "Apple's performance overlay, in the corner of the game. Applies the next time you play." = "Apple's performance overlay, in the corner of the game. Applies the next time you play.";
 "Measure the frame rate" = "Measure the frame rate";

@@ -127,11 +127,12 @@ struct AdviceRow: View {
 }
 extension Advice {
     var isOptional: Bool { if case .roomToSpare = reason { true } else { false } }
-    var title: String { switch reason { case let .slowMap(n): L("The map ran at %lld FPS", n); case let .slowBattles(n): L("Battles ran at %lld FPS", n); case .roomToSpare: L("Your Mac has power to spare") } }
+    var title: String { switch reason { case let .slowMap(n): L("The map ran at %lld FPS", n); case let .slowBattles(n): L("Battles ran at %lld FPS", n); case .lowMemory: L("Your Mac ran short of memory"); case .roomToSpare: L("Your Mac has power to spare") } }
     var detail: String {
         switch change {
         case let .resolution(old, new): isOptional ? L("At %1$lld%% resolution instead of %2$lld%% the picture gets sharper.", new, old) : L("At %1$lld%% resolution instead of %2$lld%% it should run smoother.", new, old)
         case let .soldiers(old, new): L("With up to %1$lld soldiers instead of %2$lld they should run smoother.", new, old)
+        case .textures: L("Simpler textures need less of it. Quitting other apps while you play helps too.")
         case .effects: L("Simpler plants, shadows and distant scenery should make it smoother.")
         }
     }

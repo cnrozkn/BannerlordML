@@ -511,3 +511,7 @@
 "Not arrived: %@" = "Gelmedi: %@";
 "Steam stopped downloading. Check your connection and free space, then add it again." = "Steam indirmeyi bıraktı. Bağlantını ve boş alanı kontrol et, sonra yeniden ekle.";
 "Steam is offline. Check your connection, or sign in again in its window." = "Steam çevrimdışı. Bağlantını kontrol et ya da penceresinde yeniden giriş yap.";
+"Your Mac ran short of memory" = "Mac'inin belleği yetmedi";
+"Simpler textures need less of it. Quitting other apps while you play helps too." = "Daha sade kaplamalar daha az bellek ister. Oynarken öteki uygulamaları kapatmak da işe yarar.";
+"Skip the opening video" = "Açılış videosunu atla";
+"The logos take 16 seconds at every start." = "Logolar her açılışta 16 saniye sürüyor.";

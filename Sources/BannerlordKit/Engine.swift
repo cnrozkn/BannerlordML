@@ -19,7 +19,7 @@ public struct Engine: Sendable {
     }
     public var canContinue: Bool { FileManager.default.fileExists(atPath: paths.blse.path) }
 
-    public func environment(library: Library, stats: FrameStats, keepSteam: Bool = false) -> [String: String] {
+    public func environment(library: Library, stats: FrameStats, keepSteam: Bool = false, skipIntro: Bool = true) -> [String: String] {
         var env = ProcessInfo.processInfo.environment
         env["APP_HOME"] = paths.home.path
         if let harmony = library.mods.first(where: { $0.id == "Bannerlord.Harmony" }) {
@@ -29,13 +29,13 @@ public struct Engine: Sendable {
         for key in ["MTL_HUD_ENABLED", "MTL_HUD_LOG_ENABLED", "MTL_HUD_OPACITY"] { env.removeValue(forKey: key) }
         if stats != .off { env["MTL_HUD_ENABLED"] = "1"; env["MTL_HUD_LOG_ENABLED"] = "1" }
         if stats == .quiet { env["MTL_HUD_OPACITY"] = "0" }
-        env["KEEP_STEAM"] = keepSteam ? "1" : "0"
+        env["KEEP_STEAM"] = keepSteam ? "1" : "0"; env["SKIP_INTRO"] = skipIntro ? "1" : "0"
         return env
     }
 
     /// Starts the game. Output goes to a file, not a pipe, so the game outlives this app.
-    public func launch(plan: LoadPlan, library: Library, withMods: Bool, save: SaveFile? = nil, stats: FrameStats, keepSteam: Bool = false) throws -> Process {
-        try start(arguments(plan: plan, withMods: withMods, save: save), environment: environment(library: library, stats: stats, keepSteam: keepSteam))
+    public func launch(plan: LoadPlan, library: Library, withMods: Bool, save: SaveFile? = nil, stats: FrameStats, keepSteam: Bool = false, skipIntro: Bool = true) throws -> Process {
+        try start(arguments(plan: plan, withMods: withMods, save: save), environment: environment(library: library, stats: stats, keepSteam: keepSteam, skipIntro: skipIntro))
     }
 
     /// Opens Steam's window.

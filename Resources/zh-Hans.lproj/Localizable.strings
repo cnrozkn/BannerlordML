@@ -511,3 +511,7 @@
 "Not arrived: %@" = "未送达：%@";
 "Steam stopped downloading. Check your connection and free space, then add it again." = "Steam 停止了下载。请检查网络连接和可用空间，然后重新添加。";
 "Steam is offline. Check your connection, or sign in again in its window." = "Steam 处于离线状态。请检查网络连接，或在其窗口中重新登录。";
+"Your Mac ran short of memory" = "你的 Mac 内存不足";
+"Simpler textures need less of it. Quitting other apps while you play helps too." = "更简单的纹理占用更少内存。游戏时退出其他 App 也有帮助。";
+"Skip the opening video" = "跳过开场视频";
+"The logos take 16 seconds at every start." = "每次启动时徽标会播放 16 秒。";
