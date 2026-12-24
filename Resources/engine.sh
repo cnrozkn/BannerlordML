@@ -147,8 +147,11 @@ case "${1:-}" in
     game_mode auto; echo "@game-end"
     # Steam gets time to upload the saves, then stops: it would sit in memory and on the battery for nothing.
     if [ "${KEEP_STEAM:-0}" != 1 ]; then
-      sleep 40
-      if [ "$(cat "$RUN/session" 2>/dev/null)" = $$ ] && ! game_running && [ "$(mode)" = game ] && ! downloading && ! pgrep -f 'engine\.sh workshop' >/dev/null; then quit_steam || true; fi
+      # Mod updates may still be coming in. Another start, or somebody opening Steam's window, takes over from here.
+      while sleep 40; do
+        [ "$(cat "$RUN/session" 2>/dev/null)" = $$ ] && ! game_running && [ "$(mode)" = game ] || break
+        downloading || pgrep -f 'engine\.sh workshop' >/dev/null || { quit_steam || true; break; }
+      done
     fi
     exit $code ;;
   workshop)
