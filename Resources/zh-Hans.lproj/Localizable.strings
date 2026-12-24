@@ -274,13 +274,10 @@
 "Libraries" = "前置库";
 "Other mods are built on these. Leave them on." = "其他模组依赖这些内容，请保持启用。";
 "Installing %@" = "正在安装 %@";
-"Search Nexus Mods without leaving the app" = "无需离开 App 即可搜索 Nexus Mods";
 "Workshop" = "创意工坊";
-"Opens Steam, where you can subscribe to mods" = "打开 Steam，在其中订阅模组";
 "Install…" = "安装…";
 "Install a file you downloaded. You can also drop it on the window." = "安装下载好的文件。你也可以将其拖到窗口上。";
 "Two ways to add mods" = "添加模组的两种方式";
-"Subscribe on the Steam Workshop. Steam downloads the mod and it appears here." = "在 Steam 创意工坊订阅。Steam 下载模组后，它会显示在这里。";
 "Or get one from Nexus Mods. You can also drop any mod archive on this window." = "或者从 Nexus Mods 获取。你也可以将任何模组压缩包拖到此窗口。";
 "Open the Workshop in Steam" = "在 Steam 中打开创意工坊";
 "Update to %@" = "更新到 %@";
@@ -288,7 +285,6 @@
 "Not confirmed for this version" = "尚未确认兼容此版本";
 "Open the mod's page" = "打开模组页面";
 "Move to Trash" = "移到废纸篓";
-"Open in Steam to unsubscribe" = "在 Steam 中打开以取消订阅";
 "Loads at position %lld" = "加载顺序：第 %lld 位";
 "Turn on %@" = "启用 %@";
 "Needs" = "依赖项";
@@ -443,3 +439,21 @@
 "Bend" = "斜带";
 "Bar" = "横带";
 "Quarters" = "四分格";
+
+/* Workshop */
+"%1$@ needs %2$@, and this disk has %3$lld GB." = "%1$@ 需要 %2$@，而此磁盘有 %3$lld GB。";
+"%@ subscribers" = "%@ 位订阅者";
+"Add" = "添加";
+"Add a mod and Steam downloads it in the background. It turns on by itself once it is there." = "添加一个模组，Steam 会在后台下载。下载完成后会自动启用。";
+"Add one from the Steam Workshop. Steam downloads it in the background." = "从 Steam 创意工坊添加一个。Steam 会在后台下载。";
+"Adding" = "正在添加";
+"Most subscribers" = "订阅最多";
+"Not enough free space" = "可用空间不足";
+"Popular now" = "当前热门";
+"Removing" = "正在移除";
+"Search the Steam Workshop" = "搜索 Steam 创意工坊";
+"Source" = "来源";
+"Steam did not make the change" = "Steam 没有完成更改";
+"The Steam Workshop did not answer" = "Steam 创意工坊没有响应";
+"The Workshop could not be reached" = "无法连接创意工坊";
+"Unsubscribe" = "取消订阅";

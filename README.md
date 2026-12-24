@@ -23,8 +23,8 @@ Bannerlord has no Mac version, and Steam on a Mac will not install it. Bannerlor
 ## What it does
 
 - **Sets the game up.** Wine, a graphics layer that turns DirectX into Metal, Steam for Windows, the game and mod support, in one go. Stop at any point; it continues from there.
-- **Finds mods.** Search Nexus Mods inside the app. Press **Get it**, download on the mod's page, and the app installs the file as soon as it is there. It also says when a mod from Nexus has an update.
-- **Manages mods.** Subscribe on the Steam Workshop, or drop a `.zip`, `.7z` or `.rar` on the window. Load order follows the rules mods declare, and you can drag to change the rest.
+- **Finds mods.** Search the Steam Workshop inside the app and press **Add**: Steam downloads the mod out of sight, and it turns on by itself. Mods made for an older game say so before you add them. Nexus Mods is there too: press **Get it**, download on the mod's page, and the app installs the file as soon as it arrives. It also says when a mod from Nexus has an update.
+- **Manages mods.** Turn them on and off, unsubscribe, or drop a `.zip`, `.7z` or `.rar` on the window. Load order follows the rules mods declare, and you can drag to change the rest.
 - **Warns before you play.** Missing requirements, conflicts, mods built for an older game, and mods we have seen crash on a Mac.
 - **Keeps campaigns apart.** Each profile has its own mods and its own banner, in the colors your clan has in the game.
 - **Shares mod lists.** Save a profile's mods as a small file or as text. Whoever opens it gets the same profile, with links to the mods they still need.

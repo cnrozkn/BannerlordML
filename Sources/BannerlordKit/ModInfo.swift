@@ -48,6 +48,11 @@ public struct ModInfo: Identifiable, Hashable, Sendable {
     /// The game version the author declared, when it is an exact one.
     public var builtFor: ModVersion?
 
+    /// "Bannerlord.MoreTraitInfo" as people would type it: "More Trait Info".
+    public static func readable(_ id: String) -> String {
+        id.replacing(#/^Bannerlord\.|^MB2?\./#, with: "").replacing(#/[._]/#, with: " ").replacing(#/([a-z0-9])([A-Z])/#) { "\($0.1) \($0.2)" }.replacing(#/([A-Z])([A-Z][a-z])/#) { "\($0.1) \($0.2)" }
+    }
+
     public var isOfficial: Bool { source == .official }
     public var isLibrary: Bool { ModInfo.libraries.contains(id) }
     /// Shared libraries nearly every mod builds on, in the order they load.

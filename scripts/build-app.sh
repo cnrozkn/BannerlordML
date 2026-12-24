@@ -6,7 +6,7 @@ VERSION="${VERSION:-0.2.0}"
 swift build -c release --arch arm64
 app=dist/BannerlordML.app; rm -rf "$app"; mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$(swift build -c release --arch arm64 --show-bin-path)/BannerlordApp" "$app/Contents/MacOS/BannerlordML"
-cp -R Resources/*.sh Resources/*.lproj Resources/AppIcon.icns "$app/Contents/Resources/"
+cp -R Resources/*.sh Resources/Workshop.cs Resources/*.lproj Resources/AppIcon.icns "$app/Contents/Resources/"
 languages=(Resources/*.lproj(:t:r))
 # Test builds also take "Mod manager download" links from Nexus. Release builds must not until Nexus has registered the app: docs/nexus.md
 nexus=""; [ "${NEXUS_TEST:-0}" = 1 ] && nexus='<key>NexusTest</key><true/><key>CFBundleURLTypes</key><array><dict><key>CFBundleURLName</key><string>Nexus Mods download</string><key>CFBundleTypeRole</key><string>Viewer</string><key>CFBundleURLSchemes</key><array><string>nxm</string></array></dict></array>'

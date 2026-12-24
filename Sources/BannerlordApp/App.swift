@@ -11,9 +11,10 @@ import BannerlordKit
 /// Setup runs for hours. Closing the window must not end it, and quitting should be on purpose.
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
     var setup: () -> SetupModel? = { nil }
+    var leaving: () -> Void = {}
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { setup()?.isRunning != true }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        guard let setup = setup(), setup.isRunning else { return .terminateNow }
+        guard let setup = setup(), setup.isRunning else { leaving(); return .terminateNow }
         let ask = NSAlert(); ask.messageText = L("Setup is not finished")
         ask.informativeText = L("The next time you open the app it goes on from here. Until then nothing keeps your Mac awake for the download.")
         ask.addButton(withTitle: L("Keep going")); ask.addButton(withTitle: L("Quit"))
@@ -35,7 +36,7 @@ struct BannerlordMLApp: App {
                 .tint(.brass).foregroundStyle(Color.cream).menuStyle(.button).buttonStyle(.bordered).preferredColorScheme(.dark)
                 .frame(minWidth: 900, minHeight: 600)
                 .onOpenURL { url in if url.isFileURL { root.model.install([url]) } else if NexusTest.isOn { NexusTest.open(url, root.model) } }
-                .onAppear { delegate.setup = { [root] in root.model.setup } }
+                .onAppear { delegate.setup = { [root] in root.model.setup }; delegate.leaving = { [root] in root.model.closeOurSteam() } }
                 .task(id: ObjectIdentifier(model)) { await model.watch() }
                 .task(id: ObjectIdentifier(model)) { await model.watchReleases() }
                 .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in Task { await model.refresh() } }

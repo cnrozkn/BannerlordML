@@ -274,13 +274,10 @@
 "Libraries" = "Bibliothèques";
 "Other mods are built on these. Leave them on." = "D’autres mods reposent sur elles. Laissez-les activées.";
 "Installing %@" = "Installation de %@";
-"Search Nexus Mods without leaving the app" = "Rechercher sur Nexus Mods sans quitter l’app";
 "Workshop" = "Workshop";
-"Opens Steam, where you can subscribe to mods" = "Ouvre Steam, où vous pouvez vous abonner à des mods";
 "Install…" = "Installer…";
 "Install a file you downloaded. You can also drop it on the window." = "Installez un fichier téléchargé. Vous pouvez aussi le déposer sur la fenêtre.";
 "Two ways to add mods" = "Deux façons d’ajouter des mods";
-"Subscribe on the Steam Workshop. Steam downloads the mod and it appears here." = "Abonnez-vous dans le Workshop Steam. Steam télécharge le mod et il apparaît ici.";
 "Or get one from Nexus Mods. You can also drop any mod archive on this window." = "Ou prenez-en un sur Nexus Mods. Vous pouvez aussi déposer n’importe quelle archive de mod sur cette fenêtre.";
 "Open the Workshop in Steam" = "Ouvrir le Workshop dans Steam";
 "Update to %@" = "Mettre à jour vers %@";
@@ -288,7 +285,6 @@
 "Not confirmed for this version" = "Non confirmé pour cette version";
 "Open the mod's page" = "Ouvrir la page du mod";
 "Move to Trash" = "Placer dans la corbeille";
-"Open in Steam to unsubscribe" = "Ouvrir dans Steam pour se désabonner";
 "Loads at position %lld" = "Chargé en position %lld";
 "Turn on %@" = "Activer %@";
 "Needs" = "Nécessite";
@@ -443,3 +439,21 @@
 "Bend" = "Bande diagonale";
 "Bar" = "Bande horizontale";
 "Quarters" = "Écartelé";
+
+/* Workshop */
+"%1$@ needs %2$@, and this disk has %3$lld GB." = "%1$@ nécessite %2$@ et ce disque a %3$lld Go libres.";
+"%@ subscribers" = "%@ abonnés";
+"Add" = "Ajouter";
+"Add a mod and Steam downloads it in the background. It turns on by itself once it is there." = "Ajoutez un mod et Steam le télécharge en arrière-plan. Il s’active tout seul dès qu’il est là.";
+"Add one from the Steam Workshop. Steam downloads it in the background." = "Ajoutez-en un depuis le Workshop Steam. Steam le télécharge en arrière-plan.";
+"Adding" = "Ajout en cours";
+"Most subscribers" = "Le plus d’abonnés";
+"Not enough free space" = "Espace disponible insuffisant";
+"Popular now" = "Populaires en ce moment";
+"Removing" = "Suppression en cours";
+"Search the Steam Workshop" = "Rechercher dans le Workshop Steam";
+"Source" = "Source";
+"Steam did not make the change" = "Steam n’a pas effectué la modification";
+"The Steam Workshop did not answer" = "Le Workshop Steam n’a pas répondu";
+"The Workshop could not be reached" = "Le Workshop est inaccessible";
+"Unsubscribe" = "Se désabonner";

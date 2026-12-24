@@ -274,13 +274,10 @@
 "Libraries" = "라이브러리";
 "Other mods are built on these. Leave them on." = "다른 모드의 기반이 되는 항목입니다. 켜 두세요.";
 "Installing %@" = "%@ 설치 중";
-"Search Nexus Mods without leaving the app" = "앱을 떠나지 않고 Nexus Mods 검색";
 "Workshop" = "창작마당";
-"Opens Steam, where you can subscribe to mods" = "모드를 구독할 수 있는 Steam을 엽니다";
 "Install…" = "설치…";
 "Install a file you downloaded. You can also drop it on the window." = "다운로드한 파일을 설치합니다. 윈도우로 끌어다 놓아도 됩니다.";
 "Two ways to add mods" = "모드를 추가하는 두 가지 방법";
-"Subscribe on the Steam Workshop. Steam downloads the mod and it appears here." = "Steam 창작마당에서 구독하세요. Steam이 모드를 다운로드하면 여기에 표시됩니다.";
 "Or get one from Nexus Mods. You can also drop any mod archive on this window." = "또는 Nexus Mods에서 받으세요. 모드 압축 파일을 이 창에 놓아도 됩니다.";
 "Open the Workshop in Steam" = "Steam에서 창작마당 열기";
 "Update to %@" = "%@(으)로 업데이트";
@@ -288,7 +285,6 @@
 "Not confirmed for this version" = "이 버전에서 확인되지 않음";
 "Open the mod's page" = "모드 페이지 열기";
 "Move to Trash" = "휴지통으로 이동";
-"Open in Steam to unsubscribe" = "Steam에서 열어 구독 취소";
 "Loads at position %lld" = "로드 순서: %lld번째";
 "Turn on %@" = "%@ 켜기";
 "Needs" = "필요 항목";
@@ -443,3 +439,21 @@
 "Bend" = "사선 띠";
 "Bar" = "가로 띠";
 "Quarters" = "4분할";
+
+/* Workshop */
+"%1$@ needs %2$@, and this disk has %3$lld GB." = "%1$@에는 %2$@가 필요하지만 이 디스크에는 %3$lld GB가 있습니다.";
+"%@ subscribers" = "구독자 %@명";
+"Add" = "추가";
+"Add a mod and Steam downloads it in the background. It turns on by itself once it is there." = "모드를 추가하면 Steam이 백그라운드에서 다운로드합니다. 도착하면 저절로 켜집니다.";
+"Add one from the Steam Workshop. Steam downloads it in the background." = "Steam 창작마당에서 추가하세요. Steam이 백그라운드에서 다운로드합니다.";
+"Adding" = "추가 중";
+"Most subscribers" = "구독자 많은 순";
+"Not enough free space" = "여유 공간이 부족합니다";
+"Popular now" = "지금 인기";
+"Removing" = "제거 중";
+"Search the Steam Workshop" = "Steam 창작마당 검색";
+"Source" = "출처";
+"Steam did not make the change" = "Steam이 변경하지 못했습니다";
+"The Steam Workshop did not answer" = "Steam 창작마당이 응답하지 않았습니다";
+"The Workshop could not be reached" = "창작마당에 연결할 수 없습니다";
+"Unsubscribe" = "구독 취소";

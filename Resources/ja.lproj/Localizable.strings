@@ -274,13 +274,10 @@
 "Libraries" = "ライブラリ";
 "Other mods are built on these. Leave them on." = "ほかのMODの土台になるものです。オンのままにしてください。";
 "Installing %@" = "%@をインストール中";
-"Search Nexus Mods without leaving the app" = "アプリから離れずにNexus Modsを検索";
 "Workshop" = "ワークショップ";
-"Opens Steam, where you can subscribe to mods" = "Steamを開いてMODをサブスクライブできます";
 "Install…" = "インストール…";
 "Install a file you downloaded. You can also drop it on the window." = "ダウンロードしたファイルをインストールします。ウインドウにドロップすることもできます。";
 "Two ways to add mods" = "MODを追加する2つの方法";
-"Subscribe on the Steam Workshop. Steam downloads the mod and it appears here." = "Steamワークショップでサブスクライブします。SteamがMODをダウンロードすると、ここに表示されます。";
 "Or get one from Nexus Mods. You can also drop any mod archive on this window." = "またはNexus Modsから入手します。Modのアーカイブをこのウインドウにドロップすることもできます。";
 "Open the Workshop in Steam" = "Steamでワークショップを開く";
 "Update to %@" = "%@にアップデート";
@@ -288,7 +285,6 @@
 "Not confirmed for this version" = "このバージョンでは未確認";
 "Open the mod's page" = "MODのページを開く";
 "Move to Trash" = "ゴミ箱に入れる";
-"Open in Steam to unsubscribe" = "Steamで開いてサブスクライブを解除";
 "Loads at position %lld" = "読み込み順：%lld番目";
 "Turn on %@" = "%@をオンにする";
 "Needs" = "必要なMOD";
@@ -443,3 +439,21 @@
 "Bend" = "斜め帯";
 "Bar" = "横帯";
 "Quarters" = "四分割";
+
+/* Workshop */
+"%1$@ needs %2$@, and this disk has %3$lld GB." = "%1$@には%2$@が必要ですが、このディスクの空きは%3$lld GBです。";
+"%@ subscribers" = "サブスクライバー %@人";
+"Add" = "追加";
+"Add a mod and Steam downloads it in the background. It turns on by itself once it is there." = "Modを追加すると、Steamがバックグラウンドでダウンロードします。届くと自動でオンになります。";
+"Add one from the Steam Workshop. Steam downloads it in the background." = "Steamワークショップから追加できます。Steamがバックグラウンドでダウンロードします。";
+"Adding" = "追加中";
+"Most subscribers" = "サブスクライバーが多い順";
+"Not enough free space" = "空き容量が足りません";
+"Popular now" = "いま人気";
+"Removing" = "削除中";
+"Search the Steam Workshop" = "Steamワークショップを検索";
+"Source" = "入手元";
+"Steam did not make the change" = "Steamで変更できませんでした";
+"The Steam Workshop did not answer" = "Steamワークショップから応答がありません";
+"The Workshop could not be reached" = "ワークショップに接続できませんでした";
+"Unsubscribe" = "サブスクライブを解除";

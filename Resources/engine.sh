@@ -6,6 +6,7 @@
 #                       again: close Steam first, for a download that got stuck
 #   install             have Steam ask whether to install Bannerlord (signed in)
 #   update | verify     show Steam's downloads, or have it check every game file
+#   workshop list | add ID.. | remove ID..    the account's Workshop mods, without showing Steam (game closed)
 #   status              machine-readable state
 #   close               end the game at once, without saving
 #   stop                stop everything in this environment (game closed)
@@ -14,7 +15,7 @@
 # Why MONO_PATH: under Wine Mono, BLSE cannot find 0Harmony.dll by itself (BLSE #90, #113, #157).
 # Why CompiledPrefabs is off: Mono ignores IgnoresAccessChecksTo (UIExtenderEx #361).
 set -eu
-. "${0:A:h}/env.sh"
+HERE="${0:A:h}"; . "$HERE/env.sh"
 CFG="$DOCS/Mount and Blade II Bannerlord/Configs/engine_config.txt"
 BIN="$GAME/bin/Win64_Shipping_Client"
 BIN_WIN='C:\Program Files (x86)\Steam\steamapps\common\Mount & Blade II Bannerlord\bin\Win64_Shipping_Client'
@@ -69,6 +70,28 @@ quit_steam() {  # asked nicely, Steam notes how far a download got. In game mode
 }
 request_ignored() { [ -f "$MANIFEST" ] && ! grep -q '"buildid"' "$MANIFEST"; }
 
+wait_signed_in() {  # wait_signed_in LINE. Slow Macs and slow networks need longer, and Steam may be updating itself first: gives up only when nothing moves
+  local boot="$STEAM/logs/bootstrap_log.txt" quiet=0 seen="" now
+  until signed_in "$1"; do
+    now="$(stat -f %z "$boot" "$LOGIN_LOG" 2>/dev/null | tr '\n' ' ')"
+    if [ "$now" = "$seen" ]; then quiet=$((quiet+1)); else quiet=0; fi; seen="$now"
+    [ $quiet -lt 60 ] || return 1; sleep 1
+  done
+}
+log_lines() { [ -f "$LOGIN_LOG" ] && echo $(( $(wc -l < "$LOGIN_LOG") )) || echo 0; }
+
+# Workshop.cs, compiled by the C# compiler that is part of Wine Mono. Done again when the file or the game's Steam library changes.
+workshop_helper() {
+  local source="$HERE/Workshop.cs" library="$BIN/Steamworks.NET.dll" mcs stamp
+  mcs=$(print -r -- "$RUNTIME"/share/wine/mono/wine-mono-*/lib/mono/4.5/mcs.exe(N[1])); [ -f "$mcs" ] && [ -f "$library" ] && [ -f "$source" ] || return 1
+  stamp=$(cat "$source" "$library" | shasum -a 256 | cut -c1-64)
+  [ -f "$RUN/workshop.exe" ] && [ "$(cat "$RUN/workshop.stamp" 2>/dev/null)" = "$stamp" ] && return 0
+  echo "@prepare"; rm -f "$RUN/workshop.exe"
+  wine "$(z "$mcs")" /nologo "/out:$(z "$RUN/workshop.exe")" "/r:$(z "$library")" "$(z "$source")" >"$LOGS/workshop.log" 2>&1 || true
+  [ -f "$RUN/workshop.exe" ] && print -r -- "$stamp" > "$RUN/workshop.stamp"
+}
+z() { print -r -- "Z:${1//\//\\}"; }      # a Mac path as Wine names it
+
 game_mode() {  # Never through xcrun: on a Mac without Xcode it asks to install the command line tools, over the game
   local d; d=$(xcode-select -p 2>/dev/null) || return 0
   if [ -x "$d/usr/bin/gamepolicyctl" ]; then "$d/usr/bin/gamepolicyctl" game-mode set "$1" >/dev/null 2>&1 || true; fi
@@ -86,16 +109,9 @@ case "${1:-}" in
     if steam_running && [ "$(mode)" = game ]; then export WINEMSYNC=1; n=0
     else
       downloading && exit 17                         # switching modes would stop a download in the middle
-      n=0; [ -f "$LOGIN_LOG" ] && n=$(( $(wc -l < "$LOGIN_LOG") ))
-      start_steam game
+      n=$(log_lines); start_steam game
     fi
-    # Slow Macs and slow networks need longer, and Steam may be updating itself first: give up only when nothing moves
-    boot="$STEAM/logs/bootstrap_log.txt"; quiet=0; seen=""
-    until signed_in $n; do
-      now="$(stat -f %z "$boot" "$LOGIN_LOG" 2>/dev/null | tr '\n' ' ')"
-      if [ "$now" = "$seen" ]; then quiet=$((quiet+1)); else quiet=0; fi; seen="$now"
-      [ $quiet -lt 60 ] || exit 14; sleep 1
-    done
+    wait_signed_in $n || exit 14
     flags=$(tr -d '\r' < "$MANIFEST" 2>/dev/null | awk -F'"' '$2=="StateFlags"{print $4; exit}')
     [ "${flags:-4}" = 4 ] || exit 16                 # Steam has an update: never start the game while its files change
     mono_safe_prefabs
@@ -113,6 +129,17 @@ case "${1:-}" in
       sleep 40
       if [ "$(cat "$RUN/session" 2>/dev/null)" = $$ ] && ! game_running && [ "$(mode)" = game ] && ! downloading; then stop_wine || true; fi
     fi
+    exit $code ;;
+  workshop)
+    what="${2:-}"; shift $(( $# > 1 ? 2 : 1 ))
+    [[ "$what" == (list|add|remove) ]] || exit 2; for id in "$@"; do [[ "$id" == <-> ]] || exit 2; done
+    [ -x "$RUNTIME/bin/wine" ] && [ -f "$STEAM/steam.exe" ] || exit 15
+    game_running && exit 10
+    workshop_helper || exit 18
+    n=0; if ! steam_running; then n=$(log_lines); start_steam window -silent; fi      # shows a window only when somebody has to sign in
+    wait_signed_in $n || exit 14
+    cd "$BIN"; code=0
+    MONO_PATH="$(z "$BIN")" SteamAppId=$APPID SteamGameId=$APPID wine "$(z "$RUN/workshop.exe")" "$what" "$@" 2>>"$LOGS/workshop.log" | tr -d '\r' | grep '^@' || code=$?
     exit $code ;;
   steam)   game_running && exit 10; start_steam window "${@:2}" ;;
   update)  game_running && exit 10; start_steam window "steam://open/downloads" ;;

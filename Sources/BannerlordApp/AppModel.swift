@@ -37,7 +37,15 @@ final class AppModel {
     var watchNexus = UserDefaults.standard.object(forKey: "watchNexus") as? Bool ?? true { didSet { UserDefaults.standard.set(watchNexus, forKey: "watchNexus"); if !watchNexus { modUpdates = [:] } else { Task { await lookForModUpdates() } } } }
     /// Where the browser saves files.
     var downloadsFolder = UserDefaults.standard.string(forKey: "downloadsFolder").map { URL(fileURLWithPath: $0) } ?? FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0] { didSet { UserDefaults.standard.set(downloadsFolder.path, forKey: "downloadsFolder") } }
-    let nexus = Nexus(appVersion: AppModel.version)
+    let nexus = Nexus(appVersion: AppModel.version), workshop = Workshop(appVersion: AppModel.version)
+    /// What the Find page shows. Other pages send people there with a search of their own.
+    var findSite = UserDefaults.standard.string(forKey: "startSite").flatMap(ModSite.init) ?? .workshop
+    var findText = UserDefaults.standard.string(forKey: "startSearch") ?? ""
+    /// Workshop mods on their way in or out, by their number there.
+    private(set) var changing: [String: Engine.WorkshopChange] = [:]
+    @ObservationIgnored private var lastChange: Task<Void, Never>?
+    /// Steam was started for the Workshop only, so it closes again afterwards.
+    @ObservationIgnored private var steamIsOurs = false
     @ObservationIgnored private var downloads: Task<Void, Never>?
     /// The search for a crashing mod, while it runs and until its answer is put away.
     struct Hunt: Equatable { var expected: Int; var start = 0; var testing = 0; var outcome: CrashHunt.Outcome?; var failure: String? }
@@ -125,6 +133,53 @@ final class AppModel {
     func move(_ from: IndexSet, _ to: Int, in list: [ModInfo]) {
         var ids = list.map(\.id); ids.move(fromOffsets: from, toOffset: to)
         store.active.enabled = enabled.filter { !ids.contains($0) } + ids; changed()
+    }
+
+    // MARK: The Steam Workshop
+
+    func find(_ site: ModSite, _ text: String = "") { findSite = site; findText = text; page = .find }
+
+    func subscribe(_ item: String, name: String, size: Int = 0) {
+        let free = freeSpace(paths.home)
+        guard size / 1_000_000_000 + 2 < free else { notice = Notice(title: L("Not enough free space"), text: L("%1$@ needs %2$@, and this disk has %3$lld GB.", name, Int64(size).formatted(.byteCount(style: .file)), free)); return }
+        change(item, .add) { [self] in
+            // Steam puts a finished download in place in one go. Large ones take hours, and the app may be closed meanwhile.
+            while !library.mods.contains(where: { $0.source == .workshop(item) }) { try await Task.sleep(for: .seconds(1.5)); if phase == .idle { await refresh() } }
+            for mod in library.mods where mod.source == .workshop(item) { set(mod, on: true) }
+        }
+    }
+    func unsubscribe(_ mod: ModInfo) {
+        guard case let .workshop(item) = mod.source else { return }
+        change(item, .remove) { [self] in
+            store.profiles.indices.forEach { i in store.profiles[i].enabled.removeAll { $0 == mod.id } }; changed()
+            for _ in 0..<40 where FileManager.default.fileExists(atPath: mod.folder.path) { try await Task.sleep(for: .seconds(1.5)) }
+            await refresh()
+        }
+    }
+    /// One question to Steam at a time; the waiting afterwards goes on side by side.
+    private func change(_ item: String, _ what: Engine.WorkshopChange, then: @escaping @MainActor () async throws -> Void) {
+        guard phase == .idle else { notice = Notice(title: L("Quit the game first"), text: L("Mods cannot be installed while the game runs.")); return }
+        guard changing[item] == nil else { return }
+        changing[item] = what; let before = lastChange, e = engine
+        let asked = Task { () -> Bool in
+            await before?.value
+            do {
+                if await Task.detached(operation: { e.isSteamOff() }).value { steamIsOurs = true }
+                try await e.workshop(what, item); return true
+            } catch let f as Engine.Failure where f != .unknown { notice = message(f) }
+            catch { notice = Notice(title: L("Steam did not make the change"), text: L("Check your connection, then try again.")) }
+            return false
+        }
+        lastChange = Task { _ = await asked.value }
+        Task {
+            if await asked.value { try? await then() }
+            changing[item] = nil; try? await Task.sleep(for: .seconds(60)); closeOurSteam()       // somebody may add the next one
+        }
+    }
+    /// Out of sight it would sit in memory and on the battery for nothing.
+    func closeOurSteam() {
+        guard steamIsOurs, changing.isEmpty, phase == .idle, !keepSteam, !setup.isRunning else { return }
+        steamIsOurs = false; _ = try? engine.quitSteam()
     }
 
     // MARK: Nexus Mods
@@ -306,13 +361,14 @@ final class AppModel {
         } catch { phase = .idle; notice = Notice(title: L("The game did not start"), text: error.localizedDescription, fix: .report) }
     }
 
-    func openSteam(item: String? = nil) { steam { try engine.showSteam(item: item) } }
+    func openSteam() { steam { try engine.showSteam() } }
     func openWorkshop() { steam { try engine.showWorkshop() } }
     func openDownloads() { steam { try engine.showDownloads() } }
     func quitSteam() { steam { try engine.quitSteam() } }
     func verifyGame() { steam { try engine.verifyGame() } }
     private func steam(_ action: () throws -> Process) {
         guard phase == .idle else { notice = Notice(title: L("Quit the game first"), text: L("Steam's window cannot be shown while the game runs.")); return }
+        steamIsOurs = false      // from now on somebody is using it
         do { _ = try action() } catch { notice = Notice(title: L("Steam did not open"), text: error.localizedDescription) }
     }
 
@@ -393,7 +449,9 @@ final class AppModel {
     /// Follows the game: started here, or already running when the app opened.
     func watch() async {
         // `open -a BannerlordML --args -play mods` starts the game straight away, `-play mods -save save001` in that campaign,
-        // `-play find` starts the search for a crashing mod.
+        // `-play find` starts the search for a crashing mod. `-addMod` and `-dropMod` with a number change a Workshop mod.
+        if setup.isReady, let item = UserDefaults.standard.string(forKey: "addMod") { subscribe(item, name: item) }
+        if setup.isReady, let item = UserDefaults.standard.string(forKey: "dropMod"), let mod = library.mods.first(where: { $0.source == .workshop(item) }) { unsubscribe(mod) }
         if setup.isReady, let how = UserDefaults.standard.string(forKey: "play"), !Engine.isGameRunning() { if how == "find" { findCrashingMod() } else { let name = UserDefaults.standard.string(forKey: "save"); launch(withMods: how != "plain", save: name.flatMap { n in saves.first { $0.title == n } }) } }
         var tick = 0
         while !Task.isCancelled {
@@ -427,6 +485,7 @@ final class AppModel {
     private func message(_ f: Engine.Failure) -> Notice {
         switch f {
         case .gameRunning: Notice(title: L("The game is already running"))
+        case .workshopHelper: Notice(title: L("The Workshop could not be reached"), text: L("Open Help and choose Repair."))
         case .blseMissing: Notice(title: L("Mod support is missing"), text: L("Open Help and choose Repair."))
         case .steamOffline: Notice(title: L("Steam did not connect"), text: L("Check your connection. You may also need to sign in again in Steam's window."), fix: .steam)
         case .steamBusy: Notice(title: L("Steam is still downloading"), text: L("Starting the game now would stop the download. Wait until it finishes."), fix: .downloads)

@@ -274,13 +274,10 @@
 "Libraries" = "Kütüphaneler";
 "Other mods are built on these. Leave them on." = "Öteki modlar bunların üzerine kurulu. Açık bırak.";
 "Installing %@" = "%@ kuruluyor";
-"Search Nexus Mods without leaving the app" = "Uygulamadan çıkmadan Nexus Mods'ta ara";
 "Workshop" = "Atölye";
-"Opens Steam, where you can subscribe to mods" = "Modlara abone olabileceğin Steam'i açar";
 "Install…" = "Kur…";
 "Install a file you downloaded. You can also drop it on the window." = "İndirdiğin bir dosyayı kur. Dosyayı pencereye de bırakabilirsin.";
 "Two ways to add mods" = "Mod eklemenin iki yolu";
-"Subscribe on the Steam Workshop. Steam downloads the mod and it appears here." = "Steam Atölyesi'nde bir moda abone ol. Steam indirir, mod burada görünür.";
 "Or get one from Nexus Mods. You can also drop any mod archive on this window." = "Ya da Nexus Mods'tan al. Herhangi bir mod arşivini bu pencereye de bırakabilirsin.";
 "Open the Workshop in Steam" = "Atölyeyi Steam'de Aç";
 "Update to %@" = "Güncelle: %@";
@@ -288,7 +285,6 @@
 "Not confirmed for this version" = "Bu sürüm için doğrulanmadı";
 "Open the mod's page" = "Modun sayfasını aç";
 "Move to Trash" = "Çöp Sepeti'ne Taşı";
-"Open in Steam to unsubscribe" = "Aboneliği bırakmak için Steam'de aç";
 "Loads at position %lld" = "Yüklenme sırası: %lld";
 "Turn on %@" = "%@ modunu aç";
 "Needs" = "Gerekenler";
@@ -443,3 +439,21 @@
 "Bend" = "Eğik şerit";
 "Bar" = "Kuşak";
 "Quarters" = "Dörde bölünmüş";
+
+/* Workshop */
+"%1$@ needs %2$@, and this disk has %3$lld GB." = "%1$@ için %2$@ gerekiyor, bu diskte %3$lld GB var.";
+"%@ subscribers" = "%@ abone";
+"Add" = "Ekle";
+"Add a mod and Steam downloads it in the background. It turns on by itself once it is there." = "Bir mod ekle, Steam onu arka planda indirir. İnince kendiliğinden açılır.";
+"Add one from the Steam Workshop. Steam downloads it in the background." = "Steam Atölyesi'nden bir mod ekle. Steam onu arka planda indirir.";
+"Adding" = "Ekleniyor";
+"Most subscribers" = "En çok abone";
+"Not enough free space" = "Yeterli boş alan yok";
+"Popular now" = "Şu an popüler";
+"Removing" = "Kaldırılıyor";
+"Search the Steam Workshop" = "Steam Atölyesi'nde ara";
+"Source" = "Kaynak";
+"Steam did not make the change" = "Steam değişikliği yapmadı";
+"The Steam Workshop did not answer" = "Steam Atölyesi yanıt vermedi";
+"The Workshop could not be reached" = "Atölyeye ulaşılamadı";
+"Unsubscribe" = "Abonelikten Çık";

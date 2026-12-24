@@ -274,13 +274,10 @@
 "Libraries" = "Librerie";
 "Other mods are built on these. Leave them on." = "Altre mod si basano su queste. Lasciale attive.";
 "Installing %@" = "Installazione di %@";
-"Search Nexus Mods without leaving the app" = "Cerca su Nexus Mods senza uscire dall’app";
 "Workshop" = "Workshop";
-"Opens Steam, where you can subscribe to mods" = "Apre Steam, dove puoi iscriverti alle mod";
 "Install…" = "Installa…";
 "Install a file you downloaded. You can also drop it on the window." = "Installa un file che hai scaricato. Puoi anche trascinarlo sulla finestra.";
 "Two ways to add mods" = "Due modi per aggiungere mod";
-"Subscribe on the Steam Workshop. Steam downloads the mod and it appears here." = "Iscriviti nello Steam Workshop. Steam scarica la mod, che poi compare qui.";
 "Or get one from Nexus Mods. You can also drop any mod archive on this window." = "Oppure prendine uno da Nexus Mods. Puoi anche trascinare qualsiasi archivio di mod su questa finestra.";
 "Open the Workshop in Steam" = "Apri il Workshop in Steam";
 "Update to %@" = "Aggiorna a %@";
@@ -288,7 +285,6 @@
 "Not confirmed for this version" = "Non confermata per questa versione";
 "Open the mod's page" = "Apri la pagina della mod";
 "Move to Trash" = "Sposta nel Cestino";
-"Open in Steam to unsubscribe" = "Apri in Steam per annullare l’iscrizione";
 "Loads at position %lld" = "Caricata in posizione %lld";
 "Turn on %@" = "Attiva %@";
 "Needs" = "Richiede";
@@ -443,3 +439,21 @@
 "Bend" = "Banda diagonale";
 "Bar" = "Fascia";
 "Quarters" = "Inquartato";
+
+/* Workshop */
+"%1$@ needs %2$@, and this disk has %3$lld GB." = "%1$@ richiede %2$@ e questo disco ha %3$lld GB.";
+"%@ subscribers" = "%@ iscritti";
+"Add" = "Aggiungi";
+"Add a mod and Steam downloads it in the background. It turns on by itself once it is there." = "Aggiungi una mod e Steam la scarica in background. Si attiva da sola appena arriva.";
+"Add one from the Steam Workshop. Steam downloads it in the background." = "Aggiungine una dal Workshop di Steam. Steam la scarica in background.";
+"Adding" = "Aggiunta in corso";
+"Most subscribers" = "Più iscritti";
+"Not enough free space" = "Spazio libero insufficiente";
+"Popular now" = "Popolari ora";
+"Removing" = "Rimozione in corso";
+"Search the Steam Workshop" = "Cerca nel Workshop di Steam";
+"Source" = "Fonte";
+"Steam did not make the change" = "Steam non ha eseguito la modifica";
+"The Steam Workshop did not answer" = "Il Workshop di Steam non ha risposto";
+"The Workshop could not be reached" = "Impossibile raggiungere il Workshop";
+"Unsubscribe" = "Annulla iscrizione";

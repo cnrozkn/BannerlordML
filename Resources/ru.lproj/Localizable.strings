@@ -274,13 +274,10 @@
 "Libraries" = "Библиотеки";
 "Other mods are built on these. Leave them on." = "На них построены другие моды. Не выключайте их.";
 "Installing %@" = "Установка: %@";
-"Search Nexus Mods without leaving the app" = "Искать на Nexus Mods, не выходя из приложения";
 "Workshop" = "Мастерская";
-"Opens Steam, where you can subscribe to mods" = "Открывает Steam, где можно подписаться на моды";
 "Install…" = "Установить…";
 "Install a file you downloaded. You can also drop it on the window." = "Установите скачанный файл. Его также можно перетащить в окно.";
 "Two ways to add mods" = "Два способа добавить моды";
-"Subscribe on the Steam Workshop. Steam downloads the mod and it appears here." = "Подпишитесь на мод в Мастерской Steam. Steam скачает его, и он появится здесь.";
 "Or get one from Nexus Mods. You can also drop any mod archive on this window." = "Или возьмите мод на Nexus Mods. Любой архив с модом можно также перетащить в это окно.";
 "Open the Workshop in Steam" = "Открыть Мастерскую в Steam";
 "Update to %@" = "Обновить до %@";
@@ -288,7 +285,6 @@
 "Not confirmed for this version" = "Не проверен с этой версией";
 "Open the mod's page" = "Открыть страницу мода";
 "Move to Trash" = "Переместить в Корзину";
-"Open in Steam to unsubscribe" = "Открыть в Steam, чтобы отписаться";
 "Loads at position %lld" = "Место в порядке загрузки: %lld";
 "Turn on %@" = "Включить «%@»";
 "Needs" = "Требуется";
@@ -443,3 +439,21 @@
 "Bend" = "Косая полоса";
 "Bar" = "Полоса";
 "Quarters" = "Четверти";
+
+/* Workshop */
+"%1$@ needs %2$@, and this disk has %3$lld GB." = "Для %1$@ нужно %2$@, а на этом диске %3$lld ГБ.";
+"%@ subscribers" = "Подписчики: %@";
+"Add" = "Добавить";
+"Add a mod and Steam downloads it in the background. It turns on by itself once it is there." = "Добавьте мод, и Steam скачает его в фоновом режиме. Он включится сам, как только будет готов.";
+"Add one from the Steam Workshop. Steam downloads it in the background." = "Добавьте мод из Мастерской Steam. Steam скачает его в фоновом режиме.";
+"Adding" = "Добавление";
+"Most subscribers" = "Больше всего подписчиков";
+"Not enough free space" = "Недостаточно свободного места";
+"Popular now" = "Сейчас популярно";
+"Removing" = "Удаление";
+"Search the Steam Workshop" = "Искать в Мастерской Steam";
+"Source" = "Источник";
+"Steam did not make the change" = "Steam не внёс изменение";
+"The Steam Workshop did not answer" = "Мастерская Steam не ответила";
+"The Workshop could not be reached" = "Не удалось связаться с Мастерской";
+"Unsubscribe" = "Отписаться";

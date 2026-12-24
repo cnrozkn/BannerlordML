@@ -274,13 +274,10 @@
 "Libraries" = "Biblioteki";
 "Other mods are built on these. Leave them on." = "Inne mody z nich korzystają. Zostaw je włączone.";
 "Installing %@" = "Instalowanie: %@";
-"Search Nexus Mods without leaving the app" = "Szukaj w Nexus Mods bez wychodzenia z aplikacji";
 "Workshop" = "Warsztat";
-"Opens Steam, where you can subscribe to mods" = "Otwiera Steam, gdzie można subskrybować mody";
 "Install…" = "Zainstaluj…";
 "Install a file you downloaded. You can also drop it on the window." = "Zainstaluj pobrany plik. Możesz też upuścić go na okno.";
 "Two ways to add mods" = "Dwa sposoby na dodawanie modów";
-"Subscribe on the Steam Workshop. Steam downloads the mod and it appears here." = "Zasubskrybuj mod w Warsztacie Steam. Steam go pobierze i mod pojawi się tutaj.";
 "Or get one from Nexus Mods. You can also drop any mod archive on this window." = "Albo weź mod z Nexus Mods. Możesz też upuścić na to okno dowolne archiwum z modem.";
 "Open the Workshop in Steam" = "Otwórz Warsztat w Steam";
 "Update to %@" = "Aktualizuj do %@";
@@ -288,7 +285,6 @@
 "Not confirmed for this version" = "Niepotwierdzony dla tej wersji";
 "Open the mod's page" = "Otwórz stronę moda";
 "Move to Trash" = "Przenieś do Kosza";
-"Open in Steam to unsubscribe" = "Otwórz w Steam, aby anulować subskrypcję";
 "Loads at position %lld" = "Pozycja wczytywania: %lld";
 "Turn on %@" = "Włącz %@";
 "Needs" = "Wymaga";
@@ -443,3 +439,21 @@
 "Bend" = "Skos";
 "Bar" = "Pas";
 "Quarters" = "Ćwiartki";
+
+/* Workshop */
+"%1$@ needs %2$@, and this disk has %3$lld GB." = "%1$@ wymaga %2$@, a na tym dysku jest %3$lld GB.";
+"%@ subscribers" = "Subskrybenci: %@";
+"Add" = "Dodaj";
+"Add a mod and Steam downloads it in the background. It turns on by itself once it is there." = "Dodaj moda, a Steam pobierze go w tle. Włączy się sam, gdy tylko dotrze.";
+"Add one from the Steam Workshop. Steam downloads it in the background." = "Dodaj moda z Warsztatu Steam. Steam pobierze go w tle.";
+"Adding" = "Dodawanie";
+"Most subscribers" = "Najwięcej subskrybentów";
+"Not enough free space" = "Za mało wolnego miejsca";
+"Popular now" = "Teraz popularne";
+"Removing" = "Usuwanie";
+"Search the Steam Workshop" = "Szukaj w Warsztacie Steam";
+"Source" = "Źródło";
+"Steam did not make the change" = "Steam nie wprowadził zmiany";
+"The Steam Workshop did not answer" = "Warsztat Steam nie odpowiedział";
+"The Workshop could not be reached" = "Nie można połączyć się z Warsztatem";
+"Unsubscribe" = "Anuluj subskrypcję";

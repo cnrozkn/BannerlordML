@@ -1,0 +1,24 @@
+# Steam Workshop
+
+How the app finds, adds and removes Workshop mods without showing Steam's window.
+
+## Finding
+
+- The search goes to the public results page on `steamcommunity.com`, without an account. Only the mods' numbers and how many there are come from it (`Workshop.results`).
+- Names, pictures, sizes and version tags come from Steam's documented service `ISteamRemoteStorage/GetPublishedFileDetails`, which needs no key.
+- **What is sent:** the search words, the order and the page. Nothing is sent until somebody opens *Find mods*.
+- If the results page ever changes, the list says that the Workshop did not answer and offers to open it in Steam. The test `realSearch` (`BANNERLORD_LIVE=1 swift test`) finds out.
+
+## Adding and removing
+
+Only Steam can change a subscription. `engine.sh workshop add|remove ID`:
+
+1. opens Steam silently if it is closed. It shows itself only when somebody has to sign in.
+2. compiles `Resources/Workshop.cs` once, with the C# compiler that is part of Wine Mono and the `Steamworks.NET.dll` that comes with the game. Neither is distributed with this app. It is compiled again when the source or the game's library changes.
+3. runs it. It asks Steam and quits after about a second. During that second Steam believes the game is open.
+
+Steam downloads or deletes the files on its own. The app waits for the mod's folder, turns the mod on, and closes Steam again a minute after the last change if it had opened Steam itself.
+
+`Workshop.cs` must not call `SteamAPI.RunCallbacks`: it wakes Steam's network code, which fails under Wine, writes a crash report and holds the program for 12 seconds. It asks for its answer with `IsAPICallCompleted` instead.
+
+To try it without clicking: `BannerlordML -addMod ID` and `BannerlordML -dropMod ID`.

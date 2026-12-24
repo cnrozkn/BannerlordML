@@ -525,3 +525,55 @@ import Testing
         #expect(plan.canLaunch); #expect(plan.order.count == on.count + lib.official.count)
     }
 }
+
+@Suite struct SteamWorkshop {
+    /// The results are part of a script on the page, with their quotation marks escaped once or twice.
+    @Test func findsTheModsOnAResultsPage() throws {
+        let page = #"<a href="filedetails/?id=1111111111">"# + #"{\"publishedfileid\":\"9999999999\",\"total_pages\":4,\"total_count\":91,\"results\":[{\"publishedfileid\":\"2881380744\",\"creator\":\"7\"},{\"publishedfileid\":\"3584621421\"},{\"publishedfileid\":\"2881380744\"}]"#
+        let r = try #require(Workshop.results(in: page)); #expect(r.total == 91); #expect(r.ids == ["2881380744", "3584621421"])
+        #expect(Workshop.results(in: page.replacingOccurrences(of: #"\""#, with: #"\\""#))?.ids == r.ids)
+        #expect(Workshop.results(in: #"\"total_count\":0,\"results\":[]"#)?.ids == []); #expect(Workshop.results(in: "<html>Something else</html>") == nil)
+    }
+    @Test func readsDetailsAndLeavesOutWhatIsGone() throws {
+        let json = #"""
+        {"response":{"publishedfiledetails":[
+        {"publishedfileid":"1","result":1,"consumer_app_id":261550,"title":"Cavalry","description":"[h1]Hi[/h1] see [url=https://x.y]this[/url]\n[img]https://a.b/c.png[/img] [b]now[/b] https://q.w","preview_url":"https://i.s/u/","subscriptions":8330,"time_updated":1796809210,"file_size":"132585","banned":0,"tags":[{"tag":"Singleplayer"},{"tag":"v1.4.8"},{"tag":"e1.5.7"},{"tag":"V1.2.12"}]},
+        {"publishedfileid":"2","result":9},{"publishedfileid":"3","result":1,"consumer_app_id":440,"title":"Hat"},
+        {"publishedfileid":"4","result":1,"consumer_app_id":261550,"title":"Plain","file_size":5}]}}
+        """#
+        let mods = try Workshop.mods(in: Data(json.utf8)); #expect(mods.map(\.id) == ["1", "4"]); let m = mods[0]
+        #expect(m.summary == "Hi see this now"); #expect(m.newest?.short == "1.5.7"); #expect(m.size == 132_585); #expect(m.preview?.absoluteString.hasPrefix("https://i.s/u/?imw=") == true); #expect(mods[1].size == 5); #expect(mods[1].newest == nil)
+    }
+    @Test func olderGamesAreNoticed() throws {
+        func mod(_ v: String?) -> Workshop.Mod { .init(id: "1", title: "", summary: "", preview: nil, subscribers: 0, updated: .now, size: 0, newest: ModVersion(v)) }
+        let game = ModVersion("v1.5.7.123"); #expect(mod("v1.4.8").isBehind(game)); #expect(!mod("v1.5.2").isBehind(game)); #expect(!mod(nil).isBehind(game)); #expect(!mod("v1.4.8").isBehind(nil))
+    }
+    /// With a stand-in for Wine: it "compiles", signs in, and answers like the helper does.
+    @Test(.timeLimit(.minutes(1))) func subscribesThroughTheHelper() async throws {
+        let s = Sandbox(), wine = s.paths.runtime.appending(path: "bin/wine"), calls = s.root.appending(path: "calls"), log = s.paths.steam.appending(path: "logs/connection_log.txt")
+        func put(_ text: String, _ url: URL) throws { try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true); try text.write(to: url, atomically: true, encoding: .utf8) }
+        try put("""
+        #!/bin/zsh
+        print -r -- "$*" >> '\(calls.path)'
+        case "$*" in
+          *mcs.exe*) : > '\(s.paths.home.path)/run/workshop.exe' ;;
+          *steam.exe*) print '[2] [Logged On, 4, 3] ok' >> '\(log.path)' ;;
+          *workshop.exe*) print -r -- "noise"; [[ "$*" == *" 55" ]] && print "@failed 55 9\r" || print "@ok ${@[-1]} 1\r" ;;
+        esac
+        """, wine); try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: wine.path)
+        for f in [s.paths.steam.appending(path: "steam.exe"), s.paths.runtime.appending(path: "share/wine/mono/wine-mono-9.4.0/lib/mono/4.5/mcs.exe")] { try put("", f) }
+        try put("[1] [Logged Off, 0, 0]\n", log)
+        let engine = Engine(paths: s.paths, script: URL(filePath: #filePath).appending(path: "../../../Resources/engine.sh").standardizedFileURL)
+        await #expect(throws: Engine.Failure.workshopHelper) { try await engine.workshop(.add, "3815085733") }       // the game's Steam library is not there yet
+        try put("library", s.paths.gameBin.appending(path: "Steamworks.NET.dll")); try await engine.workshop(.add, "3815085733"); try await engine.workshop(.remove, "3815085733")
+        let seen = try String(contentsOf: calls, encoding: .utf8); #expect(seen.components(separatedBy: "mcs.exe").count == 2); #expect(seen.contains("workshop.exe add 3815085733")); #expect(seen.contains("workshop.exe remove 3815085733")); #expect(seen.contains("steam.exe -no-cef-sandbox -silent"))
+        try put("newer library", s.paths.gameBin.appending(path: "Steamworks.NET.dll")); try await engine.workshop(.add, "1"); #expect(try String(contentsOf: calls, encoding: .utf8).components(separatedBy: "mcs.exe").count == 3)
+        await #expect(throws: Engine.Failure.unknown) { try await engine.workshop(.add, "55") }; await #expect(throws: (any Error).self) { try await engine.workshop(.add, "1; rm") }
+    }
+    @Test func namesAreReadable() { #expect(["Bannerlord.MoreTraitInfo", "RTSCamera", "MBFastDialogue", "True_Levies", "BetterTime"].map(ModInfo.readable) == ["More Trait Info", "RTS Camera", "MB Fast Dialogue", "True Levies", "Better Time"]) }
+    /// Against the real Steam: BANNERLORD_LIVE=1 swift test
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["BANNERLORD_LIVE"] != nil)) func realSearch() async throws {
+        let w = Workshop(appVersion: "test"), r = try await w.search("diplomacy", order: .trending); #expect(r.total > 20); #expect(r.mods.contains { $0.title == "Diplomacy" && $0.newest != nil })
+        for o in Workshop.Order.allCases { #expect(try await w.search("", order: o, page: 2).mods.count > 20) }
+    }
+}

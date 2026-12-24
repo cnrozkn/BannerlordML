@@ -26,7 +26,7 @@ struct ModsView: View {
                                 let want = model.wanted(id)
                                 HStack(spacing: 10) {
                                     Text(want.map { "\($0.name) \($0.version)" } ?? id).foregroundStyle(Color.muted); Spacer()
-                                    if let item = want?.workshop { Button(L("Get it")) { model.openSteam(item: item) }.disabled(model.phase != .idle) }
+                                    if let item = want?.workshop { if model.changing[item] != nil { ProgressView().controlSize(.small) } else { Button(L("Get it")) { model.subscribe(item, name: want?.name ?? id) }.disabled(model.phase != .idle) } }
                                     else if let page = want?.page, let mod = Nexus.modID(page: page) { Button(L("Get it")) { model.getFromNexus(mod, name: want?.name ?? id) }.disabled(model.awaited[mod] != nil) }
                                     else if let page = want?.page { Link(L("Get it"), destination: page).foregroundStyle(Color.brass) }
                                     Button(L("Remove from profile")) { model.forget(id) }
@@ -50,11 +50,10 @@ struct ModsView: View {
 
     private var header: some View {
         VStack(spacing: 14) { HStack(spacing: 12) {
-            Text(L("Mods")).font(.title(28)).accessibilityAddTraits(.isHeader)
+            Text(L("Mods")).font(.title(28)).fixedSize().accessibilityAddTraits(.isHeader)
             Spacer()
             if let file = model.installing { ProgressView().controlSize(.small); Text(L("Installing %@", file)).foregroundStyle(Color.muted).lineLimit(1) }
-            Button { model.page = .find } label: { Label("Nexus", systemImage: "sparkle.magnifyingglass") }.help(L("Search Nexus Mods without leaving the app"))
-            Button { model.openWorkshop() } label: { Label(L("Workshop"), systemImage: "bag") }.help(L("Opens Steam, where you can subscribe to mods"))
+            Button { model.page = .find } label: { Label(L("Find mods"), systemImage: "sparkle.magnifyingglass") }
             Button { model.chooseArchive() } label: { Label(L("Install…"), systemImage: "plus") }.help(L("Install a file you downloaded. You can also drop it on the window."))
         }.fixedSize(horizontal: false, vertical: true); SearchField(text: $search) }.padding(.horizontal, 24).padding(.top, 30).padding(.bottom, 14)
     }
@@ -62,9 +61,9 @@ struct ModsView: View {
     private var empty: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(L("Two ways to add mods")).font(.title(22))
-            Text(L("Subscribe on the Steam Workshop. Steam downloads the mod and it appears here.")).foregroundStyle(Color.muted)
+            Text(L("Add one from the Steam Workshop. Steam downloads it in the background.")).foregroundStyle(Color.muted)
             Text(L("Or get one from Nexus Mods. You can also drop any mod archive on this window.")).foregroundStyle(Color.muted)
-            HStack { Button(L("Open the Workshop in Steam")) { model.openWorkshop() }.buttonStyle(.borderedProminent); Button(L("Search Nexus Mods")) { model.page = .find } }.controlSize(.large).padding(.top, 4)
+            HStack { Button(L("Search the Steam Workshop")) { model.find(.workshop) }.buttonStyle(.borderedProminent); Button(L("Search Nexus Mods")) { model.find(.nexus) } }.controlSize(.large).padding(.top, 4)
         }.frame(maxWidth: 460, maxHeight: .infinity, alignment: .leading).padding(24)
     }
 }
@@ -84,6 +83,7 @@ struct ModRow: View {
                 if let id = model.nexusID(mod), model.awaited[id] != nil { ProgressView().controlSize(.small) }
                 else { Button(L("Update to %@", new.version)) { model.updateFromNexus(mod) }.controlSize(.small).help(L("Opens the download on Nexus Mods and installs it once it is in your Downloads folder")) }
             }
+            if case let .workshop(item) = mod.source, model.changing[item] != nil { ProgressView().controlSize(.small) }
             if let issue = model.issues(mod).max(by: { $0.weight < $1.weight }) { Label(issue.short(model), systemImage: issue.symbol).font(.callout).foregroundStyle(issue.color).lineLimit(1) }
             else if model.toWatch.contains(mod) { Label(L("Not confirmed for this version"), systemImage: "questionmark.circle").font(.callout).foregroundStyle(Color.caution).lineLimit(1) }
         }.padding(.vertical, 4).alignmentGuide(.listRowSeparatorLeading) { _ in 0 }.contextMenu { ModActions(mod: mod) }
@@ -97,7 +97,7 @@ struct ModActions: View {
         if let url = mod.source == .manual ? model.nexusID(mod).map(Nexus.page) ?? mod.pageURL : mod.pageURL { Link(L("Open the mod's page"), destination: url) }
         Button(L("Show in Finder")) { model.reveal(mod.folder) }
         if mod.source == .manual { Button(L("Move to Trash"), role: .destructive) { model.remove(mod) }.disabled(model.phase != .idle) }
-        else if case let .workshop(item) = mod.source { Button(L("Open in Steam to unsubscribe")) { model.openSteam(item: item) } }
+        else if case let .workshop(item) = mod.source { Button(L("Unsubscribe"), role: .destructive) { model.unsubscribe(mod) }.disabled(model.phase != .idle || model.changing[item] != nil) }
     }
 }
 
@@ -116,6 +116,7 @@ struct ModDetails: View {
                     VStack(alignment: .leading, spacing: 9) {
                         Label(issue.long(model), systemImage: issue.symbol).foregroundStyle(issue.color).fixedSize(horizontal: false, vertical: true)
                         if case let .disabled(id) = issue, let need = model.library.mods.first(where: { $0.id == id }) { Button(L("Turn on %@", need.name)) { model.set(need, on: true) } }
+                        if case let .missing(id) = issue { Button(L("Search the Steam Workshop")) { model.find(.workshop, ModInfo.readable(id)) } }
                     }
                 }
                 let needs = mod.required.filter { id in !model.library.official.contains { $0.id == id } }

@@ -3,7 +3,7 @@ import Foundation
 /// Runs engine.sh. The script is the part that knows Wine; this only starts it and reads its progress.
 public struct Engine: Sendable {
     public enum Failure: Int32, Error, Sendable {
-        case gameRunning = 10, blseMissing = 13, steamOffline = 14, notSetUp = 15, updateWaiting = 16, steamBusy = 17, unknown = -1
+        case gameRunning = 10, blseMissing = 13, steamOffline = 14, notSetUp = 15, updateWaiting = 16, steamBusy = 17, workshopHelper = 18, unknown = -1
     }
     public enum Step: String, Sendable { case prepare, steamSwitch = "steam-switch", steamStart = "steam-start", gameStart = "game-start", gameEnd = "game-end" }
 
@@ -38,8 +38,20 @@ public struct Engine: Sendable {
         try start(arguments(plan: plan, withMods: withMods, save: save), environment: environment(library: library, stats: stats, keepSteam: keepSteam))
     }
 
-    /// Opens Steam's window, on a Workshop page if `item` is given.
-    public func showSteam(item: String? = nil) throws -> Process { try plain(["steam"] + (item.map { ["steam://url/CommunityFilePage/\($0)"] } ?? [])) }
+    /// Opens Steam's window.
+    public func showSteam() throws -> Process { try plain(["steam"]) }
+    public enum WorkshopChange: String, Sendable { case add, remove }
+    /// Subscribes to a Workshop mod or drops it, without Steam's window. Steam then downloads or deletes the files on its own.
+    /// Opens Steam if need be, which takes a while; only a missing sign-in makes it show itself.
+    public func workshop(_ change: WorkshopChange, _ item: String) async throws {
+        let p = Process(), out = Pipe(); p.executableURL = URL(fileURLWithPath: "/bin/zsh"); p.arguments = [script.path, "workshop", change.rawValue, item]
+        p.standardInput = FileHandle.nullDevice; p.standardOutput = out; p.standardError = FileHandle.nullDevice; p.environment = ProcessInfo.processInfo.environment.merging(["APP_HOME": paths.home.path]) { $1 }
+        let (status, answer) = try await Task.detached { () -> (Int32, String) in
+            let e = try Ending(starting: p), data = out.fileHandleForReading.readDataToEndOfFile(); return (e.wait(), String(decoding: data, as: UTF8.self))
+        }.value
+        if let f = Failure(rawValue: status) { throw f }
+        guard answer.split(whereSeparator: \.isNewline).contains(where: { $0.hasPrefix("@ok \(item) ") }) else { throw Failure.unknown }
+    }
     public func showWorkshop() throws -> Process { try plain(["steam", "steam://url/SteamWorkshopPage/\(Paths.appID)"]) }
     /// Opens Steam with the game already requested: once somebody signs in, the download starts without a question or a window.
     public func beginDownload(again: Bool = false) throws -> Process { try plain(again ? ["begin", "again"] : ["begin"]) }
@@ -50,12 +62,14 @@ public struct Engine: Sendable {
     public func verifyGame() throws -> Process { try plain(["verify"]) }
 
     /// Steam's window mode is running. Asked before setup trusts what Steam's log says.
-    public func isSteamOpen() -> Bool {
+    public func isSteamOpen() -> Bool { status().contains("steam=window") }
+    public func isSteamOff() -> Bool { status().contains("steam=off") }
+    private func status() -> String {
         let p = Process(), out = Pipe(); p.executableURL = URL(fileURLWithPath: "/bin/zsh"); p.arguments = [script.path, "status"]; p.standardInput = FileHandle.nullDevice; p.standardOutput = out; p.standardError = FileHandle.nullDevice
         p.environment = ProcessInfo.processInfo.environment.merging(["APP_HOME": paths.home.path]) { $1 }
-        guard let ending = try? Ending(starting: p) else { return false }
+        guard let ending = try? Ending(starting: p) else { return "" }
         let data = out.fileHandleForReading.readDataToEndOfFile(); _ = ending.wait()
-        return String(decoding: data, as: UTF8.self).contains("steam=window")
+        return String(decoding: data, as: UTF8.self)
     }
 
     /// Ends the game the hard way. Only for starts nobody plays, such as the search for a crashing mod.

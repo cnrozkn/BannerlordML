@@ -274,13 +274,10 @@
 "Libraries" = "前置函式庫";
 "Other mods are built on these. Leave them on." = "其他模組需要靠這些運作，請保持啟用。";
 "Installing %@" = "正在安裝 %@";
-"Search Nexus Mods without leaving the app" = "不必離開 App 即可搜尋 Nexus Mods";
 "Workshop" = "工作坊";
-"Opens Steam, where you can subscribe to mods" = "打開 Steam，即可在其中訂閱模組";
 "Install…" = "安裝⋯";
 "Install a file you downloaded. You can also drop it on the window." = "安裝下載好的檔案。你也可以將它拖到視窗上。";
 "Two ways to add mods" = "加入模組的兩種方式";
-"Subscribe on the Steam Workshop. Steam downloads the mod and it appears here." = "在 Steam 工作坊訂閱。Steam 下載模組後，它就會顯示在這裡。";
 "Or get one from Nexus Mods. You can also drop any mod archive on this window." = "或從 Nexus Mods 取得。你也可以將任何模組壓縮檔拖到此視窗。";
 "Open the Workshop in Steam" = "在 Steam 中打開工作坊";
 "Update to %@" = "更新到 %@";
@@ -288,7 +285,6 @@
 "Not confirmed for this version" = "尚未確認相容此版本";
 "Open the mod's page" = "打開模組頁面";
 "Move to Trash" = "丟到垃圾桶";
-"Open in Steam to unsubscribe" = "在 Steam 中打開以取消訂閱";
 "Loads at position %lld" = "載入順序：第 %lld 順位";
 "Turn on %@" = "啟用 %@";
 "Needs" = "必要項目";
@@ -443,3 +439,21 @@
 "Bend" = "斜帶";
 "Bar" = "橫帶";
 "Quarters" = "四分格";
+
+/* Workshop */
+"%1$@ needs %2$@, and this disk has %3$lld GB." = "%1$@ 需要 %2$@，而此磁碟有 %3$lld GB。";
+"%@ subscribers" = "%@ 位訂閱者";
+"Add" = "加入";
+"Add a mod and Steam downloads it in the background. It turns on by itself once it is there." = "加入一個模組，Steam 會在背景下載。下載完成後會自動啟用。";
+"Add one from the Steam Workshop. Steam downloads it in the background." = "從 Steam 工作坊加入一個。Steam 會在背景下載。";
+"Adding" = "正在加入";
+"Most subscribers" = "最多訂閱";
+"Not enough free space" = "可用空間不足";
+"Popular now" = "目前熱門";
+"Removing" = "正在移除";
+"Search the Steam Workshop" = "搜尋 Steam 工作坊";
+"Source" = "來源";
+"Steam did not make the change" = "Steam 沒有完成變更";
+"The Steam Workshop did not answer" = "Steam 工作坊沒有回應";
+"The Workshop could not be reached" = "無法連接工作坊";
+"Unsubscribe" = "取消訂閱";
