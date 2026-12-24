@@ -508,3 +508,6 @@
 "Steam updates Bannerlord on its own, and a new version can break mods and campaigns. With this on, an update waits until you ask for it." = "Steam 會自行更新 Bannerlord，而新版本可能會破壞模組和戰役。啟用後，更新會等到你要求時才進行。";
 "The update does not start" = "更新沒有開始";
 "Update now" = "立即更新";
+"Not arrived: %@" = "未送達：%@";
+"Steam stopped downloading. Check your connection and free space, then add it again." = "Steam 停止了下載。請檢查網路連線和可用空間，然後重新加入。";
+"Steam is offline. Check your connection, or sign in again in its window." = "Steam 處於離線狀態。請檢查網路連線，或在其視窗中重新登入。";

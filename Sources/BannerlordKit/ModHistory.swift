@@ -21,24 +21,30 @@ public struct ModHistory: Codable, Equatable, Sendable {
     public static func load(_ paths: Paths) -> ModHistory { (try? Data(contentsOf: index(paths))).flatMap { try? JSONDecoder().decode(ModHistory.self, from: $0) } ?? ModHistory() }
     private func save(_ paths: Paths) throws { try FileManager.default.createDirectory(at: Self.root(paths), withIntermediateDirectories: true); try JSONEncoder().encode(self).write(to: Self.index(paths), options: .atomic) }
 
-    /// Remembers the versions a good session was played with. Keeps the newest two of each mod.
-    public mutating func remember(_ mods: [ModInfo], _ paths: Paths, now: Date = Date(), largest: Int = 2_000_000_000) throws {
-        let fm = FileManager.default
-        for mod in mods { guard case .workshop = mod.source else { continue }
-            let mark = Self.mark(mod.folder); var list = kept[mod.id] ?? []
-            if list.first?.mark == mark { list[0].date = now; kept[mod.id] = list; continue }
-            var new = Kept(version: mod.version, mark: mark, date: now)
-            if let known = list.firstIndex(where: { $0.mark == mark }) { new = list.remove(at: known); new.date = now }       // Steam went back by itself
-            else if Self.size(mod.folder) <= largest {
-                let place = "\(mod.id)/\(Int(now.timeIntervalSince1970))/\(mod.folder.lastPathComponent)", target = Self.root(paths).appending(path: place)
-                try fm.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true); try? fm.removeItem(at: target); try fm.copyItem(at: mod.folder, to: target); new.folder = place
-            }
-            list.insert(new, at: 0)
-            for old in list.dropFirst(2) { if let f = old.folder { try? fm.removeItem(at: Self.root(paths).appending(path: f).deletingLastPathComponent()) } }
-            kept[mod.id] = Array(list.prefix(2))
-        }
+    /// Remembers the versions a good session was played with. Keeps the newest three of each mod, and nothing of mods that are gone.
+    public mutating func remember(_ mods: [ModInfo], installed: Set<String>, _ paths: Paths, now: Date = Date(), largest: Int = 2_000_000_000) throws {
+        for mod in mods { if case .workshop = mod.source { try? note(mod, paths, now, largest) } }       // one that cannot be copied must not cost the others
+        for id in kept.keys where !installed.contains(id) && held[id] == nil { forget(id, paths) }
         try save(paths)
     }
+    private mutating func note(_ mod: ModInfo, _ paths: Paths, _ now: Date, _ largest: Int) throws {
+        let fm = FileManager.default, mark = Self.mark(mod.folder); var list = kept[mod.id] ?? []
+        if list.first?.mark == mark { list[0].date = now; kept[mod.id] = list; return }
+        var new = Kept(version: mod.version, mark: mark, date: now)
+        if let known = list.firstIndex(where: { $0.mark == mark }) { new = list.remove(at: known); new.date = now }       // Steam went back by itself
+        else if Self.size(mod.folder) <= largest {
+            let place = "\(mod.id)/\(Int(now.timeIntervalSince1970))/\(mod.folder.lastPathComponent)", target = Self.root(paths).appending(path: place), parent = target.deletingLastPathComponent()
+            try fm.createDirectory(at: parent, withIntermediateDirectories: true); try? fm.removeItem(at: target)
+            do { try fm.copyItem(at: mod.folder, to: target) } catch { try? fm.removeItem(at: parent); throw error }
+            new.folder = place
+        }
+        list.insert(new, at: 0)
+        for old in list.dropFirst(3) { if let f = old.folder { try? fm.removeItem(at: Self.root(paths).appending(path: f).deletingLastPathComponent()) } }
+        kept[mod.id] = Array(list.prefix(3))
+    }
+    private mutating func forget(_ id: String, _ paths: Paths) { try? FileManager.default.removeItem(at: Self.root(paths).appending(path: id)); kept[id] = nil }
+    /// After its mod was removed: the copies would keep the room it took.
+    public mutating func drop(_ id: String, _ paths: Paths) throws { guard kept[id] != nil || held[id] != nil else { return }; forget(id, paths); held[id] = nil; try save(paths) }
 
     /// Mods that are not what they were in the last good session, with what they were then.
     public func changes(in library: Library) -> [String: Kept] {
@@ -81,7 +87,7 @@ public struct ModHistory: Codable, Equatable, Sendable {
         func set(_ path: String, _ stamp: String, _ mark: String) { lock.withLock { known[path] = (stamp, mark) } }
     }
     private static let marks = Marks()
-    private static func size(_ folder: URL) -> Int {
+    public static func size(_ folder: URL) -> Int {
         var n = 0; for case let f as URL in FileManager.default.enumerator(at: folder, includingPropertiesForKeys: [.fileSizeKey]) ?? .init() { n += (try? f.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0 }; return n
     }
 }

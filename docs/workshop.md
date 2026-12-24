@@ -19,12 +19,12 @@ Only Steam can change a subscription. `engine.sh workshop add|remove ID`:
 2. compiles `Resources/Workshop.cs` once, with the C# compiler that is part of Wine Mono and the `Steamworks.NET.dll` that comes with the game. Neither is distributed with this app. It is compiled again when the source or the game's library changes.
 3. runs it. It asks Steam and quits after about a second. During that second Steam believes the game is open.
 
-Steam downloads or deletes the files on its own. The app waits for the mod's folder, turns the mod on, and closes Steam again a minute after the last change if it had opened Steam itself.
+Steam downloads or deletes the files on its own. What is on its way is noted in `arriving.json`, so it goes on after a restart; once the mod's folder is there, the mod is turned on in the profile it was added from. A minute after the last change the app closes Steam again if it had opened it (`engine.sh rest`), but not while Steam is downloading or updating anything.
 
 `Workshop.cs` must not call `SteamAPI.RunCallbacks`: it wakes Steam's network code, which fails under Wine, writes a crash report and holds the program for 12 seconds. It asks for its answer with `IsAPICallCompleted` instead.
 
 ## Going back
 
-After a session that reached the menu and did not crash, the app copies the Workshop mods that were on into `mod-history` (`ModHistory`). On APFS a copy takes no room until Steam replaces the original. The newest two versions of a mod are kept; mods over 2 GB are only watched. Going back puts the kept copy into the game's `Modules` folder, which the game prefers over the Workshop, so Steam cannot touch it.
+After a session that reached the menu and was quit normally (the game notes `safely_exited`), the app copies the Workshop mods it was played with into `mod-history` (`ModHistory`). On APFS a copy takes no room until Steam replaces the original. The newest three versions of a mod are kept, and none once the mod is removed; mods over 2 GB are only watched. Going back puts the kept copy into the game's `Modules` folder, which the game prefers over the Workshop, so Steam cannot touch it.
 
 To try it without clicking: `BannerlordML -goBack MODULE_ID`, `BannerlordML -addMod ID` and `BannerlordML -dropMod ID`.

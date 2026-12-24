@@ -72,7 +72,8 @@ public struct Engine: Sendable {
 
     /// Steam's window mode is running. Asked before setup trusts what Steam's log says.
     public func isSteamOpen() -> Bool { status().contains("steam=window") }
-    public func isSteamOff() -> Bool { status().contains("steam=off") }
+    /// Nobody has it on the screen: it is closed, or left over from the last game.
+    public func isSteamUnseen() -> Bool { !isSteamOpen() }
     private func status() -> String {
         let p = Process(), out = Pipe(); p.executableURL = URL(fileURLWithPath: "/bin/zsh"); p.arguments = [script.path, "status"]; p.standardInput = FileHandle.nullDevice; p.standardOutput = out; p.standardError = FileHandle.nullDevice
         p.environment = ProcessInfo.processInfo.environment.merging(["APP_HOME": paths.home.path]) { $1 }
@@ -83,6 +84,9 @@ public struct Engine: Sendable {
 
     /// Ends the game the hard way. Only for starts nobody plays, such as the search for a crashing mod.
     public func closeGame() throws -> Process { try plain(["close"]) }
+
+    /// Closes Steam unless it is downloading or updating something. True once it is closed.
+    public func rest() async -> Bool { await Task.detached { [self] in (try? finish(["rest"])) != nil }.value }
 
     /// Stops Steam and everything else of this environment, and returns once it is gone.
     public func stopEverything() throws { try finish(["stop"]) }

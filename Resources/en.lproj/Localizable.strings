@@ -20,6 +20,8 @@
 "Mods cannot be installed while the game runs." = "Mods cannot be installed while the game runs.";
 "Steam did not make the change" = "Steam did not make the change";
 "Check your connection, then try again." = "Check your connection, then try again.";
+"Not arrived: %@" = "Not arrived: %@";
+"Steam stopped downloading. Check your connection and free space, then add it again." = "Steam stopped downloading. Check your connection and free space, then add it again.";
 "The earlier version could not be put back" = "The earlier version could not be put back";
 "The Downloads folder could not be read" = "The Downloads folder could not be read";
 "Drop the downloaded file on this window instead. You can allow access in System Settings, under Privacy & Security." = "Drop the downloaded file on this window instead. You can allow access in System Settings, under Privacy & Security.";
@@ -434,6 +436,7 @@
 "Sign in to your account in the Steam window. The download then starts by itself." = "Sign in to your account in the Steam window. The download then starts by itself.";
 "%@ per second" = "%@ per second";
 "%1$@ per second, about %2$@ left" = "%1$@ per second, about %2$@ left";
+"Steam is offline. Check your connection, or sign in again in its window." = "Steam is offline. Check your connection, or sign in again in its window.";
 "Steam downloads the game in the background. Keep your Mac plugged in and its lid open." = "Steam downloads the game in the background. Keep your Mac plugged in and its lid open.";
 "Press Install in the Steam window" = "Press Install in the Steam window";
 "Press Install in the Steam window and keep the folder it suggests. No Install button? Then this account may not own Bannerlord." = "Press Install in the Steam window and keep the folder it suggests. No Install button? Then this account may not own Bannerlord.";

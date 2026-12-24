@@ -54,9 +54,13 @@ final class AppModel {
     struct Leaving: Identifiable { var mod: ModInfo, saves: [SaveFile]; var id: String { mod.id } }
     var leaving: Leaving?
     @ObservationIgnored private var lastChange: Task<Void, Never>?
+    @ObservationIgnored private var resting: Task<Void, Never>?
+    @ObservationIgnored private var asking = 0
+    private var arrivals: [Arrival] = []
+    @ObservationIgnored private var arrivalsMoved = Date()
+    @ObservationIgnored private var arrivalsSize = 0
     /// Steam was started for the Workshop only, so it closes again afterwards.
     @ObservationIgnored private var steamIsOurs = false
-    @ObservationIgnored private var arriving: [String: [String]] = [:]
     @ObservationIgnored private var downloads: Task<Void, Never>?
     /// The search for a crashing mod, while it runs and until its answer is put away.
     struct Hunt: Equatable { var expected: Int; var start = 0; var testing = 0; var outcome: CrashHunt.Outcome?; var failure: String? }
@@ -76,6 +80,9 @@ final class AppModel {
     @ObservationIgnored private let engine: Engine
     @ObservationIgnored private var process: Process?
     @ObservationIgnored private var sawGame = false
+    /// The main menu was really there, and these are the mods the game was started with. Nothing when it was not started here.
+    @ObservationIgnored private var sawMenu = false
+    @ObservationIgnored private var played: [ModInfo] = []
     @ObservationIgnored private var started = Date.distantPast
     @ObservationIgnored private var loaded = false
     @ObservationIgnored private var waiting: (withMods: Bool, save: SaveFile?)?
@@ -89,12 +96,13 @@ final class AppModel {
         store = ProfileStore.load(paths, defaultName: L("Main campaign")); links = NexusLink.load(paths)
         let screen = NSScreen.screens.first   // the one with the menu bar: the game opens there
         mac = .current(displayWidth: Int(screen?.frame.width ?? 1440), displayHeight: Int(screen?.frame.height ?? 900), refreshRate: screen?.maximumFramesPerSecond ?? 60)
+        arrivals = (try? Data(contentsOf: arrivalsFile)).flatMap { try? JSONDecoder().decode([Arrival].self, from: $0) } ?? []; for a in arrivals { changing[a.item] = .add }
         reload()
         let p = paths, used = settings
         Task { let s = await Task.detached { Engine.isGameRunning() ? PlaySession.last(p) : PlaySession.current(p, settings: used) }.value; session = s }
         setup.finished = { [weak self] in
             guard let self else { return }
-            store = ProfileStore.load(paths, defaultName: L("Main campaign")); page = .home; prepareFirstStart(); reload()
+            store = ProfileStore.load(paths, defaultName: L("Main campaign")); page = .home; prepareFirstStart(); reload(); steamIsOurs = true; restSoon()
         }
     }
 
@@ -130,6 +138,7 @@ final class AppModel {
         plan = LoadPlan.make(library: library, enabled: enabled)
         let known = UserDefaults.standard.string(forKey: "lastPlayedVersion"), now = library.gameVersion?.short
         updatedFrom = known != nil && now != nil && known != now ? known : nil
+        settleArrivals()
     }
     /// Enabled mods whose authors have not named the running version. Only interesting right after an update.
     var toWatch: [ModInfo] { updatedFrom == nil ? [] : library.gameVersion.map { LoadPlan.unconfirmed(active, game: $0) } ?? [] }
@@ -157,14 +166,54 @@ final class AppModel {
 
     func find(_ site: ModSite, _ text: String = "") { findSite = site; findText = text; page = .find }
 
+    /// A mod Steam was asked for and has not brought yet. Kept on disk: large ones take hours, and the app may be closed meanwhile.
+    struct Arrival: Codable, Sendable { var item: String, name: String, wanted: [String], profile: UUID }
+    private var arrivalsFile: URL { paths.home.appending(path: "arriving.json") }
+    private func saveArrivals() { try? JSONEncoder().encode(arrivals).write(to: arrivalsFile, options: .atomic) }
+
     func subscribe(_ item: String, name: String, size: Int = 0) {
         let free = freeSpace(paths.home)
         guard size / 1_000_000_000 + 2 < free else { notice = Notice(title: L("Not enough free space"), text: L("%1$@ needs %2$@, and this disk has %3$lld GB.", name, Int64(size).formatted(.byteCount(style: .file)), free)); return }
-        change(item, .add) { [self] in
-            let wanted = [item] + (arriving[item] ?? []); arriving[item] = nil
-            // Steam puts a finished download in place in one go. Large ones take hours, and the app may be closed meanwhile.
-            while !wanted.allSatisfy({ w in library.mods.contains { $0.source == .workshop(w) } || library.shadowed.contains { $0.source == .workshop(w) } }) { try await Task.sleep(for: .seconds(1.5)); if phase == .idle { await refresh() } }
-            for mod in library.mods where wanted.contains(where: { mod.source == .workshop($0) }) { set(mod, on: true) }
+        change(item, .add, name: name, profile: store.activeID)
+    }
+    func unsubscribe(_ mod: ModInfo, sure: Bool = false) {
+        guard case let .workshop(item) = mod.source, sure || mayLeave(mod) else { return }
+        change(item, .remove, name: mod.name, profile: store.activeID, mod: mod)
+    }
+    /// Not wanted after all, or it never came.
+    func stopAdding(_ item: String, name: String) {
+        guard changing[item] == .add else { return }
+        arrivals.removeAll { $0.item == item }; saveArrivals(); changing[item] = nil
+        change(item, .remove, name: name, profile: store.activeID)
+    }
+
+    /// One question to Steam at a time.
+    private func change(_ item: String, _ what: Engine.WorkshopChange, name: String, profile: UUID, mod: ModInfo? = nil) {
+        guard phase == .idle else { notice = Notice(title: L("Quit the game first"), text: L("Mods cannot be installed while the game runs.")); return }
+        guard changing[item] == nil else { return }
+        changing[item] = what; resting?.cancel(); asking += 1; let before = lastChange, e = engine
+        lastChange = Task {
+            await before?.value; defer { asking -= 1; restSoon() }
+            guard changing[item] == what else { return }
+            do {
+                if await Task.detached(operation: { e.isSteamUnseen() }).value { steamIsOurs = true }
+                if what == .add {
+                    // Not worth failing for: the mod list names whatever is still missing.
+                    let needs = (try? await missingNeeds(item)) ?? []; guard changing[item] == what else { return }
+                    cameAlong[item] = needs.isEmpty ? nil : needs.map(\.title)
+                    arrivals.removeAll { $0.item == item }; arrivals.append(Arrival(item: item, name: name, wanted: [item] + needs.map(\.id), profile: profile)); saveArrivals()
+                    for n in needs { try await e.workshop(.add, n.id) }
+                    try await e.workshop(.add, item); arrivalsMoved = Date(); await refresh()
+                } else {
+                    try await e.workshop(.remove, item)
+                    Task { await removed(mod); changing[item] = nil }
+                }
+            } catch {
+                if what == .add { arrivals.removeAll { $0.item == item }; saveArrivals() }
+                changing[item] = nil
+                if let f = error as? Engine.Failure, f != .unknown { if f == .steamOffline { steamIsOurs = false }; notice = message(f) }      // its sign-in may be on the screen
+                else { notice = Notice(title: L("Steam did not make the change"), text: L("Check your connection, then try again.")) }
+            }
         }
     }
     /// What this mod needs and is not here yet. Steam's page asks about these too; without them the mod would only complain.
@@ -172,45 +221,51 @@ final class AppModel {
         let needs = try await engine.workshopNeeds(item).filter { n in !library.mods.contains { $0.source == .workshop(n) } }; if needs.isEmpty { return [] }
         return try await workshop.details(needs).filter { n in !library.mods.contains { SaveFile.key($0.name) == SaveFile.key(n.title) } }
     }
-    func unsubscribe(_ mod: ModInfo, sure: Bool = false) {
-        guard case let .workshop(item) = mod.source, sure || mayLeave(mod) else { return }
-        change(item, .remove) { [self] in
-            store.profiles.indices.forEach { i in store.profiles[i].enabled.removeAll { $0 == mod.id } }; changed()
-            for _ in 0..<40 where FileManager.default.fileExists(atPath: mod.folder.path) { try await Task.sleep(for: .seconds(1.5)) }
-            await refresh()
+    private func removed(_ mod: ModInfo?) async {
+        guard let mod else { return }
+        store.profiles.indices.forEach { i in store.profiles[i].enabled.removeAll { $0 == mod.id } }; changed()
+        for _ in 0..<40 where FileManager.default.fileExists(atPath: mod.folder.path) { try? await Task.sleep(for: .seconds(1.5)) }
+        let p = paths; await Task.detached { var h = ModHistory.load(p); try? h.drop(mod.id, p) }.value; await refresh()
+    }
+
+    /// Turns on what has arrived, in the profile it was added from.
+    private func settleArrivals() {
+        func isHere(_ w: String) -> Bool { library.mods.contains { $0.source == .workshop(w) } || library.shadowed.contains { $0.source == .workshop(w) } }
+        let here = arrivals.filter { $0.wanted.allSatisfy(isHere) }; guard !here.isEmpty else { return }
+        for a in here {
+            let i = store.profiles.firstIndex { $0.id == a.profile } ?? store.profiles.firstIndex { $0.id == store.activeID } ?? 0
+            for mod in library.mods where a.wanted.contains(where: { mod.source == .workshop($0) }) {
+                for id in LoadPlan.withRequirements(mod.id, library: library) where !store.profiles[i].enabled.contains(id) { store.profiles[i].enabled.append(id) }
+            }
+            if changing[a.item] == .add { changing[a.item] = nil }
+        }
+        arrivals.removeAll { a in here.contains { $0.item == a.item } }; saveArrivals(); changed(); restSoon()
+    }
+    /// Asks Steam once more: it was closed in the middle, or this app was.
+    private func resumeArrivals() { for a in arrivals { changing[a.item] = nil; change(a.item, .add, name: a.name, profile: a.profile) } }
+    /// Steam says nothing when it gives up. Ten minutes without a single new byte are enough.
+    private func watchArrivals() async {
+        guard !arrivals.isEmpty, asking == 0 else { return }
+        let p = paths, size = await Task.detached { ModHistory.size(p.steamApps.appending(path: "workshop/downloads")) }.value
+        if size != arrivalsSize { arrivalsSize = size; arrivalsMoved = Date() }
+        guard Date().timeIntervalSince(arrivalsMoved) > 600 else { return }
+        notice = Notice(title: L("Not arrived: %@", arrivals.map(\.name).joined(separator: ", ")), text: L("Steam stopped downloading. Check your connection and free space, then add it again."))
+        for a in arrivals { changing[a.item] = nil }; arrivals = []; saveArrivals(); restSoon()
+    }
+
+    /// Out of sight Steam would sit in memory and on the battery for nothing. Closed a minute after the last change, once it has nothing left to do.
+    private func restSoon() {
+        resting?.cancel(); guard steamIsOurs, !keepSteam else { return }
+        resting = Task {
+            while steamIsOurs {
+                do { try await Task.sleep(for: .seconds(60)) } catch { return }
+                if asking > 0 || !changing.isEmpty || phase != .idle || isUpdating || setup.isRunning { continue }
+                if await engine.rest() { steamIsOurs = false }
+            }
         }
     }
-    /// One question to Steam at a time; the waiting afterwards goes on side by side.
-    private func change(_ item: String, _ what: Engine.WorkshopChange, then: @escaping @MainActor () async throws -> Void) {
-        guard phase == .idle else { notice = Notice(title: L("Quit the game first"), text: L("Mods cannot be installed while the game runs.")); return }
-        guard changing[item] == nil else { return }
-        changing[item] = what; let before = lastChange, e = engine
-        let asked = Task { () -> Bool in
-            await before?.value
-            do {
-                if await Task.detached(operation: { e.isSteamOff() }).value { steamIsOurs = true }
-                if what == .add {
-                    // Not worth failing for: the mod list names whatever is still missing.
-                    let needs = (try? await missingNeeds(item)) ?? []
-                    for n in needs { try await e.workshop(.add, n.id) }
-                    arriving[item] = needs.map(\.id); cameAlong[item] = needs.isEmpty ? nil : needs.map(\.title)
-                }
-                try await e.workshop(what, item); return true
-            } catch let f as Engine.Failure where f != .unknown { notice = message(f) }
-            catch { notice = Notice(title: L("Steam did not make the change"), text: L("Check your connection, then try again.")) }
-            return false
-        }
-        lastChange = Task { _ = await asked.value }
-        Task {
-            if await asked.value { try? await then() }
-            changing[item] = nil; try? await Task.sleep(for: .seconds(60)); closeOurSteam()       // somebody may add the next one
-        }
-    }
-    /// Out of sight it would sit in memory and on the battery for nothing.
-    func closeOurSteam() {
-        guard steamIsOurs, changing.isEmpty, phase == .idle, !keepSteam, !setup.isRunning else { return }
-        steamIsOurs = false; _ = try? engine.quitSteam()
-    }
+    /// The app is quitting. What Steam has not brought yet goes on the next time.
+    func closeOurSteam() { if steamIsOurs, phase == .idle, !keepSteam, !setup.isRunning { _ = try? engine.quitSteam() } }
 
     // MARK: Going back
 
@@ -271,7 +326,7 @@ final class AppModel {
     /// Only for mods installed by hand: Steam updates its own.
     func lookForModUpdates() async {
         guard watchNexus, setup.isReady else { return }
-        let mine = library.mods.filter { $0.source == .manual && !$0.isLibrary }.compactMap { m in nexusID(m).map { (m, links[m.id] ?? NexusLink(mod: $0)) } }
+        let mine = library.mods.filter { $0.source == .manual && !$0.isLibrary && !history.holds($0) }.compactMap { m in nexusID(m).map { (m, links[m.id] ?? NexusLink(mod: $0)) } }
         guard !mine.isEmpty, let files = try? await nexus.files(of: mine.map(\.1.mod)) else { if mine.isEmpty { modUpdates = [:] }; return }
         modUpdates = mine.reduce(into: [:]) { all, m in if let list = files[m.1.mod], let new = Nexus.newer(than: m.1, version: m.0.version, in: list) { all[m.0.id] = new } }
     }
@@ -348,7 +403,7 @@ final class AppModel {
 
     func remove(_ mod: ModInfo, sure: Bool = false) {
         guard phase == .idle, sure || mayLeave(mod) else { return }
-        do { try ModInstaller(paths).remove(mod); store.profiles.indices.forEach { i in store.profiles[i].enabled.removeAll { $0 == mod.id } }; links[mod.id] = nil; modUpdates[mod.id] = nil; try? NexusLink.save(links, paths); reload(); changed() }
+        do { try ModInstaller(paths).remove(mod); store.profiles.indices.forEach { i in store.profiles[i].enabled.removeAll { $0 == mod.id } }; links[mod.id] = nil; modUpdates[mod.id] = nil; if history.held[mod.id] != nil { try history.drop(mod.id, paths) }; try? NexusLink.save(links, paths); reload(); changed() }
         catch { notice = Notice(title: L("Could not remove it"), text: explain(error)) }
     }
 
@@ -396,6 +451,7 @@ final class AppModel {
         guard phase == .idle else { return }
         reload()
         if isUpdating || update.isUnderWay { notice = message(.updateWaiting); return }
+        if asking > 0 { notice = message(.steamBusy); return }
         if withMods, !plan.canLaunch { page = .mods; notice = Notice(title: L("Fix the mod problems first"), text: L("Mods marked in red are missing something.")); return }
         if SteamForMac.isRunning, !steamAsked { waiting = (withMods, save); notice = Notice(title: L("Steam for Mac is open"), text: L("One Steam account cannot stay online in two places. Quit Steam for Mac, then play."), fix: .quitSteamForMac); return }
         do { try SaveBackup.make(paths) } catch { notice = Notice(title: L("Your saves could not be backed up"), text: error.localizedDescription); return }
@@ -403,7 +459,7 @@ final class AppModel {
         let stats: Engine.FrameStats = showStats ? .shown : measure && Self.canMeasureQuietly ? .quiet : .off
         let modded = withMods && !active.isEmpty, plan = modded ? self.plan : LoadPlan.make(library: library, enabled: [])
         do {
-            crash = nil; sawGame = false; loaded = false; started = Date(); phase = .starting(nil)
+            crash = nil; sawGame = false; loaded = false; sawMenu = false; started = Date(); phase = .starting(nil); played = modded ? active : []
             process = try engine.launch(plan: plan, library: library, withMods: modded, save: save, stats: stats, keepSteam: keepSteam)
         } catch { phase = .idle; notice = Notice(title: L("The game did not start"), text: error.localizedDescription, fix: .report) }
     }
@@ -426,7 +482,7 @@ final class AppModel {
                 if case let .running(p) = update, p != nil { moved = max(moved, SteamDownload.read(paths)?.lastSign ?? moved) }
                 if update == .none, Date().timeIntervalSince(begun) > 12 {       // it takes Steam a moment to sign in and look
                     isUpdating = false
-                    if held { holdUpdates(true) } else { try? await Task.sleep(for: .seconds(60)); closeOurSteam() }      // this update was wanted, the next one is not
+                    if held { holdUpdates(true) } else { restSoon() }      // this update was wanted, the next one is not
                     return
                 }
                 if Date().timeIntervalSince(moved) > 120 { notice = Notice(title: L("The update does not start"), text: L("Check your connection and free space, and see what Steam says about it."), fix: .downloads); return }
@@ -461,7 +517,9 @@ final class AppModel {
             catch is CancellationError { hunt = nil }
             catch { hunt?.failure = error.localizedDescription }
             process = nil; phase = .idle; hunting = nil
-            if !keepSteam { _ = try? engine.quitSteam() }
+            // Stopped in the middle, the game is still closing, and Steam cannot go before it. Detached: this task is cancelled and may not sleep.
+            await Task.detached { for _ in 0..<40 where Engine.isGameRunning() { try? await Task.sleep(for: .milliseconds(500)) } }.value
+            if !keepSteam, phase == .idle { _ = try? engine.quitSteam() }
         }
     }
     func stopHunt() { hunting?.cancel(); if hunting == nil { hunt = nil } }
@@ -523,6 +581,7 @@ final class AppModel {
 
     /// Follows the game: started here, or already running when the app opened.
     func watch() async {
+        if setup.isReady { resumeArrivals() }
         // `open -a BannerlordML --args -play mods` starts the game straight away, `-play mods -save save001` in that campaign,
         // `-play find` starts the search for a crashing mod. `-addMod` and `-dropMod` with a number change a Workshop mod.
         // `-savePicture FILE` writes the newest campaign's picture.
@@ -539,21 +598,24 @@ final class AppModel {
             let running = await Task.detached { Engine.isGameRunning() }.value
             if running { sawGame = true }
             if let p = process {
-                if running, !loaded { loaded = engine.reachedMenu(since: started) || Date().timeIntervalSince(started) > 240 }
+                if running, !loaded { sawMenu = engine.reachedMenu(since: started); loaded = sawMenu || Date().timeIntervalSince(started) > 240 }
                 if p.isRunning, engine.lastStep() != .gameEnd { phase = running && loaded ? .running : .starting(engine.lastStep()) }
                 else if !running { let code = p.isRunning ? 0 : p.terminationStatus; process = nil; ended(status: code) }
             } else if running { phase = .running; loaded = true }
             else if phase == .running { ended(status: 0) }
             tick += 1
             if tick % 40 == 0, phase == .running { let p = paths; journal = await Task.detached { Self.note(SaveFile.all(p), p) }.value }     // the game overwrites its autosaves
-            if tick % 6 == 0, phase == .idle, setup.isReady { await refresh() }   // a Workshop download or an update may have finished
+            if tick % (arrivals.isEmpty ? 6 : 2) == 0, phase == .idle, setup.isReady { await refresh() }   // a Workshop download or an update may have finished
+            if tick % 10 == 0, phase == .idle { await watchArrivals() }
             try? await Task.sleep(for: .seconds(1.5))
         }
     }
 
     private func ended(status: Int32) {
+        let good = sawMenu && GameSettings.gameQuitNormally(paths) ? played : []; played = []; sawMenu = false
         phase = .idle; reload()
         defer { sawGame = false }
+        if !arrivals.isEmpty { Task { try? await Task.sleep(for: .seconds(60)); if phase == .idle { resumeArrivals() } } }     // after Steam has closed behind the game
         if sawGame { let p = paths, used = settings; Task { session = await Task.detached { PlaySession.record(p, settings: used) }.value } }
         if !sawGame, let failure = Engine.Failure(rawValue: status) { notice = message(failure); return }
         crash = CrashReport.latest(paths, enabled: active, since: started)
@@ -561,9 +623,9 @@ final class AppModel {
         // Gone before the menu and nothing in the log: a crash below the game's own error handling. Say so instead of going quiet.
         else if crash == nil { notice = Notice(title: L("The game closed before it reached the menu"), text: L("Try once without mods. If it happens again, copy the report and open an issue."), fix: .report) }
         if crash != nil { page = .home }
-        else if loaded {        // it went well: these versions are worth coming back to
-            let good = active, p = paths
-            Task { await Task.detached { var h = ModHistory.load(p); try? h.remember(good, p) }.value; await refresh() }
+        else if !good.isEmpty {        // it went well: these versions are worth coming back to
+            let p = paths, installed = Set((library.mods + library.shadowed).map(\.id))
+            Task { await Task.detached { var h = ModHistory.load(p); try? h.remember(good, installed: installed, p) }.value; await refresh() }
         }
     }
 

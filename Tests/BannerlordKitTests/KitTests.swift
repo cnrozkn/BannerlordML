@@ -304,6 +304,10 @@ import Testing
         try "mine".write(to: s.paths.engineConfig, atomically: true, encoding: .utf8); try GameSettings.recommended(.sharp, for: mac).prepareFirstStart(s.paths, mac: mac, language: "xx")
         #expect(try String(contentsOf: s.paths.engineConfig, encoding: .utf8) == "mine"); #expect(try String(contentsOf: s.paths.gameConfig, encoding: .utf8).hasPrefix("Language=English\r\n"))
     }
+    @Test func onlyANormalQuitCounts() throws {
+        let s = Sandbox(); #expect(!GameSettings.gameQuitNormally(s.paths)); try FileManager.default.createDirectory(at: s.paths.engineConfig.deletingLastPathComponent(), withIntermediateDirectories: true)
+        for (v, good) in [("0", false), ("1", true)] { try "first_time = 0\r\nsafely_exited = \(v)\r\n".write(to: s.paths.engineConfig, atomically: true, encoding: .utf8); #expect(GameSettings.gameQuitNormally(s.paths) == good) }
+    }
     @Test func everyAppLanguageHasAGameLanguage() throws {
         let folder = URL(filePath: #filePath).appending(path: "../../../Resources").standardizedFileURL
         let codes = try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasSuffix(".lproj") }.map { String($0.dropLast(6)) }; #expect(Set(codes) == Set(GameSettings.languages.keys))
@@ -609,6 +613,17 @@ import Testing
         await #expect(throws: Engine.Failure.unknown) { try await engine.workshop(.add, "55") }; await #expect(throws: (any Error).self) { try await engine.workshop(.add, "1; rm") }
     }
     @Test func namesAreReadable() { #expect(["Bannerlord.MoreTraitInfo", "RTSCamera", "MBFastDialogue", "True_Levies", "BetterTime"].map(ModInfo.readable) == ["More Trait Info", "RTS Camera", "MB Fast Dialogue", "True Levies", "Better Time"]) }
+    /// Somebody presses Play or Add while Steam is still closing. A Steam started now would be closed along with the old one.
+    @Test(.timeLimit(.minutes(1))) func nothingStartsWhileSteamIsClosing() async throws {
+        let s = Sandbox(), wine = s.paths.runtime.appending(path: "bin/wine"), calls = s.root.appending(path: "calls"), run = s.paths.home.appending(path: "run"), fm = FileManager.default
+        for d in [wine.deletingLastPathComponent(), s.paths.steam, run] { try fm.createDirectory(at: d, withIntermediateDirectories: true) }
+        try "#!/bin/sh\necho x >> '\(calls.path)'\n".write(to: wine, atomically: true, encoding: .utf8); try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: wine.path); try "".write(to: s.paths.steam.appending(path: "steam.exe"), atomically: true, encoding: .utf8)
+        let other = s.root.appending(path: "engine.sh"); try "sleep 2; :".write(to: other, atomically: true, encoding: .utf8)
+        let closing = Process(); closing.executableURL = URL(filePath: "/bin/zsh"); closing.arguments = [other.path]; try closing.run(); try "\(closing.processIdentifier)\n".write(to: run.appending(path: "closing"), atomically: true, encoding: .utf8)
+        let p = try Engine(paths: s.paths, script: URL(filePath: #filePath).appending(path: "../../../Resources/engine.sh").standardizedFileURL).beginDownload()
+        try await Task.sleep(for: .seconds(1)); #expect(!fm.fileExists(atPath: calls.path)); #expect(p.isRunning)
+        for _ in 0..<200 where !fm.fileExists(atPath: calls.path) { try await Task.sleep(for: .milliseconds(50)) }; #expect(fm.fileExists(atPath: calls.path)); #expect(!closing.isRunning)
+    }
     /// Against the real Steam: BANNERLORD_LIVE=1 swift test
     @Test(.enabled(if: ProcessInfo.processInfo.environment["BANNERLORD_LIVE"] != nil)) func realSearch() async throws {
         let w = Workshop(appVersion: "test"), r = try await w.search("diplomacy", order: .trending); #expect(r.total > 20); #expect(r.mods.contains { $0.title == "Diplomacy" && $0.newest != nil })
@@ -623,20 +638,26 @@ import Testing
         try dll.write(to: bin.appending(path: "Better.dll"), atomically: true, encoding: .utf8); return try #require(Library.scan(s.paths).mods.first { $0.id == "Better" })
     }
     @Test func aBrokenUpdateCanBeUndone() throws {
-        let s = Sandbox(); var h = ModHistory(); try h.remember([try mod(s, "v1.0", dll: "one")], s.paths, now: Date(timeIntervalSince1970: 100)); #expect(h.changes(in: Library.scan(s.paths)).isEmpty)
+        let s = Sandbox(); var h = ModHistory(); try h.remember([try mod(s, "v1.0", dll: "one")], installed: ["Better"], s.paths, now: Date(timeIntervalSince1970: 100)); #expect(h.changes(in: Library.scan(s.paths)).isEmpty)
         let new = try mod(s, "v1.1", dll: "two"); #expect(h.changes(in: Library.scan(s.paths))["Better"]?.version == "v1.0"); let old = try #require(h.earlier(than: new)); #expect(old.version == "v1.0")
         try h.goBack("Better", to: old, s.paths); var lib = Library.scan(s.paths), now = try #require(lib.mods.first { $0.id == "Better" })
         #expect(now.version == "v1.0"); #expect(now.source == .manual); #expect(h.holds(now)); #expect(lib.shadowed.first?.version == "v1.1"); #expect(ModHistory.load(s.paths) == h)
         #expect(try String(contentsOf: now.folder.appending(path: "bin/Win64_Shipping_Client/Better.dll"), encoding: .utf8) == "one")
-        try h.remember([now], s.paths); #expect(h.kept["Better"]?.count == 1)                                                  // Steam's versions only
+        try h.remember([now], installed: ["Better"], s.paths); #expect(h.kept["Better"]?.count == 1)                                                  // Steam's versions only
         try h.release("Better", s.paths); lib = Library.scan(s.paths); now = try #require(lib.mods.first { $0.id == "Better" }); #expect(now.version == "v1.1"); #expect(lib.shadowed.isEmpty); #expect(h.held.isEmpty)
     }
-    @Test func keepsTwoVersionsAndSkipsHugeOnes() throws {
+    @Test func keepsThreeVersionsAndSkipsHugeOnes() throws {
         let s = Sandbox(); var h = ModHistory()
-        for (i, d) in ["a", "b", "c"].enumerated() { try h.remember([try mod(s, "v1", dll: d)], s.paths, now: Date(timeIntervalSince1970: Double(100 + i))) }      // the author never raised the number
-        #expect(h.kept["Better"]?.count == 2); #expect(try FileManager.default.contentsOfDirectory(atPath: s.paths.home.appending(path: "mod-history/Better").path).sorted() == ["101", "102"])
-        try h.remember([try mod(s, "v1", dll: "b")], s.paths, now: Date(timeIntervalSince1970: 200)); #expect(h.kept["Better"]?.map { $0.folder?.contains("101") } == [true, false])      // an old friend is not copied twice
-        var big = ModHistory(); try big.remember([try mod(s, "v1", dll: "x")], s.paths, largest: 3); let after = try mod(s, "v2", dll: "y"); #expect(big.changes(in: Library.scan(s.paths)).count == 1); #expect(big.earlier(than: after) == nil)
+        for (i, d) in ["z", "a", "b", "c"].enumerated() { try h.remember([try mod(s, "v1", dll: d)], installed: ["Better"], s.paths, now: Date(timeIntervalSince1970: Double(100 + i))) }      // the author never raised the number
+        #expect(h.kept["Better"]?.count == 3); #expect(try FileManager.default.contentsOfDirectory(atPath: s.paths.home.appending(path: "mod-history/Better").path).sorted() == ["101", "102", "103"])
+        try h.remember([try mod(s, "v1", dll: "b")], installed: ["Better"], s.paths, now: Date(timeIntervalSince1970: 200)); #expect(h.kept["Better"]?.map { $0.folder?.contains("102") } == [true, false, false])      // an old friend is not copied twice
+        var big = ModHistory(); try big.remember([try mod(s, "v1", dll: "x")], installed: ["Better"], s.paths, largest: 3); let after = try mod(s, "v2", dll: "y"); #expect(big.changes(in: Library.scan(s.paths)).count == 1); #expect(big.earlier(than: after) == nil)
+    }
+    @Test func aRemovedModLeavesNoCopiesAndABadOneCostsNoOthers() throws {
+        let s = Sandbox(), good = try mod(s, "v1", dll: "a"); var h = ModHistory(), lost = good; lost.id = "Lost"; lost.folder = s.paths.workshop.appending(path: "gone")
+        try h.remember([lost, good], installed: ["Better", "Lost"], s.paths); #expect(h.kept["Better"]?.first?.folder != nil); #expect(ModHistory.load(s.paths) == h); #expect(h.kept["Lost"] == nil)
+        try h.remember([], installed: [], s.paths); #expect(h.kept.isEmpty); #expect(!FileManager.default.fileExists(atPath: s.paths.home.appending(path: "mod-history/Better").path))
+        try h.remember([good], installed: ["Better"], s.paths); try h.drop("Better", s.paths); #expect(ModHistory.load(s.paths).kept.isEmpty)
     }
     @Test func releasingNeverRemovesSomebodysOwnMod() throws {
         let s = Sandbox(); s.module("Better", in: s.paths.modules); var h = ModHistory(); try h.release("Better", s.paths); #expect(Library.scan(s.paths).mods.count == 1); #expect(!h.holds(Library.scan(s.paths).mods[0]))

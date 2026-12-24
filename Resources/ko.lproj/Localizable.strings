@@ -508,3 +508,6 @@
 "Steam updates Bannerlord on its own, and a new version can break mods and campaigns. With this on, an update waits until you ask for it." = "Steam은 Bannerlord를 스스로 업데이트하며, 새 버전은 모드와 캠페인을 망가뜨릴 수 있습니다. 이 옵션을 켜면 요청할 때까지 업데이트가 기다립니다.";
 "The update does not start" = "업데이트가 시작되지 않습니다";
 "Update now" = "지금 업데이트";
+"Not arrived: %@" = "도착하지 않음: %@";
+"Steam stopped downloading. Check your connection and free space, then add it again." = "Steam이 다운로드를 멈췄습니다. 네트워크 연결과 여유 공간을 확인한 다음 다시 추가하세요.";
+"Steam is offline. Check your connection, or sign in again in its window." = "Steam이 오프라인입니다. 네트워크 연결을 확인하거나 Steam 윈도우에서 다시 로그인하세요.";

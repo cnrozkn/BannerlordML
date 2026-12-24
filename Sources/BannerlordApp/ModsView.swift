@@ -98,7 +98,7 @@ struct ModActions: View {
     var body: some View {
         if let url = mod.source == .manual ? model.nexusID(mod).map(Nexus.page) ?? mod.pageURL : mod.pageURL { Link(L("Open the mod's page"), destination: url) }
         Button(L("Show in Finder")) { model.reveal(mod.folder) }
-        if model.history.holds(mod) { Button(L("Use Steam's version")) { model.useSteams(mod) }.disabled(model.phase != .idle) }
+        if model.history.holds(mod), model.steams(mod) != nil { Button(L("Use Steam's version")) { model.useSteams(mod) }.disabled(model.phase != .idle) }
         else if mod.source == .manual { Button(L("Move to Trash"), role: .destructive) { model.remove(mod) }.disabled(model.phase != .idle) }
         else if case let .workshop(item) = mod.source { Button(L("Unsubscribe"), role: .destructive) { model.unsubscribe(mod) }.disabled(model.phase != .idle || model.changing[item] != nil) }
     }

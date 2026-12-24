@@ -508,3 +508,6 @@
 "Steam updates Bannerlord on its own, and a new version can break mods and campaigns. With this on, an update waits until you ask for it." = "Steam сам обновляет Bannerlord, а новая версия может сломать моды и кампании. Если включить, обновление подождёт, пока вы о нём не попросите.";
 "The update does not start" = "Обновление не начинается";
 "Update now" = "Обновить сейчас";
+"Not arrived: %@" = "Не прибыло: %@";
+"Steam stopped downloading. Check your connection and free space, then add it again." = "Steam прекратил загрузку. Проверьте подключение и свободное место, затем добавьте снова.";
+"Steam is offline. Check your connection, or sign in again in its window." = "Steam не в сети. Проверьте подключение или войдите снова в его окне.";

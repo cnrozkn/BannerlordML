@@ -32,6 +32,9 @@ final class SetupModel {
     @ObservationIgnored private var watchedSince = Date()
     /// Steam did not begin by itself, so its own install question is open.
     private(set) var questionShown = false
+    /// Steam dropped the account in the middle of the download.
+    private(set) var needsSignIn = false
+    @ObservationIgnored private var offlineSince: Date?
 
     init(paths: Paths, engine: Engine, script: URL) {
         self.paths = paths; self.engine = engine; runner = SetupRunner(paths: paths, script: script)
@@ -56,7 +59,7 @@ final class SetupModel {
         state = SetupState.read(paths)
         if state.isComplete, !repairing { problem = nil; finished(); isReady = true; return }       // the disk is back
         if !steamAsked, SteamForMac.isRunning, !state.game { problem = .steamForMac; return }
-        problem = nil; free = nil; signedIn = false; questionShown = false
+        problem = nil; free = nil; signedIn = false; questionShown = false; needsSignIn = false; offlineSince = nil
         // The download takes hours; an idle Mac would fall asleep in the middle of it.
         let awake = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleSystemSleepDisabled], reason: "Setting up the game")
         task = Task {
@@ -89,7 +92,7 @@ final class SetupModel {
         }
         if !state.game {
             try await signIn()
-            let hiding = Task { while !Task.isCancelled { if !questionShown { SteamWindow.hide(paths) }; try? await Task.sleep(for: .seconds(1)) } }
+            let hiding = Task { while !Task.isCancelled { if !questionShown, SetupState.signedIn(paths) { SteamWindow.hide(paths) }; try? await Task.sleep(for: .seconds(1)) } }
             defer { hiding.cancel() }
             try await download()
         }
@@ -130,7 +133,10 @@ final class SetupModel {
             if state.gameStarted {
                 questionShown = false
                 if quiet { if problem == nil { problem = .stalled } } else if problem == .stalled { problem = nil }     // only says so; goes on by itself when Steam does
-                detail = L("Steam downloads the game in the background. Keep your Mac plugged in and its lid open."); if case .elsewhere = problem { problem = nil }
+                // Signed out for a while, not just a short gap in the connection: its sign-in window is open then
+                if SetupState.signedIn(paths) { offlineSince = nil } else if offlineSince == nil { offlineSince = Date() }
+                needsSignIn = offlineSince.map { Date().timeIntervalSince($0) > 45 } ?? false
+                detail = needsSignIn ? L("Steam is offline. Check your connection, or sign in again in its window.") : L("Steam downloads the game in the background. Keep your Mac plugged in and its lid open."); if case .elsewhere = problem { problem = nil }
             } else if asked == nil, state.gameRequested, Date().timeIntervalSince(began) < 90 {
                 detail = L("Steam is preparing the download")                        // usually starts within seconds of the sign-in
             } else {
@@ -269,6 +275,7 @@ private struct StepRow: View {
                     if step == .game, let pace = setup.pace { Text(pace).monospacedDigit() }
                     if let d = setup.detail { Text(d).foregroundStyle(Color.muted).fixedSize(horizontal: false, vertical: true) }
                     if step == .signIn { Button(L("Show the Steam window")) { setup.showSignIn() } }
+                    if step == .game, setup.needsSignIn { Button(L("Show the Steam window")) { setup.showSignIn() } }
                     if step == .game, setup.questionShown { Button(L("Show the install question again")) { setup.askSteamToInstall() } }
                 }
             }

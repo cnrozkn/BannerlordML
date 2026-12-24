@@ -58,6 +58,7 @@ private struct Results<Item: Identifiable & Sendable, Row: View, Help: View>: Vi
     @State private var isLoading = false
     @State private var failed = false
     @State private var asked = false
+    @State private var number = 0
     @State private var more = false
 
     var body: some View {
@@ -72,12 +73,12 @@ private struct Results<Item: Identifiable & Sendable, Row: View, Help: View>: Vi
         .task(id: question) { if asked { try? await Task.sleep(for: .milliseconds(350)) }; if !Task.isCancelled { await fetch(more: false) } }   // not at every letter
     }
     private func fetch(more next: Bool) async {
-        let asking = question; isLoading = true; failed = false; defer { if asking == question { isLoading = false; asked = true } }
+        number += 1; let mine = number; isLoading = true; failed = false; defer { if mine == number { isLoading = false; asked = true } }
         do {
-            let r = try await load(next ? page + 1 : 1, next ? items.count : 0); if Task.isCancelled { return }
+            let r = try await load(next ? page + 1 : 1, next ? items.count : 0); if Task.isCancelled || mine != number { return }      // another search has begun
             let fresh = next ? r.1.filter { i in !items.contains { $0.id == i.id } } : r.1
             items = next ? items + fresh : fresh; page = next ? page + 1 : 1; total = r.0; more = items.count < total && !r.1.isEmpty
-        } catch { if !Task.isCancelled, (error as? URLError)?.code != .cancelled { failed = true; if !next { items = [] } } }
+        } catch { if !Task.isCancelled, mine == number, (error as? URLError)?.code != .cancelled { failed = true; if !next { items = [] } } }
     }
     private func message(_ icon: String, _ title: String, _ text: String, @ViewBuilder _ action: () -> some View) -> some View {
         VStack(spacing: 10) { Image(systemName: icon).font(.title).foregroundStyle(Color.muted); Text(title).font(.headline); Text(text).foregroundStyle(Color.muted); action() }.frame(maxWidth: .infinity).padding(40)
@@ -112,7 +113,10 @@ private struct WorkshopRow: View {
     var body: some View {
         let mine = model.library.mods.first { $0.source == .workshop(mod.id) }, behind = mod.isBehind(model.library.gameVersion)
         FoundMod(picture: mod.preview, name: mod.title, facts: facts(behind), warning: behind ? L("Built for %@", mod.newest?.short ?? "") : FoundMod<EmptyView>.old(mod.updated), summary: mod.summary, note: model.cameAlong[mod.id].map { L("Came with it: %@", $0.joined(separator: ", ")) }) {
-            if let change = model.changing[mod.id] { HStack(spacing: 8) { ProgressView().controlSize(.small); Text(change == .add ? L("Adding") : L("Removing")).foregroundStyle(Color.muted) } }
+            if let change = model.changing[mod.id] {
+                HStack(spacing: 8) { ProgressView().controlSize(.small); Text(change == .add ? L("Adding") : L("Removing")).foregroundStyle(Color.muted) }
+                if change == .add { Button(L("Stop")) { model.stopAdding(mod.id, name: mod.title) }.buttonStyle(.link).font(.callout).foregroundStyle(Color.brass) }
+            }
             else if let mine {
                 Label(L("Installed"), systemImage: "checkmark.circle.fill").foregroundStyle(Color.good).font(.callout)
                 if !mine.isLibrary { Button(L("Unsubscribe")) { model.unsubscribe(mine) }.buttonStyle(.link).font(.callout).foregroundStyle(Color.brass).disabled(model.phase != .idle) }

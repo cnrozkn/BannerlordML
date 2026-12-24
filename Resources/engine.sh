@@ -12,6 +12,7 @@
 #   status              machine-readable state
 #   close               end the game at once, without saving
 #   stop                stop everything in this environment (game closed)
+#   rest                the same, unless Steam is downloading or updating something
 # Lines that start with "@" are progress for the app. Exit codes are listed in Engine.swift.
 #
 # Why MONO_PATH: under Wine Mono, BLSE cannot find 0Harmony.dll by itself (BLSE #90, #113, #157).
@@ -68,21 +69,30 @@ from_manifest() { tr -d '\r' < "$MANIFEST" 2>/dev/null | awk -F'"' -v k="$1" '$2
 # does, 2 puts it before everything else. Steam writes the file when it quits, so it is only changed while Steam is closed.
 updates() { [ -f "$MANIFEST" ] && N=$1 perl -i -pe 's/^(\s*"AutoUpdateBehavior"\s+")\d+/$1$ENV{N}/' "$MANIFEST"; }
 
+# Closing takes a while. Whoever wants Steam meanwhile waits for it: a new Steam started now would be closed along with the old one.
+closing() {
+  local p; p=$(cat "$RUN/closing" 2>/dev/null) || return 1
+  [ -n "$p" ] && [ "$p" != $$ ] && [[ "$(ps -ww -o command= -p "$p" 2>/dev/null)" == *engine.sh* ]]
+}
+wait_for_closing() { local i; for i in {1..60}; do closing || return 0; sleep 0.5; done; }
 quit_steam() {  # asked nicely, Steam notes how far a download got. In game mode it does not listen.
+  local i code=0
+  wait_for_closing; print -r -- $$ > "$RUN/closing"
   if [ "$(mode)" = window ] && steam_running; then
-    ( cd "$STEAM"; wine steam.exe -shutdown >/dev/null 2>&1 ) || true
+    ( cd "$STEAM"; exec wine steam.exe -shutdown >/dev/null 2>&1 </dev/null ) &!      # not waited for: a Steam that hangs does not answer
     for i in {1..20}; do steam_running || break; sleep 0.5; done
   fi
-  stop_wine
+  if game_running; then code=10; else stop_wine || code=14; fi
+  rm -f "$RUN/closing"; return $code
 }
 request_ignored() { [ -f "$MANIFEST" ] && ! grep -q '"buildid"' "$MANIFEST"; }
 
-wait_signed_in() {  # wait_signed_in LINE. Slow Macs and slow networks need longer, and Steam may be updating itself first: gives up only when nothing moves
+wait_signed_in() {  # wait_signed_in LINE [SECONDS]. Slow Macs and slow networks need longer, and Steam may be updating itself first: gives up only when nothing moves
   local boot="$STEAM/logs/bootstrap_log.txt" quiet=0 seen="" now
   until signed_in "$1"; do
     now="$(stat -f %z "$boot" "$LOGIN_LOG" 2>/dev/null | tr '\n' ' ')"
     if [ "$now" = "$seen" ]; then quiet=$((quiet+1)); else quiet=0; fi; seen="$now"
-    [ $quiet -lt 60 ] || return 1; sleep 1
+    [ $quiet -lt ${2:-60} ] || return 1; sleep 1
   done
 }
 log_lines() { [ -f "$LOGIN_LOG" ] && echo $(( $(wc -l < "$LOGIN_LOG") )) || echo 0; }
@@ -106,6 +116,7 @@ game_mode() {  # Never through xcrun: on a Mac without Xcode it asks to install 
 
 downloading() { local d="$STEAM/steamapps/downloading" w="$STEAM/steamapps/workshop/downloads"; [ -n "$(find "$d" "$w" -type f -mmin -2 2>/dev/null | head -1)" ]; }
 
+case "${1:-}" in launch|workshop|steam|begin|install|update|hold|downloads|verify) wait_for_closing ;; esac
 case "${1:-}" in
   launch)
     exe="$2"; shift 2
@@ -137,7 +148,7 @@ case "${1:-}" in
     # Steam gets time to upload the saves, then stops: it would sit in memory and on the battery for nothing.
     if [ "${KEEP_STEAM:-0}" != 1 ]; then
       sleep 40
-      if [ "$(cat "$RUN/session" 2>/dev/null)" = $$ ] && ! game_running && [ "$(mode)" = game ] && ! downloading; then stop_wine || true; fi
+      if [ "$(cat "$RUN/session" 2>/dev/null)" = $$ ] && ! game_running && [ "$(mode)" = game ] && ! downloading && ! pgrep -f 'engine\.sh workshop' >/dev/null; then quit_steam || true; fi
     fi
     exit $code ;;
   workshop)
@@ -147,7 +158,7 @@ case "${1:-}" in
     game_running && exit 10
     workshop_helper || exit 18
     n=0; if ! steam_running; then n=$(log_lines); start_steam window -silent; fi      # shows a window only when somebody has to sign in
-    wait_signed_in $n || exit 14
+    wait_signed_in $n 300 || exit 14        # somebody may be looking for the code Steam sent to their phone
     cd "$BIN"; code=0
     MONO_PATH="$(z "$BIN")" SteamAppId=$APPID SteamGameId=$APPID wine "$(z "$RUN/workshop.exe")" "$what" "$@" 2>>"$LOGS/workshop.log" | tr -d '\r' | grep '^@' || code=$?
     [ "$what" = needs ] && exit 0      # a mod that needs nothing has nothing to say
@@ -168,6 +179,10 @@ case "${1:-}" in
     start_steam window "steam://install/$APPID" ;;
   close)   wine taskkill /f /im Bannerlord.BLSE.Standalone.exe /im Bannerlord.exe >/dev/null 2>&1 || true ;;   # one call: a second one would start while the first one's end stops the server, and hang
   stop)    game_running && exit 10; quit_steam ;;
+  rest)    # stop, but only when Steam has nothing left to do
+    game_running && exit 10; downloading && exit 17
+    flags=$(from_manifest StateFlags); [ $(( ${flags:-4} & ~22 )) = 0 ] || exit 17
+    quit_steam ;;
   status)
     steam_running && echo "steam=$(mode)" || echo "steam=off"
     signed_in && echo "account=yes" || echo "account=no"

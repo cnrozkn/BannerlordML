@@ -106,6 +106,9 @@ public struct GameSettings: Codable, Equatable, Sendable {
         try put(["Language=\(Self.languages[language] ?? "English")", "BattleSize=\(battleSize)"], paths.gameConfig)
     }
 
+    /// The game notes 0 when it reaches the menu and 1 when somebody quits it. After a crash or a forced end the 0 stays.
+    public static func gameQuitNormally(_ paths: Paths) -> Bool { ConfigFile(paths.engineConfig, separator: " = ")?["safely_exited"].flatMap { Int($0) } == 1 }
+
     /// The game's own cheat keys. Not part of the presets, so switching it does not count as tuning.
     public static func cheats(_ paths: Paths) -> Bool? { ConfigFile(paths.engineConfig, separator: " = ").map { $0["cheat_mode"].flatMap { Int($0) } ?? 0 != 0 } }
     public static func setCheats(_ on: Bool, _ paths: Paths) throws { if var f = ConfigFile(paths.engineConfig, separator: " = ") { f["cheat_mode"] = on ? "1" : "0"; try f.save() } }

@@ -508,3 +508,6 @@
 "Steam updates Bannerlord on its own, and a new version can break mods and campaigns. With this on, an update waits until you ask for it." = "Steam aktualisiert Bannerlord von selbst, und eine neue Version kann Mods und Kampagnen stören. Damit wartet ein Update, bis du es willst.";
 "The update does not start" = "Das Update startet nicht";
 "Update now" = "Jetzt aktualisieren";
+"Not arrived: %@" = "Nicht angekommen: %@";
+"Steam stopped downloading. Check your connection and free space, then add it again." = "Steam hat den Download abgebrochen. Prüfe deine Verbindung und den freien Speicherplatz und füge ihn dann noch einmal hinzu.";
+"Steam is offline. Check your connection, or sign in again in its window." = "Steam ist offline. Prüfe deine Verbindung oder melde dich in seinem Fenster neu an.";
