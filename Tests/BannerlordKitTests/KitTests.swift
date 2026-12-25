@@ -824,3 +824,39 @@ import Testing
         let e = Engine(paths: s.paths, script: s.root), lib = Library.scan(s.paths); #expect(e.environment(library: lib, stats: .off, runtime: .own, texts: URL(fileURLWithPath: "/a b/c"))["EXTRA_TEXTS"] == #"Z:\a b\c"#); #expect(e.environment(library: lib, stats: .off)["EXTRA_TEXTS"] == nil)
     }
 }
+
+@Suite struct HoldingTheFrameRate {
+    @Test func onlyWholeStepsOfTheDisplay() {
+        func p(_ cap: Int, _ rate: Int) -> Int? { GameSettings.pace(cap: cap, refreshRate: rate) }
+        #expect([p(60, 60), p(30, 60), p(120, 60), p(60, 120), p(30, 120), p(120, 120), p(60, 144), p(30, 144), p(60, 75)] == [60, 30, 60, 60, 30, 120, 72, 29, 75])
+        #expect(p(90, 120) == nil); #expect(p(50, 60) == 60); #expect(p(40, 60) == nil); #expect(p(0, 60) == nil); #expect(p(60, 0) == nil)
+    }
+    /// The whole way through engine.sh, with a stand-in for Wine that notes what the game would see.
+    @Test(.timeLimit(.minutes(1))) func theGamesOwnLimitComesBack() async throws {
+        let s = Sandbox(), fm = FileManager.default, wine = s.paths.runtime.appending(path: "bin/wine"), seen = s.root.appending(path: "seen"), log = s.paths.steam.appending(path: "logs/connection_log.txt")
+        func put(_ text: String, _ url: URL) throws { try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true); try text.write(to: url, atomically: true, encoding: .utf8) }
+        func start(pace: Int?, inTheGame: String = "") async throws -> String {
+            try put("""
+            #!/bin/zsh
+            case "$*" in
+              *steam.exe*) print '[2] [Logged On, 4, 3] ok' >> '\(log.path)' ;;
+              *Bannerlord.exe*/singleplayer*) { grep max_framerate '\(s.paths.engineConfig.path)' | tr -d '\r'; print -r -- "$DXMT_CONFIG" } > '\(seen.path)'; \(inTheGame) ;;
+            esac
+            """, wine); try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: wine.path); try? fm.removeItem(at: seen); try put("[1] [Logged Off, 0, 0]\n", log)
+            let e = Engine(paths: s.paths, script: URL(filePath: #filePath).appending(path: "../../../Resources/engine.sh").standardizedFileURL), lib = Library.scan(s.paths)
+            let run = try e.launch(plan: LoadPlan.make(library: lib, enabled: []), library: lib, withMods: false, stats: .off, keepSteam: true, pace: pace); while run.isRunning { try await Task.sleep(for: .milliseconds(50)) }
+            #expect(run.terminationStatus == 0); return (try? String(contentsOf: seen, encoding: .utf8)) ?? "not started"
+        }
+        for f in [s.paths.steam.appending(path: "steam.exe"), s.paths.gameBin.appending(path: "Bannerlord.exe")] { try put("", f) }
+        try put("\"AppState\"\n{\n\t\"StateFlags\"\t\t\"4\"\n}\n", s.paths.manifest); let config = "resolution_scale = 85.0000\r\nmax_framerate = 60\r\nsafely_exited = 1\r\n"; try put(config, s.paths.engineConfig); try put("BattleSize=2", s.paths.gameConfig)
+        func cap() throws -> Int? { GameSettings.read(s.paths)?.frameCap }
+
+        #expect(try await start(pace: 60) == "max_framerate = 240\nd3d11.preferredMaxFrameRate=60;\n"); #expect(try cap() == 60); #expect(try String(contentsOf: s.paths.engineConfig, encoding: .utf8).contains("max_framerate = 60\r\n"))
+        #expect(try await start(pace: nil) == "max_framerate = 60\n\n")
+        // changed in the game's own menu
+        #expect(try await start(pace: 60, inTheGame: "perl -i -pe 's/^max_framerate = 240/max_framerate = 30/' '\(s.paths.engineConfig.path)'").hasPrefix("max_framerate = 240")); #expect(try cap() == 30)
+        // the Mac went off while playing: the next start and this app still know the real one
+        try put("max_framerate = 240\r\n", s.paths.engineConfig); try put("60\n", s.paths.home.appending(path: "run/frame-limit")); #expect(try cap() == 60)
+        #expect(try await start(pace: 60).hasPrefix("max_framerate = 240")); #expect(try cap() == 60); #expect(!fm.fileExists(atPath: s.paths.home.appending(path: "run/frame-limit").path))
+    }
+}

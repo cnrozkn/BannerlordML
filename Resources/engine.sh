@@ -48,6 +48,22 @@ set_config() {  # keeps the CRLF line endings the game writes
   else printf '%s = %s\r\n' "$1" "$2" >> "$CFG"; fi
 }
 
+# The game keeps to its frame limit by turning in circles until it is time for the next frame. That takes more power than drawing as
+# many frames as it can: 7.9 W for 60 frames a second on an M4, instead of 4.2. So macOS holds the frame rate (FRAME_PACE, through
+# DXMT), and the game gets a limit it never reaches. Its own number is kept here and comes back afterwards, unless somebody changed it
+# in the game.
+LIFTED=240
+get_config() { [ -f "$CFG" ] && tr -d '\r' < "$CFG" | sed -n "s/^$1 = //p" | head -1; }
+lift_limit() {
+  local n; n=$(get_config max_framerate) || true; [[ "${FRAME_PACE:-}" == <1-> && "$n" == <1-> ]] || return 0
+  print -r -- "$n" > "$RUN/frame-limit"; set_config max_framerate $LIFTED; export DXMT_CONFIG="d3d11.preferredMaxFrameRate=$FRAME_PACE;"
+}
+return_limit() {
+  local n; n=$(cat "$RUN/frame-limit" 2>/dev/null) || return 0
+  if [[ "$n" == <1-> && "$(get_config max_framerate || true)" = $LIFTED ]]; then set_config max_framerate "$n"; fi
+  rm -f "$RUN/frame-limit"
+}
+
 mono_safe_prefabs() {  # Steam may restore this file when the mod updates, so it is checked at every launch
   local x="${UIEXTENDER_XML:-}"
   [ -n "$x" ] && [ -f "$x" ] || return 0
@@ -187,6 +203,7 @@ case "${1:-}" in
     set_config safely_exited 1                       # or a half-finished quit asks about safe mode
     set_config enable_dynamic_resolution_scale 0     # DXMT never finishes its GPU timers: Load Game hangs
     set_config keep_shader_cache_on_module_change 1  # or every mod change stops at a message box
+    return_limit; lift_limit
     game_mode on; trap 'game_mode auto' EXIT; trap 'exit 130' INT TERM
     echo "@game-start"
     print -r -- $$ > "$RUN/session"
@@ -196,7 +213,7 @@ case "${1:-}" in
       if [ $code = 90 ]; then own=""; rm -f "$RUN/BannerlordML.Start.stamp"; fi      # it did not even start
     fi
     if [ -z "$own" ]; then echo "@runtime mono"; code=0; run_game "$BIN_WIN\\$exe" "$@" || code=$?; fi
-    game_mode auto; trap - EXIT; echo "@exit $code"; echo "@game-end"; bring_back videos      # the browser stays away as long as this Steam runs
+    return_limit; game_mode auto; trap - EXIT; echo "@exit $code"; echo "@game-end"; bring_back videos      # the browser stays away as long as this Steam runs
     # Steam gets time to upload the saves, then stops: it would sit in memory and on the battery for nothing.
     if [ "${KEEP_STEAM:-0}" != 1 ]; then
       # Mod updates may still be coming in. Another start, or somebody opening Steam's window, takes over from here.

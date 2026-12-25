@@ -86,10 +86,24 @@ public struct GameSettings: Codable, Equatable, Sendable {
     /// Not a matter of taste on a Mac: SMAA x2 shakes, dynamic resolution hangs, motion blur hides low frame rates badly.
     static let fixed = [("antialiasing_technique", "2"), ("enable_dynamic_resolution_scale", "0"), ("postfx_motion_blur", "0")]
 
+    /// While the game runs, engine.sh lifts the game's own limit to this and keeps the real one in a file.
+    static let liftedCap = 240
+    static func realCap(_ paths: Paths) -> Int? { (try? String(contentsOf: paths.home.appending(path: "run/frame-limit"), encoding: .utf8)).flatMap { Int($0.trimmingCharacters(in: .whitespacesAndNewlines)) } }
+
+    /// The frame rate macOS should hold for this limit, or nil when the game has to do it. The game waits for the next frame by turning
+    /// in circles, which takes as much power as drawing without a limit; macOS lets the processor sleep. It can only show whole steps of
+    /// the display, so a limit that is far from one stays with the game.
+    public static func pace(cap: Int, refreshRate: Int) -> Int? {
+        guard cap > 0, refreshRate > 0 else { return nil }; if cap >= refreshRate { return refreshRate }
+        let steps = (Double(refreshRate) / Double(cap)).rounded(), rate = Double(refreshRate) / steps
+        return rate >= Double(cap) * 0.95 && rate <= Double(cap) * 1.25 ? Int(rate.rounded(.up)) : nil
+    }
+
     public static func read(_ paths: Paths) -> GameSettings? {
         guard let engine = ConfigFile(paths.engineConfig, separator: " = "), let game = ConfigFile(paths.gameConfig, separator: "=") else { return nil }
         func n(_ key: String, _ fallback: Int) -> Int { engine[key].flatMap { Double($0) }.map { Int($0) } ?? fallback }
-        return GameSettings(resolutionScale: n("resolution_scale", 100), frameCap: n("max_framerate", 60), battleSize: game["BattleSize"].flatMap { Int($0) } ?? 2, foliage: n("foliage_quality", 2),
+        let cap = n("max_framerate", 60)
+        return GameSettings(resolutionScale: n("resolution_scale", 100), frameCap: cap == liftedCap ? realCap(paths) ?? cap : cap, battleSize: game["BattleSize"].flatMap { Int($0) } ?? 2, foliage: n("foliage_quality", 2),
                             shadows: n("shadowmap_resolution", 1), characters: n("character_detail", 2), environment: n("environment_detail", 2), textures: n("texture_quality", 1), textureBudget: n("texture_budget", 3), ambientOcclusion: n("occlusion_technique", 1) != 0)
     }
 

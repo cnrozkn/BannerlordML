@@ -25,7 +25,7 @@ public static class Start {
             harmony = Type.GetType("HarmonyLib.Harmony, 0Harmony");
             Before(typeof(Assembly).GetMethod("LoadFrom", new[] { typeof(string) }), "BeforeLoad");
         }
-        if (harmony != null) MoreTexts(Environment.GetEnvironmentVariable("EXTRA_TEXTS"));
+        if (harmony != null) { MoreTexts(Environment.GetEnvironmentVariable("EXTRA_TEXTS")); SlowBehind(); }
         LookLikeFramework();
         Watch();
         string[] rest = new string[args.Length - 1]; Array.Copy(args, 1, rest, 0, rest.Length);
@@ -51,6 +51,22 @@ public static class Start {
     public static void BeforeTexts(ref string[] __0) {
         if (__0 == null) return;
         var all = new string[__0.Length + 1]; all[0] = texts; Array.Copy(__0, 0, all, 1, __0.Length); __0 = all;
+    }
+
+    // Nobody sees the game while another program is in front, or not all of it. It then draws 30 frames a second, which takes much less
+    // power. More would be saved with fewer, but a battle that goes on needs its steps.
+    static volatile bool behind;
+    static readonly Stopwatch clock = Stopwatch.StartNew();
+    static long lastTick;
+    static void SlowBehind() {
+        try {
+            MethodInfo tick = Assembly.LoadFrom(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TaleWorlds.DotNet.dll")).GetType("TaleWorlds.DotNet.Managed").GetMethod("ApplicationTick", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+            Before(tick, "BeforeTick");
+        } catch (Exception e) { Console.Error.WriteLine("@no-pause " + e.Message); }
+    }
+    public static void BeforeTick() {
+        if (behind) { long wait = 33 - (clock.ElapsedMilliseconds - lastTick); if (wait > 0 && wait <= 33) Thread.Sleep((int)wait); }
+        lastTick = clock.ElapsedMilliseconds;
     }
 
     // On ".NET 6" the game loads whatever a module refers to from its own folder, where the Steam edition does not have it: "Cannot load".
@@ -101,8 +117,9 @@ public static class Start {
         AppDomain.CurrentDomain.UnhandledException += (s, e) => { Report(e.ExceptionObject as Exception, null); TerminateProcess(GetCurrentProcess(), 1); };
         var thread = new Thread(() => {
             while (true) {
-                Thread.Sleep(400);
-                IntPtr box = FindWindow(null, "*_*"); uint process, owner; if (box == IntPtr.Zero) continue;
+                Thread.Sleep(400); uint process, owner;
+                GetWindowThreadProcessId(GetForegroundWindow(), out process); behind = process != GetCurrentProcessId();
+                IntPtr box = FindWindow(null, "*_*"); if (box == IntPtr.Zero) continue;
                 owner = GetWindowThreadProcessId(box, out process); if (process != GetCurrentProcessId()) continue;
                 string code = Code(process); Report(code == null || code.EndsWith("E0434352", StringComparison.OrdinalIgnoreCase) ? Last(owner) : null, code);
                 TerminateProcess(GetCurrentProcess(), 1);
@@ -155,6 +172,7 @@ public static class Start {
     }
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "FindWindowW")] static extern IntPtr FindWindow(string kind, string title);
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
     [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
     [DllImport("kernel32.dll")] static extern uint GetCurrentProcessId();

@@ -495,7 +495,8 @@ final class AppModel {
         let stats: Engine.FrameStats = showStats ? .shown : measure && Self.canMeasureQuietly ? .quiet : .off
         a.mods = plan.order.compactMap { id in library.mods.first { $0.id == id } }; if a.second == nil { a.runtime = runtime(for: a.mods) }
         do {
-            process = try engine.launch(plan: plan, library: library, withMods: !a.mods.isEmpty, save: a.save, stats: stats, keepSteam: keepSteam, skipIntro: skipIntro, runtime: a.runtime, texts: a.runtime == .own && !a.mods.isEmpty ? translator.export(a.mods, library) : nil)
+            process = try engine.launch(plan: plan, library: library, withMods: !a.mods.isEmpty, save: a.save, stats: stats, keepSteam: keepSteam, skipIntro: skipIntro, runtime: a.runtime, texts: a.runtime == .own && !a.mods.isEmpty ? translator.export(a.mods, library) : nil,
+                                        pace: GameSettings.pace(cap: GameSettings.read(paths)?.frameCap ?? 60, refreshRate: NSScreen.screens.first?.maximumFramesPerSecond ?? 60))
             crash = nil; sawGame = false; loaded = false; sawMenu = false; started = Date(); phase = .starting(nil); attempt = a; return true
         } catch { notice = Notice(title: L("The game did not start"), text: error.localizedDescription, fix: .report); return false }
     }
