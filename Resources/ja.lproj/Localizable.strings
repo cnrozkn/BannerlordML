@@ -524,3 +524,18 @@
 "The game crashed at startup this way with the mods that are on. They get the standard engine until one of them is updated." = "有効なMODでは、この方法だと起動時にゲームがクラッシュしました。いずれかが更新されるまで標準エンジンを使います。";
 "Runs the game on the .NET it brings along: it loads faster and needs less memory. If it crashes at startup that way, the app takes the standard engine by itself." = "ゲームに付属する.NETで動かします。読み込みが速く、メモリも少なくて済みます。起動時にクラッシュした場合は自動で標準エンジンに切り替わります。";
 "Not available: files for it are missing in the game or in Harmony." = "利用できません。ゲームまたはHarmonyに必要なファイルがありません。";
+
+/* Translating mods */
+"Translated by your Mac: %lld texts" = "Macが翻訳したテキスト：%lld";
+"macOS cannot translate into this language." = "macOSはこの言語に翻訳できません。";
+"macOS does not have the language yet. You can also add it in System Settings, under Language & Region, Translation Languages." = "macOSにこの言語がまだありません。システム設定の「言語と地域」にある「翻訳言語」からも追加できます。";
+"Mods without %1$@: %2$lld" = "%1$@に対応していないMOD：%2$lld";
+"Your Mac can translate them, without the internet and for free. Neither the mods nor your saves are changed. Texts: %lld" = "インターネットなしで、無料でMacが翻訳できます。MODもセーブデータも変更されません。テキスト：%lld";
+"Translate" = "翻訳する";
+"Translating your mods into %@" = "MODを翻訳しています：%@";
+"Texts done: %1$lld of %2$lld. You can play in the meantime; it goes on afterwards." = "完了したテキスト：%1$lld / %2$lld。その間もプレイできます。終わると続きから再開します。";
+"macOS needs the language first" = "先にmacOSにこの言語が必要です";
+"Allow the download in the window that opens." = "開いたウィンドウでダウンロードを許可してください。";
+"The mods could not be translated" = "MODを翻訳できませんでした";
+"Translate mods" = "MODを翻訳";
+"For mods that do not speak the game's language, %@. macOS does it on this Mac, and new mods follow by themselves. Needs the fast engine." = "ゲームの言語（%@）に対応していないMOD用です。このMac上でmacOSが翻訳し、新しいMODも自動で翻訳されます。高速エンジンが必要です。";

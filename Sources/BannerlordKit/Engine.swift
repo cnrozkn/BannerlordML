@@ -23,10 +23,11 @@ public struct Engine: Sendable {
     }
     public var canContinue: Bool { FileManager.default.fileExists(atPath: paths.blse.path) }
 
-    public func environment(library: Library, stats: FrameStats, keepSteam: Bool = false, skipIntro: Bool = true, runtime: Runtime = .mono) -> [String: String] {
+    public func environment(library: Library, stats: FrameStats, keepSteam: Bool = false, skipIntro: Bool = true, runtime: Runtime = .mono, texts: URL? = nil) -> [String: String] {
         var env = ProcessInfo.processInfo.environment
         env["APP_HOME"] = paths.home.path; env["OWN_RUNTIME"] = runtime == .own ? "1" : "0"
-        for key in ["HARMONY_BIN", "HARMONY_CORE"] { env.removeValue(forKey: key) }
+        for key in ["HARMONY_BIN", "HARMONY_CORE", "EXTRA_TEXTS"] { env.removeValue(forKey: key) }
+        if let texts { env["EXTRA_TEXTS"] = "Z:" + texts.path.replacingOccurrences(of: "/", with: "\\") }      // Z: is this Mac
         if let harmony = library.mods.first(where: { $0.id == "Bannerlord.Harmony" }) {
             env["HARMONY_BIN"] = paths.windowsPath(harmony.folder.appending(path: "bin/Win64_Shipping_Client"))
             if let core = Self.coreBuild(of: harmony) { env["HARMONY_CORE"] = paths.windowsPath(core) }
@@ -40,8 +41,8 @@ public struct Engine: Sendable {
     }
 
     /// Starts the game. Output goes to a file, not a pipe, so the game outlives this app.
-    public func launch(plan: LoadPlan, library: Library, withMods: Bool, save: SaveFile? = nil, stats: FrameStats, keepSteam: Bool = false, skipIntro: Bool = true, runtime: Runtime = .mono) throws -> Process {
-        try start(arguments(plan: plan, withMods: withMods, save: save), environment: environment(library: library, stats: stats, keepSteam: keepSteam, skipIntro: skipIntro, runtime: runtime))
+    public func launch(plan: LoadPlan, library: Library, withMods: Bool, save: SaveFile? = nil, stats: FrameStats, keepSteam: Bool = false, skipIntro: Bool = true, runtime: Runtime = .mono, texts: URL? = nil) throws -> Process {
+        try start(arguments(plan: plan, withMods: withMods, save: save), environment: environment(library: library, stats: stats, keepSteam: keepSteam, skipIntro: skipIntro, runtime: runtime, texts: texts))
     }
 
     /// Opens Steam's window.

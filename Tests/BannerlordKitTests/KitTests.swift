@@ -740,3 +740,79 @@ import Testing
     }
 }
 
+
+@Suite struct TranslatingMods {
+    let turkish = GameLanguage(id: "Türkçe", code: "tr")
+    /// A .NET program with nothing in it but these text constants.
+    func program(_ texts: [String]) -> Data {
+        func le(_ v: Int, _ n: Int) -> [UInt8] { (0..<n).map { UInt8(v >> (8 * $0) & 255) } }
+        var us: [UInt8] = [0]; for t in texts { let u = t.utf16.flatMap { [UInt8($0 & 255), UInt8($0 >> 8)] }, n = u.count + 1; us += (n < 128 ? [UInt8(n)] : [UInt8(0x80 | n >> 8), UInt8(n & 255)]) + u + [0] }
+        let version = Array("v4.0.30319".utf8) + [0, 0], name = Array("#US".utf8) + [0], head = 16 + version.count + 4 + 8 + name.count
+        let meta = le(0x424A5342, 4) + le(1, 2) + le(1, 2) + le(0, 4) + le(version.count, 4) + version + le(0, 2) + le(1, 2) + le(head, 4) + le(us.count, 4) + name + us
+        var f = [UInt8](repeating: 0, count: 0x200); func put(_ b: [UInt8], _ at: Int) { f.replaceSubrange(at..<(at + b.count), with: b) }
+        put([0x4D, 0x5A], 0); put(le(0x80, 4), 0x3C); put([0x50, 0x45, 0, 0], 0x80); put(le(1, 2), 0x86); put(le(240, 2), 0x94); put(le(0x20B, 2), 0x98); put(le(0x2000, 4), 0x98 + 224)      // 64 bit, one section, where the .NET part starts
+        put(Array(".text".utf8), 0x188); put(le(72 + meta.count, 4), 0x190); put(le(0x2000, 4), 0x194); put(le(72 + meta.count, 4), 0x198); put(le(0x200, 4), 0x19C)
+        var cli = [UInt8](repeating: 0, count: 72); cli.replaceSubrange(8..<12, with: le(0x2048, 4)); return Data(f + cli + meta)
+    }
+    func translate(_ texts: [String: String], official: [String: String] = [:], names: [String] = [], back: @escaping ([String]) -> [String?] = { $0 }, ask: @escaping (Interpreter.Phrase) -> String?) async throws -> (texts: [String: String], skipped: [String]) {
+        try await Interpreter(turkish, official: official, names: names).translate(texts, ask: { $0.map(ask) }, back: { back($0) })
+    }
+
+    @Test func readsTextConstants() {
+        let long = "{=long}" + String(repeating: "Ağaç ", count: 40); #expect(ModTexts.userStrings(in: program(["{=a}Attack", "plain", long])) == ["{=a}Attack", "plain", long])
+        #expect(ModTexts.userStrings(in: Data("MZ".utf8)) == []); #expect(ModTexts.userStrings(in: Data()) == []); for cut in stride(from: 1, to: 700, by: 7) { _ = ModTexts.userStrings(in: program(["{=a}Attack", long]).prefix(cut)) }      // half a file is no reason to crash
+    }
+    @Test func findsWhatNobodyHasTranslated() throws {
+        let s = Sandbox(), a = s.module("Alpha", in: s.paths.workshop), native = s.paths.modules.appending(path: "Native/ModuleData/Languages"), fm = FileManager.default
+        func put(_ t: String, _ u: URL, _ e: String.Encoding = .utf8) throws { try fm.createDirectory(at: u.deletingLastPathComponent(), withIntermediateDirectories: true); try t.data(using: e)!.write(to: u) }
+        func strings(_ l: [String: String]) -> String { "\u{FEFF}<?xml version=\"1.0\" encoding=\"utf-16\"?><base type=\"string\"><strings>" + l.map { "<string id=\"\($0.key)\" text=\"\($0.value)\"/>" }.joined() + "</strings></base>" }      // the game's own files claim UTF-16 and are UTF-8
+        try put("\u{FEFF}<LanguageData id=\"Türkçe\" supported_iso=\"tr,tur,tr-tr\"><LanguageFile xml_path=\"TR/std.xml\"/></LanguageData>", native.appending(path: "TR/language_data.xml"), .utf16LittleEndian)
+        try put(strings(["n1": "Garnizon", "n2": "{X} kişi"]), native.appending(path: "TR/std.xml")); try put(strings(["n1": "Garrison", "n2": "{X} men"]), native.appending(path: "std.xml"))
+        try put("\u{FEFF}Language=Türkçe\nVoiceLanguage=English", s.paths.gameConfig); #expect(GameLanguage.current(s.paths) == turkish)
+        try put("<Items><Item id=\"x\" name=\"{=i1}Seasoned Wolf\" text=\"{=i2}A &amp; B\"/><Note>{=i3}In between</Note></Items>", a.appending(path: "ModuleData/items.xml"))
+        try put("<LanguageData id=\"Türkçe\"><LanguageFile xml_path=\"TR/a.xml\"/></LanguageData>", a.appending(path: "ModuleData/Languages/TR/language_data.xml")); try put(strings(["d2": "Var"]), a.appending(path: "ModuleData/Languages/TR/a.xml"))
+        try program(["{=d1}Attack", "{=d2}Known", "{=n1}Garrison", "{=!}Never", "{=d3}123", "no id"]).write(to: a.appending(path: "bin/Win64_Shipping_Client/Alpha.dll")); try program(["{=h}Theirs"]).write(to: a.appending(path: "bin/Win64_Shipping_Client/0Harmony.dll"))
+        let lib = Library.scan(s.paths), w = TranslationWork.find(lib.mods, official: lib.official, turkish)
+        #expect(w.missing == ["d1": "Attack", "i2": "A & B", "i3": "In between"]); #expect(w.origin["d1"] == "Alpha"); #expect(w.official == ["garrison": "Garnizon"])
+        try put("Language=English\r\n", s.paths.gameConfig); #expect(GameLanguage.current(s.paths) == nil); #expect(GameLanguage.code(iso: "zh-HANT,zh-tw,zh-hk") == "zh-Hant"); #expect(GameLanguage.code(iso: "zh-HANS,zh,zho,chi,zh-cn") == "zh-Hans"); #expect(GameLanguage.code(iso: "ko-kr,ko,kor") == "ko")
+    }
+    @Test func bracesComeBackWholeOrNotAtAll() async throws {
+        let text = ["a": "{HERO} was healed {AMOUNT} HP from killing {VICTIM}."]
+        #expect(try await translate(text) { $0.text.replacingOccurrences(of: "was healed", with: "iyileşti") }.texts["a"] == "{HERO} iyileşti {AMOUNT} HP from killing {VICTIM}.")
+        var asked: [String] = []; let second = try await translate(text) { asked.append($0.text); return $0.braces ? "{KAHRAMAN} iyileşti {AMOUNT} {VICTIM}" : "⟦0⟧ ⟦2⟧ için ⟦1⟧ iyileşti." }
+        #expect(second.texts["a"] == "{HERO} {VICTIM} için {AMOUNT} iyileşti."); #expect(asked == ["{HERO} was healed {AMOUNT} HP from killing {VICTIM}.", "⟦0⟧ was healed ⟦1⟧ HP from killing ⟦2⟧."])
+        for bad in ["⟦0⟧ ⟦1⟧ iyileşti", "⟦0⟧ ⟦0⟧ ⟦1⟧ ⟦2⟧ iyileşti", "⟦0⟧ ⟦1⟧ ⟦2⟧ ⟦3⟧ iyileşti", "", "- ⟦0⟧ ⟦1⟧ ⟦2⟧"] { let r = try await translate(text) { $0.braces ? "{HERO} iyileşti" : bad }; #expect(r.texts.isEmpty); #expect(r.skipped == ["a"]) }
+        #expect(try await translate(["b": "{ONLY_A_NAME}", "c": "12 / {X}"]) { _ in nil }.texts == ["b": "{ONLY_A_NAME}", "c": "12 / {X}"])      // nothing to ask about
+    }
+    @Test func choicesAndLinesAreTranslatedOneByOne() async throws {
+        var asked: Set<String> = []; let r = try await translate(["a": "Your men follow {?PLAYER.GENDER}her{?}him{\\?} gladly today.\n \nThey march in the morning.{newline}  And rest at night. "]) { asked.insert($0.text); return "«" + $0.text + "»" }
+        #expect(asked == ["Your men follow her gladly today.", "Your men follow him gladly today.", "They march in the morning.", "And rest at night."])
+        let rest = "\n \n«They march in the morning.»{newline}  «And rest at night.» "; #expect(r.texts["a"] == "{?PLAYER.GENDER}«Your men follow her gladly today.»\(rest){?}«Your men follow him gladly today.»\(rest){\\?}")
+        #expect(try await translate(["a": "{?A}one{?}two{\\?} and {?B}three{?}four{\\?} of them"]) { $0.text }.skipped == ["a"])
+        #expect(try await translate(["a": "The quick brown horse{@Plural}horses{\\@}"]) { $0.text }.texts["a"] == "The quick brown horse")
+    }
+    @Test func usesTheWordsOfTheGame() async throws {
+        var asked: [String] = []; _ = try await translate(["a": "Your party guards the Party camp", "b": "Garrison your troops in the garrison now", "c": "Welcome to Improved Garrisons, my lord"], names: ["Improved Garrisons"]) { asked.append($0.text); return $0.text }
+        #expect(asked == ["Garrison your askerler in the garnizon now", "Welcome to Improved Garrisons, my lord", "Your birlik guards the Birlik camp"])
+        let r = try await translate(["a": "Cancel", "b": "CANCEL:", "c": "cancel"], official: ["cancel": "İptal"]) { _ in nil }; #expect(r.texts == ["a": "İptal", "b": "İPTAL:", "c": "iptal"])
+    }
+    @Test func turkishEndingsAreLeftToTheGame() async throws {
+        func t(_ s: String) async throws -> String? { try await translate(["a": "Something long enough here"]) { _ in s }.texts["a"] }
+        for (a, b) in [("{X}'dan geldi", "{X}'{.den} geldi"), ("{X}'nın atı", "{X}'{.nin} atı"), ("{X}'ye git", "{X}'{.e} git"), ("{X}'teki ev", "{X}'{.de}ki ev"), ("{X}'i gör", "{X}'{.i} gör"), ("{X} için", "{X} için")] { #expect(Interpreter.turkishEndings(a) == b) }
+        #expect(Interpreter.turkishEndings("Muhafız birlikiniz birlikte") == "Muhafız birliğiniz birlikte"); #expect(try await t("bir şey.") == "Bir şey")      // starts and ends like the English
+    }
+    @Test func shortTextsMustSurviveTheWayBack() async throws {
+        let r = try await translate(["a": "granduncle", "b": "Delete template", "c": "niece-in-law", "d": "I will leave it at that"], back: { $0.map { ["büyükanne": "grandmother", "Şablonu sil": "Delete the template", "yeğen-in-law": "niece-in-law"][$0] } }) {
+            ["granduncle": "büyükanne", "Delete template": "Şablonu sil", "niece-in-law": "yeğen-in-law"][$0.text] ?? "Bunu böyle bırakıyorum"
+        }
+        #expect(r.texts == ["b": "Şablonu sil", "d": "Bunu böyle bırakıyorum"]); #expect(r.skipped == ["a", "c"])
+    }
+    @Test func theGameGetsThemLikeAMod() throws {
+        let s = Sandbox(); var t = Translations(); t.texts = ["a": .init(english: "Say \"hi\" & go", text: "\"Selam\" de & git\nçabuk"), "old": .init(english: "Before", text: "Önce")]; t.skipped = ["s": "Hm"]
+        #expect(t.has("a", "Say \"hi\" & go")); #expect(!t.has("a", "Say hello")); #expect(t.has("s", "Hm"))      // changed by an update of the mod: once more
+        try t.save(turkish, s.paths); #expect(Translations.load(turkish, s.paths) == t)
+        let folder = try #require(try t.export(["a": "Say \"hi\" & go", "old": "After"], turkish, s.paths)); #expect(TextFiles.strings(in: folder, language: "Türkçe") == ["a": "\"Selam\" de & git\nçabuk"])
+        #expect(try t.export(["old": "After"], turkish, s.paths) == nil); #expect(!FileManager.default.fileExists(atPath: folder.path))
+        let e = Engine(paths: s.paths, script: s.root), lib = Library.scan(s.paths); #expect(e.environment(library: lib, stats: .off, runtime: .own, texts: URL(fileURLWithPath: "/a b/c"))["EXTRA_TEXTS"] == #"Z:\a b\c"#); #expect(e.environment(library: lib, stats: .off)["EXTRA_TEXTS"] == nil)
+    }
+}

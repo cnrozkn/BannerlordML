@@ -524,3 +524,18 @@
 "The game crashed at startup this way with the mods that are on. They get the standard engine until one of them is updated." = "启用当前这些模组时，游戏以这种方式启动会崩溃。在其中某个模组更新之前，将使用标准引擎。";
 "Runs the game on the .NET it brings along: it loads faster and needs less memory. If it crashes at startup that way, the app takes the standard engine by itself." = "使用游戏自带的 .NET 运行：加载更快，占用内存更少。如果这样启动时崩溃，应用会自动改用标准引擎。";
 "Not available: files for it are missing in the game or in Harmony." = "不可用：游戏或 Harmony 缺少所需的文件。";
+
+/* Translating mods */
+"Translated by your Mac: %lld texts" = "由你的 Mac 翻译：%lld 条文本";
+"macOS cannot translate into this language." = "macOS 无法翻译成这种语言。";
+"macOS does not have the language yet. You can also add it in System Settings, under Language & Region, Translation Languages." = "macOS 还没有这种语言。你也可以在“系统设置”的“语言与地区”中的“翻译语言”里添加。";
+"Mods without %1$@: %2$lld" = "没有%1$@的模组：%2$lld";
+"Your Mac can translate them, without the internet and for free. Neither the mods nor your saves are changed. Texts: %lld" = "你的 Mac 可以翻译它们，无需联网，完全免费。模组和存档都不会改变。文本：%lld";
+"Translate" = "翻译";
+"Translating your mods into %@" = "正在翻译模组：%@";
+"Texts done: %1$lld of %2$lld. You can play in the meantime; it goes on afterwards." = "已完成文本：%1$lld / %2$lld。你可以先玩游戏，之后会继续。";
+"macOS needs the language first" = "macOS 需要先有这种语言";
+"Allow the download in the window that opens." = "请在打开的窗口中允许下载。";
+"The mods could not be translated" = "无法翻译模组";
+"Translate mods" = "翻译模组";
+"For mods that do not speak the game's language, %@. macOS does it on this Mac, and new mods follow by themselves. Needs the fast engine." = "适用于不支持游戏语言（%@）的模组。由 macOS 在这台 Mac 上翻译，新模组也会自动翻译。需要快速引擎。";

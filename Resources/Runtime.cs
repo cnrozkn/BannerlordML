@@ -23,15 +23,34 @@ public static class Start {
         if (!string.IsNullOrEmpty(folder)) {
             foreach (string file in Directory.GetFiles(folder, "*.dll")) if (!Path.GetFileName(file).StartsWith("Bannerlord.")) Assembly.LoadFrom(file);
             harmony = Type.GetType("HarmonyLib.Harmony, 0Harmony");
-            Type patch = harmony.Assembly.GetType("HarmonyLib.HarmonyMethod");
-            object before = Activator.CreateInstance(patch, typeof(Start).GetMethod("BeforeLoad"));
-            object me = Activator.CreateInstance(harmony, "BannerlordML");
-            harmony.GetMethod("Patch").Invoke(me, new object[] { typeof(Assembly).GetMethod("LoadFrom", new[] { typeof(string) }), before, null, null, null });
+            Before(typeof(Assembly).GetMethod("LoadFrom", new[] { typeof(string) }), "BeforeLoad");
         }
+        if (harmony != null) MoreTexts(Environment.GetEnvironmentVariable("EXTRA_TEXTS"));
         LookLikeFramework();
         Watch();
         string[] rest = new string[args.Length - 1]; Array.Copy(args, 1, rest, 0, rest.Length);
         return AppDomain.CurrentDomain.ExecuteAssembly(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, args[0]), rest);
+    }
+
+    // Has one of our methods run before one of the game's.
+    static void Before(MethodInfo theirs, string ours) {
+        object prefix = Activator.CreateInstance(harmony.Assembly.GetType("HarmonyLib.HarmonyMethod"), typeof(Start).GetMethod(ours));
+        harmony.GetMethod("Patch").Invoke(Activator.CreateInstance(harmony, "BannerlordML"), new object[] { theirs, prefix, null, null, null });
+    }
+
+    // EXTRA_TEXTS: a folder with translations of mods, laid out like a mod. The game reads the languages of all modules in one go, and
+    // this one goes first, so what a mod says itself counts. It is no module: neither the module list nor a save knows of it.
+    static string texts;
+    static void MoreTexts(string folder) {
+        if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder)) return;
+        try {
+            Assembly a = Assembly.LoadFrom(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TaleWorlds.Localization.dll"));
+            texts = folder; Before(a.GetType("TaleWorlds.Localization.LocalizedTextManager").GetMethod("LoadLocalizationXmls"), "BeforeTexts");
+        } catch (Exception e) { Console.Error.WriteLine("@no-texts " + e.Message); }
+    }
+    public static void BeforeTexts(ref string[] __0) {
+        if (__0 == null) return;
+        var all = new string[__0.Length + 1]; all[0] = texts; Array.Copy(__0, 0, all, 1, __0.Length); __0 = all;
     }
 
     // On ".NET 6" the game loads whatever a module refers to from its own folder, where the Steam edition does not have it: "Cannot load".

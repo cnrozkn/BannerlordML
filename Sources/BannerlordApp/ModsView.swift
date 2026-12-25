@@ -14,6 +14,7 @@ struct ModsView: View {
         HStack(spacing: 0) {
             VStack(spacing: 0) {
                 header
+                TranslationCard()
                 if model.library.mods.allSatisfy(\.isLibrary) { empty }
                 else {
                     List(selection: $selection) {
@@ -122,6 +123,7 @@ struct ModDetails: View {
                         if case let .missing(id) = issue { Button(L("Search the Steam Workshop")) { model.find(.workshop, ModInfo.readable(id)) } }
                     }
                 }
+                if model.translator.isOn, model.usesFastEngine, let n = model.translator.done[mod.id] { Label(L("Translated by your Mac: %lld texts", n), systemImage: "character.bubble").foregroundStyle(Color.muted).fixedSize(horizontal: false, vertical: true) }
                 if model.history.holds(mod) { Label(model.steams(mod).map { L("You are using %1$@. Steam has %2$@.", mod.version, $0) } ?? L("Pinned"), systemImage: "pin.fill").foregroundStyle(Color.brass).fixedSize(horizontal: false, vertical: true) }
                 else if let old = model.history.earlier(than: mod) {
                     VStack(alignment: .leading, spacing: 9) {

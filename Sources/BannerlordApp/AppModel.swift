@@ -92,6 +92,7 @@ final class AppModel {
     private(set) var updatedFrom: String?
 
     let setup: SetupModel
+    let translator: Translator
     @ObservationIgnored private let engine: Engine
     @ObservationIgnored private var process: Process?
     @ObservationIgnored private var sawGame = false
@@ -107,11 +108,13 @@ final class AppModel {
         let script = Bundle.main.url(forResource: "engine", withExtension: "sh")
             ?? URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appending(path: "Resources/engine.sh")
         engine = Engine(paths: paths, script: script)
+        translator = Translator(paths)
         setup = SetupModel(paths: paths, engine: engine, script: script.deletingLastPathComponent().appending(path: "setup.sh"))
         store = ProfileStore.load(paths, defaultName: L("Main campaign")); links = NexusLink.load(paths)
         let screen = NSScreen.screens.first   // the one with the menu bar: the game opens there
         mac = .current(displayWidth: Int(screen?.frame.width ?? 1440), displayHeight: Int(screen?.frame.height ?? 900), refreshRate: screen?.maximumFramesPerSecond ?? 60)
         arrivals = (try? Data(contentsOf: arrivalsFile)).flatMap { try? JSONDecoder().decode([Arrival].self, from: $0) } ?? []; for a in arrivals { changing[a.item] = .add }
+        translator.isBusy = { [weak self] in self?.phase != .idle }
         reload()
         let p = paths, used = settings
         Task { let s = await Task.detached { Engine.isGameRunning() ? PlaySession.last(p) : PlaySession.current(p, settings: used) }.value; session = s }
@@ -153,12 +156,12 @@ final class AppModel {
         plan = LoadPlan.make(library: library, enabled: enabled)
         let known = UserDefaults.standard.string(forKey: "lastPlayedVersion"), now = library.gameVersion?.short
         updatedFrom = known != nil && now != nil && known != now ? known : nil
-        settleArrivals()
+        settleArrivals(); translator.look(active, library)
     }
     /// Enabled mods whose authors have not named the running version. Only interesting right after an update.
     var toWatch: [ModInfo] { updatedFrom == nil ? [] : library.gameVersion.map { LoadPlan.unconfirmed(active, game: $0) } ?? [] }
     private func changed() {
-        plan = LoadPlan.make(library: library, enabled: enabled)
+        plan = LoadPlan.make(library: library, enabled: enabled); translator.look(active, library)
         do { try store.save(paths) } catch { notice = Notice(title: L("Could not save the profile"), text: error.localizedDescription) }
     }
 
@@ -464,6 +467,7 @@ final class AppModel {
 
     private func runtime(for mods: [ModInfo]) -> Engine.Runtime { fastEngine && engine.canUseOwnRuntime(library, modded: !mods.isEmpty) && !detours.contains(Engine.fingerprint(mods, game: library.gameVersion)) ? .own : .mono }
     var canUseFastEngine: Bool { engine.canUseOwnRuntime(library, modded: !active.isEmpty) }
+    var usesFastEngine: Bool { runtime(for: active) == .own }
     /// The game crashed at startup on the fast engine with the mods that are on, so they get the standard one.
     var isDetoured: Bool { fastEngine && canUseFastEngine && runtime(for: active) == .mono }
     func forgetDetours() { detours = [] }
@@ -491,7 +495,7 @@ final class AppModel {
         let stats: Engine.FrameStats = showStats ? .shown : measure && Self.canMeasureQuietly ? .quiet : .off
         a.mods = plan.order.compactMap { id in library.mods.first { $0.id == id } }; if a.second == nil { a.runtime = runtime(for: a.mods) }
         do {
-            process = try engine.launch(plan: plan, library: library, withMods: !a.mods.isEmpty, save: a.save, stats: stats, keepSteam: keepSteam, skipIntro: skipIntro, runtime: a.runtime)
+            process = try engine.launch(plan: plan, library: library, withMods: !a.mods.isEmpty, save: a.save, stats: stats, keepSteam: keepSteam, skipIntro: skipIntro, runtime: a.runtime, texts: a.runtime == .own && !a.mods.isEmpty ? translator.export(a.mods, library) : nil)
             crash = nil; sawGame = false; loaded = false; sawMenu = false; started = Date(); phase = .starting(nil); attempt = a; return true
         } catch { notice = Notice(title: L("The game did not start"), text: error.localizedDescription, fix: .report); return false }
     }

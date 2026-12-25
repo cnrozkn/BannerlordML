@@ -524,3 +524,18 @@
 "The game crashed at startup this way with the mods that are on. They get the standard engine until one of them is updated." = "С включёнными модами игра так упала при запуске. Они будут работать на стандартном движке, пока один из них не обновится.";
 "Runs the game on the .NET it brings along: it loads faster and needs less memory. If it crashes at startup that way, the app takes the standard engine by itself." = "Запускает игру на .NET, который идёт вместе с ней: она быстрее загружается и занимает меньше памяти. Если так игра упадёт при запуске, приложение само перейдёт на стандартный движок.";
 "Not available: files for it are missing in the game or in Harmony." = "Недоступно: в игре или в Harmony не хватает нужных файлов.";
+
+/* Translating mods */
+"Translated by your Mac: %lld texts" = "Переведено вашим Mac, текстов: %lld";
+"macOS cannot translate into this language." = "macOS не умеет переводить на этот язык.";
+"macOS does not have the language yet. You can also add it in System Settings, under Language & Region, Translation Languages." = "В macOS пока нет этого языка. Его также можно добавить в Системных настройках, в разделе «Язык и регион», «Языки перевода».";
+"Mods without %1$@: %2$lld" = "Моды без перевода (%1$@): %2$lld";
+"Your Mac can translate them, without the internet and for free. Neither the mods nor your saves are changed. Texts: %lld" = "Ваш Mac может их перевести, без интернета и бесплатно. Ни моды, ни сохранения не меняются. Текстов: %lld";
+"Translate" = "Перевести";
+"Translating your mods into %@" = "Перевод модов: %@";
+"Texts done: %1$lld of %2$lld. You can play in the meantime; it goes on afterwards." = "Готово текстов: %1$lld из %2$lld. Пока можно играть, потом перевод продолжится.";
+"macOS needs the language first" = "macOS сначала нужен этот язык";
+"Allow the download in the window that opens." = "Разрешите загрузку в открывшемся окне.";
+"The mods could not be translated" = "Не удалось перевести моды";
+"Translate mods" = "Переводить моды";
+"For mods that do not speak the game's language, %@. macOS does it on this Mac, and new mods follow by themselves. Needs the fast engine." = "Для модов, которые не знают языка игры (%@). macOS переводит их на этом Mac, новые моды переводятся сами. Нужен быстрый движок.";

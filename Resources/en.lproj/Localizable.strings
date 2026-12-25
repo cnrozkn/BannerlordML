@@ -175,6 +175,8 @@
 "App language" = "App language";
 "Follows your Mac. You can choose another one for this app in System Settings." = "Follows your Mac. You can choose another one for this app in System Settings.";
 "Open System Settings" = "Open System Settings";
+"Translate mods" = "Translate mods";
+"For mods that do not speak the game's language, %@. macOS does it on this Mac, and new mods follow by themselves. Needs the fast engine." = "For mods that do not speak the game's language, %@. macOS does it on this Mac, and new mods follow by themselves. Needs the fast engine.";
 "Stay at this game version" = "Stay at this game version";
 "Steam updates Bannerlord on its own, and a new version can break mods and campaigns. With this on, an update waits until you ask for it." = "Steam updates Bannerlord on its own, and a new version can break mods and campaigns. With this on, an update waits until you ask for it.";
 "Keep Steam running after the game" = "Keep Steam running after the game";
@@ -357,6 +359,7 @@
 "Move to Trash" = "Move to Trash";
 "Loads at position %lld" = "Loads at position %lld";
 "Turn on %@" = "Turn on %@";
+"Translated by your Mac: %lld texts" = "Translated by your Mac: %lld texts";
 "You are using %1$@. Steam has %2$@." = "You are using %1$@. Steam has %2$@.";
 "Steam updated it since your last session. If it makes trouble, go back." = "Steam updated it since your last session. If it makes trouble, go back.";
 "Needs" = "Needs";
@@ -516,3 +519,15 @@
 "Bend" = "Bend";
 "Bar" = "Bar";
 "Quarters" = "Quarters";
+
+/* Translator */
+"macOS cannot translate into this language." = "macOS cannot translate into this language.";
+"macOS does not have the language yet. You can also add it in System Settings, under Language & Region, Translation Languages." = "macOS does not have the language yet. You can also add it in System Settings, under Language & Region, Translation Languages.";
+"Mods without %1$@: %2$lld" = "Mods without %1$@: %2$lld";
+"Your Mac can translate them, without the internet and for free. Neither the mods nor your saves are changed. Texts: %lld" = "Your Mac can translate them, without the internet and for free. Neither the mods nor your saves are changed. Texts: %lld";
+"Translate" = "Translate";
+"Translating your mods into %@" = "Translating your mods into %@";
+"Texts done: %1$lld of %2$lld. You can play in the meantime; it goes on afterwards." = "Texts done: %1$lld of %2$lld. You can play in the meantime; it goes on afterwards.";
+"macOS needs the language first" = "macOS needs the language first";
+"Allow the download in the window that opens." = "Allow the download in the window that opens.";
+"The mods could not be translated" = "The mods could not be translated";

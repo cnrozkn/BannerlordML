@@ -524,3 +524,18 @@
 "The game crashed at startup this way with the mods that are on. They get the standard engine until one of them is updated." = "Con le mod attive il gioco è andato in crash all’avvio in questo modo. Useranno il motore standard finché una di loro non viene aggiornata.";
 "Runs the game on the .NET it brings along: it loads faster and needs less memory. If it crashes at startup that way, the app takes the standard engine by itself." = "Esegue il gioco con il .NET che porta con sé: si carica più in fretta e usa meno memoria. Se così va in crash all’avvio, l’app passa da sola al motore standard.";
 "Not available: files for it are missing in the game or in Harmony." = "Non disponibile: nel gioco o in Harmony mancano i file necessari.";
+
+/* Translating mods */
+"Translated by your Mac: %lld texts" = "Tradotti dal tuo Mac: %lld testi";
+"macOS cannot translate into this language." = "macOS non può tradurre in questa lingua.";
+"macOS does not have the language yet. You can also add it in System Settings, under Language & Region, Translation Languages." = "macOS non ha ancora questa lingua. Puoi anche aggiungerla in Impostazioni di Sistema, sotto Lingua e zona, Lingue di traduzione.";
+"Mods without %1$@: %2$lld" = "Mod senza %1$@: %2$lld";
+"Your Mac can translate them, without the internet and for free. Neither the mods nor your saves are changed. Texts: %lld" = "Il tuo Mac può tradurle, senza internet e gratis. Né le mod né i salvataggi vengono modificati. Testi: %lld";
+"Translate" = "Traduci";
+"Translating your mods into %@" = "Traduzione delle mod in corso: %@";
+"Texts done: %1$lld of %2$lld. You can play in the meantime; it goes on afterwards." = "Testi pronti: %1$lld di %2$lld. Nel frattempo puoi giocare; poi riprende da solo.";
+"macOS needs the language first" = "macOS ha prima bisogno della lingua";
+"Allow the download in the window that opens." = "Consenti il download nella finestra che si apre.";
+"The mods could not be translated" = "Non è stato possibile tradurre le mod";
+"Translate mods" = "Traduci le mod";
+"For mods that do not speak the game's language, %@. macOS does it on this Mac, and new mods follow by themselves. Needs the fast engine." = "Per le mod che non conoscono la lingua del gioco (%@). macOS le traduce su questo Mac e le nuove mod seguono da sole. Richiede il motore veloce.";
