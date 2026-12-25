@@ -40,6 +40,7 @@ struct PerformanceView: View {
                     if model.isDetoured { Button(L("Try again")) { model.forgetDetours() } }
                     Toggle(L("Fast engine"), isOn: $model.fastEngine).labelsHidden().toggleStyle(.switch).disabled(!model.canUseFastEngine)
                 }
+                if model.mac.isRetina { Row(title: L("Sharper on Retina"), detail: L("Apple's MetalFX fills every pixel of your display. The graphics chip works a little more for it.")) { Toggle(L("Sharper on Retina"), isOn: $model.sharpen).labelsHidden().toggleStyle(.switch) } }
                 Row(title: L("Skip the opening video"), detail: L("The logos take 16 seconds at every start.")) { Toggle(L("Skip the opening video"), isOn: $model.skipIntro).labelsHidden().toggleStyle(.switch) }
                 Row(title: L("Show FPS"), detail: L("Apple's performance overlay, in the corner of the game. Applies the next time you play."), last: !AppModel.canMeasureQuietly) { Toggle(L("Show FPS"), isOn: $model.showStats).labelsHidden().toggleStyle(.switch) }
                 if AppModel.canMeasureQuietly { Row(title: L("Measure the frame rate"), detail: L("For the summary at the top. The numbers stay on your Mac."), last: true) { Toggle(L("Measure the frame rate"), isOn: $model.measure).labelsHidden().toggleStyle(.switch).disabled(model.showStats) } }

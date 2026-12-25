@@ -252,6 +252,8 @@ case "${1:-}" in
     set_config enable_dynamic_resolution_scale 0     # DXMT never finishes its GPU timers: Load Game hangs
     set_config keep_shader_cache_on_module_change 1  # or every mod change stops at a message box
     return_limit; lift_limit
+    # The game sees a Retina display as half its size, and macOS would blow the picture up. Apple's MetalFX does that better.
+    unset DXMT_METALFX_SPATIAL_SWAPCHAIN; [ "${SHARPEN:-0}" != 1 ] || export DXMT_METALFX_SPATIAL_SWAPCHAIN=1
     game_mode on; trap 'return_limit; game_mode auto' EXIT; trap 'exit 130' INT TERM
     echo "@game-start"
     print -r -- $$ > "$RUN/session"

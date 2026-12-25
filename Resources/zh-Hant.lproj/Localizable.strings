@@ -541,3 +541,5 @@
 "For mods that do not speak the game's language, %@. macOS does it on this Mac, and new mods follow by themselves. Needs the fast engine." = "適用於不支援遊戲語言（%@）的模組。由 macOS 在這台 Mac 上翻譯，新模組也會自動翻譯。需要快速引擎。";
 "No internet. Steam starts without it." = "沒有網路。Steam 將以離線方式啟動。";
 "On battery, 30 takes half the processor power of 60." = "使用電池時，30 幀只需 60 幀一半的處理器功耗。";
+"Sharper on Retina" = "在 Retina 上更清晰";
+"Apple's MetalFX fills every pixel of your display. The graphics chip works a little more for it." = "Apple 的 MetalFX 會用上顯示器的每個像素。圖形晶片的負擔會略為增加。";

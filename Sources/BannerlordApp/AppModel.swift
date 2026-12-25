@@ -67,6 +67,11 @@ final class AppModel {
     private(set) var hunt: Hunt?
     @ObservationIgnored private var hunting: Task<Void, Never>?
     private(set) var isRemoving = false
+    /// Has MetalFX double the picture on a Retina display.
+    var sharpen: Bool { get { sharpenChoice ?? mac.canSharpenEasily } set { sharpenChoice = newValue; UserDefaults.standard.set(newValue, forKey: "sharpen") } }
+    private var sharpenChoice = UserDefaults.standard.object(forKey: "sharpen") as? Bool      // nil until somebody chooses: the display may be another one next time
+    /// `-pixelScale 2`: as on a Retina display.
+    private static var pixelScale: Double { let test = UserDefaults.standard.double(forKey: "pixelScale"); return test > 0 ? test : Double(NSScreen.screens.first?.backingScaleFactor ?? 1) }
     var skipIntro = UserDefaults.standard.object(forKey: "skipIntro") as? Bool ?? true { didSet { UserDefaults.standard.set(skipIntro, forKey: "skipIntro") } }
     /// Runs the game on its own .NET instead of Wine Mono, except with the mods it crashed with at startup.
     var fastEngine = UserDefaults.standard.object(forKey: "fastEngine") as? Bool ?? true { didSet { UserDefaults.standard.set(fastEngine, forKey: "fastEngine"); detours = [] } }
@@ -112,7 +117,8 @@ final class AppModel {
         setup = SetupModel(paths: paths, engine: engine, script: script.deletingLastPathComponent().appending(path: "setup.sh"))
         store = ProfileStore.load(paths, defaultName: L("Main campaign")); links = NexusLink.load(paths)
         let screen = NSScreen.screens.first   // the one with the menu bar: the game opens there
-        mac = .current(displayWidth: Int(screen?.frame.width ?? 1440), displayHeight: Int(screen?.frame.height ?? 900), refreshRate: screen?.maximumFramesPerSecond ?? 60)
+        mac = .current(displayWidth: Int(screen?.frame.width ?? 1440), displayHeight: Int(screen?.frame.height ?? 900), refreshRate: screen?.maximumFramesPerSecond ?? 60,
+                       pixelScale: Self.pixelScale)
         arrivals = (try? Data(contentsOf: arrivalsFile)).flatMap { try? JSONDecoder().decode([Arrival].self, from: $0) } ?? []; for a in arrivals { changing[a.item] = .add }
         translator.isBusy = { [weak self] in self?.phase != .idle }
         reload()
@@ -499,7 +505,8 @@ final class AppModel {
         a.mods = plan.order.compactMap { id in library.mods.first { $0.id == id } }; if a.second == nil { a.runtime = runtime(for: a.mods) }
         do {
             process = try engine.launch(plan: plan, library: library, withMods: !a.mods.isEmpty, save: a.save, stats: stats, keepSteam: keepSteam, skipIntro: skipIntro, runtime: a.runtime, texts: a.runtime == .own && !a.mods.isEmpty ? translator.export(a.mods, library) : nil,
-                                        pace: GameSettings.pace(cap: GameSettings.read(paths)?.frameCap ?? 60, refreshRate: NSScreen.screens.first?.maximumFramesPerSecond ?? 60))
+                                        pace: GameSettings.pace(cap: GameSettings.read(paths)?.frameCap ?? 60, refreshRate: NSScreen.screens.first?.maximumFramesPerSecond ?? 60),
+                                        sharpen: sharpen && Self.pixelScale > 1)
             crash = nil; sawGame = false; loaded = false; sawMenu = false; started = Date(); phase = .starting(nil); attempt = a; return true
         } catch { notice = Notice(title: L("The game did not start"), text: error.localizedDescription, fix: .report); return false }
     }

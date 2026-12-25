@@ -541,3 +541,5 @@
 "For mods that do not speak the game's language, %@. macOS does it on this Mac, and new mods follow by themselves. Needs the fast engine." = "Pour les mods qui ne connaissent pas la langue du jeu (%@). macOS les traduit sur ce Mac, et les nouveaux mods suivent d’eux-mêmes. Nécessite le moteur rapide.";
 "No internet. Steam starts without it." = "Pas d’internet. Steam démarre sans connexion.";
 "On battery, 30 takes half the processor power of 60." = "Sur batterie, 30 demande deux fois moins de puissance au processeur que 60.";
+"Sharper on Retina" = "Plus net sur Retina";
+"Apple's MetalFX fills every pixel of your display. The graphics chip works a little more for it." = "MetalFX d’Apple remplit chaque pixel de votre écran. La puce graphique travaille un peu plus.";

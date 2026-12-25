@@ -11,21 +11,28 @@ public struct MacInfo: Equatable, Sendable {
     public var displayWidth: Int
     public var displayHeight: Int
     public var refreshRate: Int
+    /// 2 on a Retina display: that many of its pixels to a point, each way.
+    public var pixelScale: Double
 
-    public init(chip: String, gpuCores: Int, performanceCores: Int, memoryGB: Int, displayWidth: Int, displayHeight: Int, refreshRate: Int = 60) {
+    public init(chip: String, gpuCores: Int, performanceCores: Int, memoryGB: Int, displayWidth: Int, displayHeight: Int, refreshRate: Int = 60, pixelScale: Double = 1) {
         self.chip = chip; self.gpuCores = gpuCores; self.performanceCores = performanceCores; self.memoryGB = memoryGB
-        self.displayWidth = displayWidth; self.displayHeight = displayHeight; self.refreshRate = refreshRate
+        self.displayWidth = displayWidth; self.displayHeight = displayHeight; self.refreshRate = refreshRate; self.pixelScale = pixelScale
     }
 
-    public static func current(displayWidth: Int, displayHeight: Int, refreshRate: Int) -> MacInfo {
+    public static func current(displayWidth: Int, displayHeight: Int, refreshRate: Int, pixelScale: Double = 1) -> MacInfo {
         MacInfo(chip: sysctl("machdep.cpu.brand_string") ?? "Apple Silicon", gpuCores: gpuCoreCount() ?? 8, performanceCores: sysctlInt("hw.perflevel0.physicalcpu") ?? 4,
-                memoryGB: Int((Double(ProcessInfo.processInfo.physicalMemory) / 1_073_741_824).rounded()), displayWidth: displayWidth, displayHeight: displayHeight, refreshRate: refreshRate)
+                memoryGB: Int((Double(ProcessInfo.processInfo.physicalMemory) / 1_073_741_824).rounded()), displayWidth: displayWidth, displayHeight: displayHeight, refreshRate: refreshRate, pixelScale: pixelScale)
     }
 
     /// Chip generation: 4 for "Apple M4 Max". Unknown chips count as the newest we know.
     public var generation: Int { chip.firstMatch(of: #/M(\d+)/#).flatMap { Int($0.1) } ?? 5 }
     /// Graphics power, in M4 graphics cores.
     var graphicsPower: Double { Double(gpuCores) * ([1: 0.6, 2: 0.75, 3: 0.9, 4: 1.0][generation] ?? 1.15) }
+    public var isRetina: Bool { pixelScale > 1 }
+    /// What MetalFX takes from every frame to double the picture for a Retina display, in milliseconds. Measured: 1.6 on an M4 for 2940×1912.
+    var sharpeningTime: Double { 1.6 * Double(displayWidth * displayHeight) * 4 / 5_621_280 * 10 / max(1, graphicsPower) }
+    /// Worth it without asking: at 60 FPS a frame has 16.7 ms. With a 4K display, 2.4 ms, a battle on a warm M4 fell from 59 to 56 FPS.
+    public var canSharpenEasily: Bool { isRetina && sharpeningTime < 2 }
     var megapixels: Double { max(0.5, Double(displayWidth * displayHeight) / 1_000_000) }
 
     /// macOS says so itself: 1 is normal, 2 and 4 mean it is squeezing or swapping memory.

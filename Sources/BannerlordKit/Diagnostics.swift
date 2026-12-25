@@ -3,7 +3,7 @@ import Foundation
 /// The text people paste into a bug report. It must not carry names, folders or Steam ids.
 public enum Diagnostics {
     public static func report(app: String, mac: MacInfo, macOS: String, freeGB: Int, state: SetupState, library: Library, plan: LoadPlan, settings: GameSettings?, session: PlaySession? = nil, crash: CrashReport?, paths: Paths) -> String {
-        var out = ["BannerlordML \(app)", "\(mac.chip), \(mac.gpuCores) GPU cores, \(mac.memoryGB) GB, macOS \(macOS)", "Display \(mac.displayWidth)x\(mac.displayHeight) at \(mac.refreshRate) Hz, \(freeGB) GB free"]
+        var out = ["BannerlordML \(app)", "\(mac.chip), \(mac.gpuCores) GPU cores, \(mac.memoryGB) GB, macOS \(macOS)", "Display \(mac.displayWidth)x\(mac.displayHeight) at \(mac.refreshRate) Hz\(mac.isRetina ? " Retina" : ""), \(freeGB) GB free"]
         let runtime = (try? String(contentsOf: paths.runtime.appending(path: ".version"), encoding: .utf8))?.trimmingCharacters(in: .whitespacesAndNewlines)
         out.append("Environment \(runtime ?? "missing"), signed in \(state.signedIn), game \(state.game), mod support \(state.modSupport)")
         out.append("Bannerlord \(library.gameVersion?.short ?? "?"), update \(GameUpdate.read(paths))")

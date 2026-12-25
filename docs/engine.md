@@ -41,6 +41,10 @@ Nothing of the game or of .NET is distributed with this app, and no file of the 
 
 Saves made on either engine open on the other one.
 
+## Tried and left out: compiling ahead
+
+.NET compiles each method of the game when it is first used, at every start: 29,000 of them until the campaign is on the screen, 4.7 seconds in all. We noted which ones, and compiled them on idle cores at the next start. The campaign was there after 24 seconds instead of 27. But code then runs through the compiler before the mods have changed it: methods with loops had already swallowed the small ones a mod wanted to replace, and **Continue** did nothing. Leaving those out helped, but the order in which mods and game wake up still changes, which nobody could tell from a broken mod. Three seconds are not worth that.
+
 ## Mods we tried
 
 These 17 started and loaded a campaign: Harmony, ButterLib, UIExtenderEx, Mod Configuration Menu, Diplomacy, Better Time, Family Tree, MB Fast Dialogue, Xorberax's Legacy, Take Both Reloaded, Take Both Fixed, Character Development Editor, Improved Garrisons, Heal on Kill, Unblockable Thrust, Realistic Battle Mod, and More Trait Info v1.3.1.1, which crashes the game on Wine Mono. Enable Achievement crashes on both: it was made for an older game.

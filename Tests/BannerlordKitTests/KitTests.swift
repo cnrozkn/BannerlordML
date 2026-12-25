@@ -844,16 +844,16 @@ import Testing
     @Test(.timeLimit(.minutes(1))) func theGamesOwnLimitComesBack() async throws {
         let s = Sandbox(), fm = FileManager.default, wine = s.paths.runtime.appending(path: "bin/wine"), seen = s.root.appending(path: "seen"), log = s.paths.steam.appending(path: "logs/connection_log.txt")
         func put(_ text: String, _ url: URL) throws { try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true); try text.write(to: url, atomically: true, encoding: .utf8) }
-        func start(pace: Int?, inTheGame: String = "") async throws -> String {
+        func start(pace: Int?, sharpen: Bool = false, inTheGame: String = "") async throws -> String {
             try put("""
             #!/bin/zsh
             case "$*" in
-              *steam.exe*) print '[2] [Logged On, 4, 3] ok' >> '\(log.path)' ;;
-              *Bannerlord.exe*/singleplayer*) { grep max_framerate '\(s.paths.engineConfig.path)' | tr -d '\r'; print -r -- "$DXMT_CONFIG" } > '\(seen.path)'; \(inTheGame) ;;
+              *steam.exe*) print "[2] [Logged On, 4, 3] ok $DXMT_METALFX_SPATIAL_SWAPCHAIN" >> '\(log.path)' ;;
+              *Bannerlord.exe*/singleplayer*) { grep max_framerate '\(s.paths.engineConfig.path)' | tr -d '\r'; print -r -- "$DXMT_CONFIG$DXMT_METALFX_SPATIAL_SWAPCHAIN" } > '\(seen.path)'; \(inTheGame) ;;
             esac
             """, wine); try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: wine.path); try? fm.removeItem(at: seen); try put("[1] [Logged Off, 0, 0]\n", log)
             let e = Engine(paths: s.paths, script: URL(filePath: #filePath).appending(path: "../../../Resources/engine.sh").standardizedFileURL), lib = Library.scan(s.paths)
-            let run = try e.launch(plan: LoadPlan.make(library: lib, enabled: []), library: lib, withMods: false, stats: .off, keepSteam: true, pace: pace); while run.isRunning { try await Task.sleep(for: .milliseconds(50)) }
+            let run = try e.launch(plan: LoadPlan.make(library: lib, enabled: []), library: lib, withMods: false, stats: .off, keepSteam: true, pace: pace, sharpen: sharpen); while run.isRunning { try await Task.sleep(for: .milliseconds(50)) }
             #expect(run.terminationStatus == 0); return (try? String(contentsOf: seen, encoding: .utf8)) ?? "not started"
         }
         for f in [s.paths.steam.appending(path: "steam.exe"), s.paths.gameBin.appending(path: "Bannerlord.exe")] { try put("", f) }
@@ -862,6 +862,8 @@ import Testing
 
         #expect(try await start(pace: 60) == "max_framerate = 240\nd3d11.preferredMaxFrameRate=60;\n"); #expect(try cap() == 60); #expect(try String(contentsOf: s.paths.engineConfig, encoding: .utf8).contains("max_framerate = 60\r\n"))
         #expect(try await start(pace: nil) == "max_framerate = 60\n\n")
+        // for a Retina display; Steam draws as always
+        #expect(try await start(pace: 60, sharpen: true) == "max_framerate = 240\nd3d11.preferredMaxFrameRate=60;1\n"); #expect(try String(contentsOf: log, encoding: .utf8) == "[1] [Logged Off, 0, 0]\n[2] [Logged On, 4, 3] ok \n")
         // changed in the game's own menu
         #expect(try await start(pace: 60, inTheGame: "perl -i -pe 's/^max_framerate = 240/max_framerate = 30/' '\(s.paths.engineConfig.path)'").hasPrefix("max_framerate = 240")); #expect(try cap() == 30)
         // the Mac went off while playing: the next start and this app still know the real one
@@ -908,5 +910,15 @@ import Testing
     /// What the log says about the account on another day does not count.
     @Test(.timeLimit(.minutes(1))) func onlyWithAnAccount() async throws {
         let s = Sandbox(); for _ in 0..<2 { let r = try await launch(s, net: "down", steam: "[2] [Logged Off, 0, 0] CCMInterface::SetSteamID( [U:1:0] )", before: Self.known); #expect(r.code == 14); #expect(!r.out.contains("@played")) }
+    }
+}
+
+@Suite struct RetinaDisplays {
+    @Test func sharpenedWhereItCostsLittle() {
+        func easily(_ chip: String, _ cores: Int, _ w: Int, _ h: Int, scale: Double = 2) -> Bool { MacInfo(chip: chip, gpuCores: cores, performanceCores: 4, memoryGB: 16, displayWidth: w, displayHeight: h, pixelScale: scale).canSharpenEasily }
+        #expect(easily("Apple M4", 10, 1470, 956)); #expect(easily("Apple M1 Pro", 16, 1512, 982)); #expect(easily("Apple M3", 10, 1470, 956))
+        #expect(!easily("Apple M1", 7, 1440, 900))              // it would take a fifth of every frame
+        #expect(!easily("Apple M4", 10, 1920, 1080)); #expect(easily("Apple M4 Pro", 16, 1920, 1080))      // a 4K display
+        #expect(!easily("Apple M4", 10, 1920, 1080, scale: 1))  // nothing to fill
     }
 }
