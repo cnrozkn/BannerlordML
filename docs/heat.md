@@ -13,12 +13,13 @@ Processor power of the game on the campaign map, paused, on a MacBook Air M4 tha
 | No limit | 111 | 7.2 W | |
 | The game's limit, 60 | 60 | 7.9 W | 95 % |
 | macOS holds 60 | 60 | 4.2 W | 20 % |
+| macOS holds 30 | 30 | 2.0 W | |
 
 In a battle of 300 soldiers, also at 60 frames, it was 7.6 W with the game's limit and 3.7 W with macOS holding it (game, macOS, game, each time after a pause to cool down).
 
 So the app lets macOS hold the frame rate. `engine.sh` sets DXMT's `d3d11.preferredMaxFrameRate`, which has Metal show each frame at its time, and lifts the game's own limit to 240, where it never gets to wait. When the game ends, the number you chose goes back into the game's settings. While it runs, its options therefore say 240. A lower number chosen there works as usual and is kept.
 
-A display can only show whole steps: 60, 30 or 20 on one with 60 Hz. For a limit far from one of those, such as 90 on a 120 Hz display, the game's own limit stays in charge (`GameSettings.pace`).
+A display can only show whole steps: 60, 30 or 20 on one with 60 Hz. The app offers only those. For any other limit, set inside the game, the game's own limiter stays in charge (`GameSettings.pace`).
 
 ## Behind other programs
 

@@ -540,3 +540,4 @@
 "Translate mods" = "翻譯模組";
 "For mods that do not speak the game's language, %@. macOS does it on this Mac, and new mods follow by themselves. Needs the fast engine." = "適用於不支援遊戲語言（%@）的模組。由 macOS 在這台 Mac 上翻譯，新模組也會自動翻譯。需要快速引擎。";
 "No internet. Steam starts without it." = "沒有網路。Steam 將以離線方式啟動。";
+"On battery, 30 takes half the processor power of 60." = "使用電池時，30 幀只需 60 幀一半的處理器功耗。";

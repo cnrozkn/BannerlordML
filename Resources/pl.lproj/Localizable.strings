@@ -540,3 +540,4 @@
 "Translate mods" = "Tłumacz mody";
 "For mods that do not speak the game's language, %@. macOS does it on this Mac, and new mods follow by themselves. Needs the fast engine." = "Dla modów, które nie znają języka gry (%@). macOS tłumaczy je na tym Macu, a nowe mody są tłumaczone same. Wymaga szybkiego silnika.";
 "No internet. Steam starts without it." = "Brak internetu. Steam uruchamia się bez niego.";
+"On battery, 30 takes half the processor power of 60." = "Na baterii 30 zużywa o połowę mniej mocy procesora niż 60.";

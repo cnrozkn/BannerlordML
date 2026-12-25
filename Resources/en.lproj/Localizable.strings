@@ -392,6 +392,7 @@
 "Frame limit" = "Frame limit";
 "Your display can show %lld. A higher limit uses more power and heat." = "Your display can show %lld. A higher limit uses more power and heat.";
 "Your display shows 60. More only makes heat." = "Your display shows 60. More only makes heat.";
+"On battery, 30 takes half the processor power of 60." = "On battery, 30 takes half the processor power of 60.";
 "%lld FPS" = "%lld FPS";
 "Soldiers in a battle" = "Soldiers in a battle";
 "Limited by the processor. In large sieges this helps more than anything else." = "Limited by the processor. In large sieges this helps more than anything else.";

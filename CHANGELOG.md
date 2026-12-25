@@ -16,7 +16,7 @@ First public version.
 - Crashes on the fast engine end the game at once, without the question whether to send a report, and name the mod that had rewritten the code involved
 - A start that freezes right at the beginning, which the game does about once in thirty times, is noticed and repeated
 - Plays without the internet: Steam starts offline by itself, and a lost connection no longer means waiting for ever
-- Holds the frame rate through macOS instead of the game's busy loop: about half the processor power at 60 FPS on the map. Behind other programs the game slows down
+- Holds the frame rate through macOS instead of the game's busy loop: about half the processor power at 60 FPS on the map. With mods, the game also slows down behind other programs
 - Steam without its browser during a game: 2.3 GB more memory for it
 - Skips the opening video, 16 seconds at every start
 - Settings for Macs with little memory, and a hint when it ran short while playing

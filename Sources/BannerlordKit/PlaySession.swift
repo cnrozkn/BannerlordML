@@ -62,7 +62,9 @@ public struct PlaySession: Codable, Equatable, Sendable {
         }
         guard let first = screens.first else { return (nil, nil) }
         var seconds: [Screen: [(ms: Double, frames: Int)]] = [:], i = 0; last = first.from
+        var isBehind = false       // another program was in front, and the game drew less on purpose
         for line in frameLog.split(whereSeparator: \.isNewline) {
+            if line == "@behind" { isBehind = true; continue }; if line == "@front" { isBehind = false; continue }; if isBehind { continue }
             guard let mark = line.range(of: " metal-HUD: "), let time = line.split(separator: " ", maxSplits: 2).dropFirst().first, let t = clock(time, after: last), t >= first.from else { continue }
             last = t; while i + 1 < screens.count, screens[i + 1].from <= t { i += 1 }
             guard t - screens[i].from > 10 else { continue }       // the first seconds are loading, not playing

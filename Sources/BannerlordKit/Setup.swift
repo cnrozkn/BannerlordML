@@ -23,7 +23,7 @@ public struct SetupState: Equatable, Sendable {
     public static func read(_ paths: Paths) -> SetupState {
         let fm = FileManager.default; var s = SetupState()
         s.environment = fm.isExecutableFile(atPath: paths.runtime.appending(path: "bin/wine").path) && fm.fileExists(atPath: paths.steam.appending(path: "steam.exe").path)
-        s.signedIn = signedIn(paths)
+        s.signedIn = signedIn(paths) || fm.fileExists(atPath: paths.home.appending(path: "run/offline").path)      // offline it knows the account without signing in
         let manifest = Manifest(contentsOf: paths.manifest)
         // Bit 4 means installed and stays set while an update waits, so an update never sends people back to setup.
         s.game = (manifest?["StateFlags"] ?? 0) & 4 != 0 && fm.fileExists(atPath: paths.gameBin.appending(path: "Bannerlord.exe").path)
@@ -95,6 +95,9 @@ public enum GameUpdate: Equatable, Sendable {
     public var isUnderWay: Bool { switch self { case .waiting, .running: true; case .none, .held: false } }
     /// Steam leaves this game alone until told otherwise.
     public static func isHeld(_ paths: Paths) -> Bool { Manifest(contentsOf: paths.manifest)?["AutoUpdateBehavior"] == 1 }
+
+    /// Steam knows of an update and has not touched the game's files for it. The byte counts do not tell: they may be from the last one.
+    public static func hasNotBegun(_ paths: Paths) -> Bool { (Manifest(contentsOf: paths.manifest)?["StateFlags"]).map { $0 & 4 != 0 && $0 & ~22 == 0 } ?? false }
 
     public static func read(_ paths: Paths) -> GameUpdate {
         guard let manifest = Manifest(contentsOf: paths.manifest), let flags = manifest["StateFlags"], flags & 4 != 0, flags != 4 else { return .none }

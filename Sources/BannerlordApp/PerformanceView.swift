@@ -27,7 +27,7 @@ struct PerformanceView: View {
                         Slider(value: Binding(get: { Double(now.resolutionScale) }, set: { var s = now; s.resolutionScale = Int($0); draft = s }), in: 50...100, step: 5) { editing in if !editing, let d = draft { save(d) } }.frame(width: 170).accessibilityLabel(L("Resolution"))
                         Text(percent(Double(now.resolutionScale) / 100)).monospacedDigit().frame(width: 46, alignment: .trailing)
                     }
-                    Row(title: L("Frame limit"), detail: mac.refreshRate > 60 ? L("Your display can show %lld. A higher limit uses more power and heat.", mac.refreshRate) : L("Your display shows 60. More only makes heat.")) {
+                    Row(title: L("Frame limit"), detail: (mac.refreshRate > 60 ? L("Your display can show %lld. A higher limit uses more power and heat.", mac.refreshRate) : L("Your display shows 60. More only makes heat.")) + " " + L("On battery, 30 takes half the processor power of 60.")) {
                         Choice(label: L("Frame limit"), values: caps(now), text: { L("%lld FPS", $0) }, value: Binding(get: { now.frameCap }, set: { var s = now; s.frameCap = $0; save(s) }))
                     }
                     Row(title: L("Soldiers in a battle"), detail: L("Limited by the processor. In large sieges this helps more than anything else."), last: true) {
@@ -65,7 +65,7 @@ struct PerformanceView: View {
     }
 
     private func save(_ s: GameSettings) { model.apply(s); draft = nil }
-    private func caps(_ s: GameSettings) -> [Int] { (GameSettings.frameCaps.filter { $0 <= max(60, model.mac.refreshRate) } + [s.frameCap]).reduce(into: []) { if !$0.contains($1) { $0.append($1) } }.sorted() }
+    private func caps(_ s: GameSettings) -> [Int] { (GameSettings.frameCaps(refreshRate: model.mac.refreshRate) + [s.frameCap]).reduce(into: []) { if !$0.contains($1) { $0.append($1) } }.sorted() }
     private func name(_ p: GameSettings.Preset) -> String { switch p { case .smooth: L("Smooth battles"); case .balanced: L("Balanced"); case .sharp: L("Best picture") } }
     private func what(_ p: GameSettings.Preset) -> String { switch p { case .smooth: L("For large battles and sieges."); case .balanced: L("Aims for 60 FPS on the campaign map."); case .sharp: L("For screenshots and small battles.") } }
 }

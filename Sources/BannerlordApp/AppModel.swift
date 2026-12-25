@@ -227,7 +227,7 @@ final class AppModel {
                     Task { await removed(mod); changing[item] = nil }
                 }
             } catch {
-                if what == .add { arrivals.removeAll { $0.item == item }; saveArrivals() }
+                if what == .add, error as? Engine.Failure != .steamOffline { arrivals.removeAll { $0.item == item }; saveArrivals() }      // without a connection it waits for the next time
                 changing[item] = nil
                 if let f = error as? Engine.Failure, f != .unknown { if f == .steamOffline { steamIsOurs = false }; notice = message(f) }      // its sign-in may be on the screen
                 else { notice = Notice(title: L("Steam did not make the change"), text: L("Check your connection, then try again.")) }
@@ -260,7 +260,7 @@ final class AppModel {
         arrivals.removeAll { a in here.contains { $0.item == a.item } }; saveArrivals(); changed(); restSoon()
     }
     /// Asks Steam once more: it was closed in the middle, or this app was.
-    private func resumeArrivals() { for a in arrivals { changing[a.item] = nil; change(a.item, .add, name: a.name, profile: a.profile) } }
+    private func resumeArrivals() { guard Reach.isThere else { return }; for a in arrivals { changing[a.item] = nil; change(a.item, .add, name: a.name, profile: a.profile) } }
     /// Steam says nothing when it gives up. Ten minutes without a single new byte are enough.
     private func watchArrivals() async {
         guard !arrivals.isEmpty, asking == 0 else { return }
@@ -482,11 +482,14 @@ final class AppModel {
         reload()
         start(Attempt(withMods: withMods, save: save, enabled: enabled, mods: [], runtime: .mono), steamAsked: steamAsked)
     }
+    /// Without the internet a waiting update cannot begin, so it is no reason not to play.
+    private var updateInTheWay: Bool { (isUpdating || update.isUnderWay) && (Reach.isThere || !GameUpdate.hasNotBegun(paths)) }
+
     /// False when it does not even begin; the notice says why.
     @discardableResult private func start(_ wanted: Attempt, steamAsked: Bool = true) -> Bool {
         guard phase == .idle else { return false }
         var a = wanted; let plan = LoadPlan.make(library: library, enabled: a.withMods ? a.enabled : [])
-        if isUpdating || update.isUnderWay { notice = message(.updateWaiting); return false }
+        if updateInTheWay { notice = message(.updateWaiting); return false }
         if asking > 0 { notice = message(.steamBusy); return false }
         if a.withMods, !plan.canLaunch { page = .mods; notice = Notice(title: L("Fix the mod problems first"), text: L("Mods marked in red are missing something.")); return false }
         if SteamForMac.isRunning, !steamAsked { waiting = (a.withMods, a.save); notice = Notice(title: L("Steam for Mac is open"), text: L("One Steam account cannot stay online in two places. Quit Steam for Mac, then play."), fix: .quitSteamForMac); return false }
@@ -544,7 +547,7 @@ final class AppModel {
 
     func findCrashingMod() {
         guard phase == .idle, hunt == nil else { return }
-        if isUpdating || update.isUnderWay { notice = message(.updateWaiting); return }
+        if updateInTheWay { notice = message(.updateWaiting); return }
         if SteamForMac.isRunning { notice = Notice(title: L("Steam for Mac is open"), text: L("One Steam account cannot stay online in two places. Quit Steam for Mac, then try again.")); return }
         let suspects = CrashHunt.suspects(plan: plan, library: library), libraries = plan.order.filter(ModInfo.libraries.contains)
         phase = .starting(nil); crash = nil; attempt = nil; hunt = Hunt(expected: CrashHunt.expectedStarts(suspects.count))
@@ -624,6 +627,7 @@ final class AppModel {
 
     /// Follows the game: started here, or already running when the app opened.
     func watch() async {
+        Reach.watch(); try? await Task.sleep(for: .milliseconds(300))      // macOS answers at once, but not in the same breath
         if setup.isReady { resumeArrivals() }
         // `open -a BannerlordML --args -play mods` starts the game straight away, `-play mods -save save001` in that campaign,
         // `-play find` starts the search for a crashing mod. `-addMod` and `-dropMod` with a number change a Workshop mod.

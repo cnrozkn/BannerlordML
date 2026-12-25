@@ -339,6 +339,11 @@ import Testing
         let r = PlaySession.measure(frameLog: log.joined(separator: "\n"), gameLog: game)
         let map = try #require(r.map), battle = try #require(r.battle); #expect(map.average == 50); #expect((36...38).contains(battle.average)); #expect(battle.low == 20)
     }
+    /// Behind another program the game draws less on purpose. That is no slow Mac.
+    @Test func leavesOutTheTimeBehindOthers() throws {
+        let log = frames(36_010, 60, ms: 20) + ["@behind"] + frames(36_070, 60, ms: 33) + ["@front"] + frames(36_130, 60, ms: 20)
+        let map = try #require(PlaySession.measure(frameLog: log.joined(separator: "\n"), gameLog: "[10:00:00.000] A.MapScreen::HandleResume").map); #expect(map.average == 50); #expect(map.low == 50)
+    }
     @Test func pastMidnightAndTooShort() {
         let r = PlaySession.measure(frameLog: frames(86_350, 100, ms: 20).joined(separator: "\n"), gameLog: "[23:59:00.000] A.MapScreen::HandleResume"); #expect(r.map?.average == 50)
         #expect(PlaySession.measure(frameLog: frames(40, 20, ms: 20).joined(separator: "\n"), gameLog: "[00:00:10.000] A.MapScreen::HandleResume").map == nil)
@@ -828,8 +833,12 @@ import Testing
 @Suite struct HoldingTheFrameRate {
     @Test func onlyWholeStepsOfTheDisplay() {
         func p(_ cap: Int, _ rate: Int) -> Int? { GameSettings.pace(cap: cap, refreshRate: rate) }
-        #expect([p(60, 60), p(30, 60), p(120, 60), p(60, 120), p(30, 120), p(120, 120), p(60, 144), p(30, 144), p(60, 75)] == [60, 30, 60, 60, 30, 120, 72, 29, 75])
-        #expect(p(90, 120) == nil); #expect(p(50, 60) == 60); #expect(p(40, 60) == nil); #expect(p(0, 60) == nil); #expect(p(60, 0) == nil)
+        #expect([p(60, 60), p(30, 60), p(120, 60), p(60, 120), p(30, 120), p(120, 120), p(48, 144), p(30, 144), p(75, 75)] == [60, 30, 60, 60, 30, 120, 48, 29, 75])
+        #expect(p(90, 120) == nil); #expect(p(50, 60) == nil); #expect(p(60, 75) == nil); #expect(p(60, 144) == nil); #expect(p(40, 60) == nil); #expect(p(0, 60) == nil); #expect(p(60, 0) == nil)
+    }
+    @Test func offersWhatTheDisplayCanKeep() {
+        #expect([60, 75, 120, 144].map { GameSettings.frameCaps(refreshRate: $0) } == [[30, 60], [38, 75], [30, 40, 60, 120], [29, 36, 48, 72, 144]])
+        for r in [60, 75, 120, 144, 165] { for c in GameSettings.frameCaps(refreshRate: r) { #expect(GameSettings.pace(cap: c, refreshRate: r) == c) } }
     }
     /// The whole way through engine.sh, with a stand-in for Wine that notes what the game would see.
     @Test(.timeLimit(.minutes(1))) func theGamesOwnLimitComesBack() async throws {
@@ -863,15 +872,15 @@ import Testing
 
 @Suite struct WithoutTheInternet {
     /// engine.sh with a stand-in for Wine. `steam` is what Steam writes into its log.
-    func launch(_ s: Sandbox, net: String, steam: String, flags: Int = 4, patience: Int = 45) async throws -> (code: Int32, out: String, users: String) {
+    func launch(_ s: Sandbox, net: String, steam: String, offline: String? = nil, before: String = "[1] [Logged Off, 0, 0] [U:1:0]", flags: Int = 4, patience: Int = 45) async throws -> (code: Int32, out: String, users: String) {
         let fm = FileManager.default, wine = s.paths.runtime.appending(path: "bin/wine"), log = s.paths.steam.appending(path: "logs/connection_log.txt"), users = s.paths.steam.appending(path: "config/loginusers.vdf")
         func put(_ text: String, _ url: URL) throws { try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true); try text.write(to: url, atomically: true, encoding: .utf8) }
-        try put("#!/bin/zsh\ncase \"$*\" in *steam.exe*) print -r -- '\(steam)' >> '\(log.path)' ;; *Bannerlord.exe*) print '@played' ;; esac\n", wine); try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: wine.path)
+        try put("#!/bin/zsh\ncase \"$*\" in *steam.exe*) if grep -q 'OfflineMode.*1' '\(users.path)'; then print -r -- '\(offline ?? steam)'; else print -r -- '\(steam)'; fi >> '\(log.path)' ;; *Bannerlord.exe*) print '@played' ;; esac\n", wine); try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: wine.path)
         for f in [s.paths.steam.appending(path: "steam.exe"), s.paths.gameBin.appending(path: "Bannerlord.exe")] { try put("", f) }
         if !fm.fileExists(atPath: users.path) { try put("\"users\"\n{\n\t\"76\"\n\t{\n\t\t\"WantsOfflineMode\"\t\t\"0\"\n\t\t\"SkipOfflineModeWarning\"\t\t\"0\"\n\t\t\"AutoLogin\"\t\t\"1\"\n\t}\n}\n", users) }
-        try put("[1] [Logged Off, 0, 0] [U:1:0]\n", log); try put("\"AppState\"\n{\n\t\"StateFlags\"\t\t\"\(flags)\"\n}\n", s.paths.manifest)
+        try put(before + "\n", log); try put("\"AppState\"\n{\n\t\"StateFlags\"\t\t\"\(flags)\"\n}\n", s.paths.manifest)
         let p = Process(), out = Pipe(); p.executableURL = URL(fileURLWithPath: "/bin/zsh"); p.arguments = [URL(filePath: #filePath).appending(path: "../../../Resources/engine.sh").standardizedFileURL.path, "launch", "Bannerlord.exe", "/singleplayer"]
-        p.environment = ProcessInfo.processInfo.environment.merging(["APP_HOME": s.paths.home.path, "STEAM_NET": net, "KEEP_STEAM": "1", "LOST_SECONDS": "\(patience)"]) { $1 }; p.standardOutput = out; p.standardError = FileHandle.nullDevice
+        p.environment = ProcessInfo.processInfo.environment.merging(["APP_HOME": s.paths.home.path, "STEAM_NET": net, "KEEP_STEAM": "1", "LOST_SECONDS": "\(patience)", "NET_SECONDS": "0", "OFFLINE_SECONDS": "2"]) { $1 }; p.standardOutput = out; p.standardError = FileHandle.nullDevice
         let (code, data) = try await Task.detached { let e = try Ending(starting: p), d = out.fileHandleForReading.readDataToEndOfFile(); return (e.wait(), d) }.value
         return (code, String(decoding: data, as: UTF8.self), try String(contentsOf: users, encoding: .utf8))
     }
@@ -883,8 +892,21 @@ import Testing
         // an update that cannot arrive is no reason not to play
         #expect(try await launch(s, net: "down", steam: Self.known, flags: 6).code == 0); #expect(try await launch(s, net: "up", steam: "[3] [Logged On, 4, 3] ok", flags: 6).code == 16)
     }
+    @Test func knowsAnUpdateThatHasNotBegun() throws {
+        let s = Sandbox(); try FileManager.default.createDirectory(at: s.paths.steamApps, withIntermediateDirectories: true)
+        func begun(_ flags: Int) throws -> Bool { try "\"AppState\"\n{\n\t\"StateFlags\"\t\t\"\(flags)\"\n\t\"BytesToDownload\"\t\t\"66\"\n\t\"BytesDownloaded\"\t\t\"66\"\n}\n".write(to: s.paths.manifest, atomically: true, encoding: .utf8); return !GameUpdate.hasNotBegun(s.paths) }
+        #expect(try [4, 6, 20, 22].allSatisfy { try !begun($0) }); #expect(try [2, 6 | 256, 6 | 1024, 1030 | 512].allSatisfy { try begun($0) })
+    }
     /// Steam keeps writing that it has no connection. That is no progress.
     @Test(.timeLimit(.minutes(1))) func doesNotWaitForEver() async throws {
-        let r = try await launch(Sandbox(), net: "up", steam: "[2] Connectivity test: result=Failed (since 0.0s ago), prev=Unknown", patience: 2); #expect(r.code == 14); #expect(!r.out.contains("@played"))
+        let failed = "[2] Connectivity test: result=Failed (since 0.0s ago), prev=Unknown", r = try await launch(Sandbox(), net: "up", steam: failed, patience: 2); #expect(r.code == 14); #expect(!r.out.contains("@played"))
+        // the internet is there and Steam is not: a school, a company
+        let blocked = try await launch(Sandbox(), net: "up", steam: failed, offline: Self.known, patience: 2); #expect(blocked.code == 0); #expect(blocked.out.contains("@played"))
+        // Steam answered: signing in is up to a person
+        let refused = try await launch(Sandbox(), net: "up", steam: "[2] [Logging On, 1, 1] no\n" + failed, offline: Self.known, patience: 2); #expect(refused.code == 14); #expect(!refused.out.contains("@offline"))
+    }
+    /// What the log says about the account on another day does not count.
+    @Test(.timeLimit(.minutes(1))) func onlyWithAnAccount() async throws {
+        let s = Sandbox(); for _ in 0..<2 { let r = try await launch(s, net: "down", steam: "[2] [Logged Off, 0, 0] CCMInterface::SetSteamID( [U:1:0] )", before: Self.known); #expect(r.code == 14); #expect(!r.out.contains("@played")) }
     }
 }

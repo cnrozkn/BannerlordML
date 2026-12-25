@@ -65,7 +65,6 @@ public struct GameSettings: Codable, Equatable, Sendable {
     public var ambientOcclusion: Bool
 
     public static let battleSizes = [200, 300, 400, 500, 600, 800, 1000]
-    public static let frameCaps = [30, 60, 90, 120]
 
     /// Based on what we measured: an M4 with 10 graphics cores renders about 1.6 megapixels at 60 FPS on the map.
     public static func recommended(_ preset: Preset, for mac: MacInfo) -> GameSettings {
@@ -73,7 +72,7 @@ public struct GameSettings: Codable, Equatable, Sendable {
         let scale = (power * 0.16 / mac.megapixels).squareRoot() * 100
         let tier = power < 7 ? 0 : power < 14 ? 1 : power < 26 ? 2 : 3
         let crowd = mac.performanceCores <= 4 ? 1 : mac.performanceCores <= 6 ? 2 : 4   // battles are limited by the processor
-        return GameSettings(resolutionScale: min(100, max(50, Int(scale / 5) * 5)), frameCap: 60,
+        return GameSettings(resolutionScale: min(100, max(50, Int(scale / 5) * 5)), frameCap: frameCaps(refreshRate: mac.refreshRate).min { abs($0 - 60) < abs($1 - 60) } ?? 60,
                             battleSize: max(0, crowd + (preset == .smooth ? -1 : preset == .sharp ? 1 : 0)),
                             foliage: [0, 1, 3, 4][tier], shadows: [0, 1, 2, 3][tier], characters: [1, 2, 3, 4][tier], environment: [1, 2, 3, 4][tier],
                             textures: mac.memoryGB <= 8 ? 0 : mac.memoryGB < 24 ? 1 : 2, textureBudget: mac.memoryGB <= 8 ? 0 : mac.memoryGB < 24 ? 2 : 3, ambientOcclusion: tier >= 2)
@@ -90,13 +89,16 @@ public struct GameSettings: Codable, Equatable, Sendable {
     static let liftedCap = 240
     static func realCap(_ paths: Paths) -> Int? { (try? String(contentsOf: paths.home.appending(path: "run/frame-limit"), encoding: .utf8)).flatMap { Int($0.trimmingCharacters(in: .whitespacesAndNewlines)) } }
 
+    /// The limits a display can keep: every frame, every second one and so on. 60 and 30, or 144, 72, 48, 36 and 29.
+    public static func frameCaps(refreshRate r: Int) -> [Int] { (1...8).map { Int((Double(max(r, 24)) / Double($0)).rounded(.up)) }.filter { $0 >= 29 }.reversed() }
+
     /// The frame rate macOS should hold for this limit, or nil when the game has to do it. The game waits for the next frame by turning
     /// in circles, which takes as much power as drawing without a limit; macOS lets the processor sleep. It can only show whole steps of
-    /// the display, so a limit that is far from one stays with the game.
+    /// the display, so a limit between two of them stays with the game.
     public static func pace(cap: Int, refreshRate: Int) -> Int? {
         guard cap > 0, refreshRate > 0 else { return nil }; if cap >= refreshRate { return refreshRate }
         let steps = (Double(refreshRate) / Double(cap)).rounded(), rate = Double(refreshRate) / steps
-        return rate >= Double(cap) * 0.95 && rate <= Double(cap) * 1.25 ? Int(rate.rounded(.up)) : nil
+        return abs(rate - Double(cap)) <= Double(cap) * 0.05 ? Int(rate.rounded(.up)) : nil
     }
 
     public static func read(_ paths: Paths) -> GameSettings? {

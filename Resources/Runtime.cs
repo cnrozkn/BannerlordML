@@ -56,12 +56,13 @@ public static class Start {
     // Nobody sees the game while another program is in front, or not all of it. It then draws 30 frames a second, which takes much less
     // power. More would be saved with fewer, but a battle that goes on needs its steps.
     static volatile bool behind;
+    static bool slows;
     static readonly Stopwatch clock = Stopwatch.StartNew();
     static long lastTick;
     static void SlowBehind() {
         try {
             MethodInfo tick = Assembly.LoadFrom(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TaleWorlds.DotNet.dll")).GetType("TaleWorlds.DotNet.Managed").GetMethod("ApplicationTick", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-            Before(tick, "BeforeTick");
+            Before(tick, "BeforeTick"); slows = true;
         } catch (Exception e) { Console.Error.WriteLine("@no-pause " + e.Message); }
     }
     public static void BeforeTick() {
@@ -118,7 +119,8 @@ public static class Start {
         var thread = new Thread(() => {
             while (true) {
                 Thread.Sleep(400); uint process, owner;
-                GetWindowThreadProcessId(GetForegroundWindow(), out process); behind = process != GetCurrentProcessId();
+                GetWindowThreadProcessId(GetForegroundWindow(), out process); bool now = process != GetCurrentProcessId();
+                if (now != behind) { behind = now; if (slows) Write(now ? "@behind\n" : "@front\n"); }      // PlaySession.swift leaves that time out
                 IntPtr box = FindWindow(null, "*_*"); if (box == IntPtr.Zero) continue;
                 owner = GetWindowThreadProcessId(box, out process); if (process != GetCurrentProcessId()) continue;
                 string code = Code(process); Report(code == null || code.EndsWith("E0434352", StringComparison.OrdinalIgnoreCase) ? Last(owner) : null, code);

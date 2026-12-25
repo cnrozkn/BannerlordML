@@ -44,7 +44,7 @@ start_steam() {  # start_steam window|game [ARG]. Wine fixes the sync mode when 
   [ "$want" = game ] && export WINEMSYNC=1 || export WINEMSYNC=0
   if steam_running; then ( cd "$STEAM" && wine steam.exe "${@:-steam://open/main}" >/dev/null 2>&1 ); return 0; fi   # an open Steam brings its window to the front
   steam_offline "${OFFLINE:-0}"
-  echo "@steam-start"; print -r -- "$want" > "$RUN/steam-mode"; bring_back; WEB_LINE=$(( $(cat "$WEB_LOG" 2>/dev/null | wc -l) ))
+  echo "@steam-start"; print -r -- "$want" > "$RUN/steam-mode"; bring_back; log_lines > "$RUN/steam-line"; WEB_LINE=$(( $(cat "$WEB_LOG" 2>/dev/null | wc -l) ))
   local flags=(-no-cef-sandbox); [ "$want" = game ] && flags+=(-silent)
   # Not nohup: macOS strips DYLD_* from system programs, Wine then loses FreeType and Steam draws no text at all.
   ( trap '' HUP; cd "$STEAM"; exec wine steam.exe $flags "$@" >"$LOGS/steam.log" 2>&1 </dev/null ) &!
@@ -119,12 +119,14 @@ browser_frozen() { local new; new=$(tail -n +$(( ${WEB_LINE:-0} + 1 )) "$WEB_LOG
 
 wait_signed_in() {  # wait_signed_in LINE SECONDS [MODE ARG..]. Slow Macs and slow networks need longer, and Steam may be updating itself first:
   # gives up only when nothing moves. With MODE a frozen Steam is started a second time.
-  local boot="$STEAM/logs/bootstrap_log.txt" n=$1 patience=$2 quiet=0 frozen=0 lost=0 seen="" now; shift 2
+  local boot="$STEAM/logs/bootstrap_log.txt" n=$1 patience=$2 quiet=0 frozen=0 lost=0 still=0 last="" seen="" now; shift 2
   until signed_in $n; do
     now="$(stat -f %z "$boot" "$LOGIN_LOG" 2>/dev/null | tr '\n' ' ')"
     if [ "$now" = "$seen" ]; then quiet=$((quiet+1)); else quiet=0; fi; seen="$now"
     [ $quiet -lt $patience ] || return 1
-    # Without a network Steam goes on writing about it for ever
+    # Without a network, or where Steam is blocked, it goes on writing about that for ever. Only an update of its own is worth waiting for.
+    now=$(stat -f %z "$boot" 2>/dev/null || true); if [ "$now" = "$last" ]; then still=$((still+1)); else still=0; fi; last="$now"
+    [ $still -lt $(( patience * 2 )) ] || return 1
     if tail -n +$((n+1)) "$LOGIN_LOG" 2>/dev/null | grep 'Connectivity test: result=' | tail -1 | grep -q Failed; then lost=$((lost+1)); else lost=0; fi
     [ $lost -lt ${LOST_SECONDS:-45} ] || return 1
     if [ $# -gt 0 ] && browser_frozen; then frozen=$((frozen+1)); else frozen=0; fi
@@ -132,21 +134,43 @@ wait_signed_in() {  # wait_signed_in LINE SECONDS [MODE ARG..]. Slow Macs and sl
     sleep 1
   done
 }
-wait_offline() {  # wait_offline LINE: until Steam has found the account it knows
-  local i; for i in {1..60}; do tail -n +$(( $1 + 1 )) "$LOGIN_LOG" 2>/dev/null | grep -q 'SetSteamID( \[U:1:[1-9]' && return 0; sleep 1; done; return 1
+# The network needs a moment after the lid was opened. Not longer than this, or a train ride begins with waiting.
+has_network() { local end=$(( $(date +%s) + ${NET_SECONDS:-$1} )); until online; do [ $(date +%s) -lt $end ] || return 1; sleep 1; done; }
+# Where this Steam's own lines begin in its log. Older ones tell of other days.
+steam_line() { local n; n=$(cat "$RUN/steam-line" 2>/dev/null || echo 0); [ "$n" -le "$(log_lines)" ] && echo "$n" || echo 0; }
+knows_account() { tail -n +$(( $(steam_line) + 1 )) "$LOGIN_LOG" 2>/dev/null | grep -q 'SetSteamID( \[U:1:[1-9]'; }
+reached_steam() { tail -n +$(( $(steam_line) + 1 )) "$LOGIN_LOG" 2>/dev/null | grep -qE '\[(Connected|Logging On)'; }
+in_game_mode() { steam_running && [ "$(mode)" = game ]; }
+
+make_way() {  # ends a Steam that was started for something else, but not one that is loading
+  if steam_running; then
+    if downloading; then exit 17; fi
+    echo "@steam-switch"; stop_wine || exit 14
+  fi
+}
+go_online() {
+  if in_game_mode && [ ! -f "$RUN/offline" ]; then export WINEMSYNC=1; wait_signed_in "$(steam_line)" 60; return; fi
+  make_way; if [ "$(from_manifest AutoUpdateBehavior)" = 2 ]; then updates 0; fi      # the update somebody asked for is through
+  start_steam game; wait_signed_in "$(steam_line)" 60 game || return 1
+  sleep 2      # Steam learns of an update in the second after the sign-in
+}
+go_offline() {
+  local try i
+  if in_game_mode && [ -f "$RUN/offline" ] && knows_account; then export WINEMSYNC=1; return 0; fi
+  for try in 1 2; do      # its browser may freeze, as with the network
+    make_way; OFFLINE=1 start_steam game; echo "@offline"
+    for i in {1..${OFFLINE_SECONDS:-40}}; do knows_account && return 0; sleep 1; done
+  done
+  return 1
 }
 connect() {  # Steam in the background, with the network or without
-  local offline="" was="" n=0 fresh=""
-  online || offline=1; [ ! -f "$RUN/offline" ] || was=1;
-  if steam_running && [ "$(mode)" = game ] && [ "$offline" = "$was" ]; then export WINEMSYNC=1
-  else
-    if [ -z "$offline" ] && downloading; then exit 17; fi      # switching modes would stop a download in the middle
-    if steam_running; then echo "@steam-switch"; stop_wine || return 1; fi
-    [ "$(from_manifest AutoUpdateBehavior)" = 2 ] && updates 0      # the update somebody asked for is through
-    n=$(log_lines); OFFLINE=${offline:-0} start_steam game; fresh=1; [ -z "$offline" ] || echo "@offline"
+  if in_game_mode && [ ! -f "$RUN/offline" ] && signed_in "$(steam_line)"; then export WINEMSYNC=1; return 0; fi      # never touch one that works
+  if has_network 8; then
+    go_online && return 0
+    if reached_steam; then return 1; fi      # Steam answered: somebody has to sign in, or it is Steam's own trouble
   fi
-  if [ -n "$offline" ]; then wait_offline $n; elif [ -n "$fresh" ]; then wait_signed_in $n 60 game; else wait_signed_in $n 60; fi || return 1
-  [ -z "$fresh" ] || [ -n "$offline" ] || sleep 2      # Steam learns of an update in the second after the sign-in
+  go_offline && return 0
+  has_network 0 && go_online      # it came back while we were busy
 }
 log_lines() { [ -f "$LOGIN_LOG" ] && echo $(( $(wc -l < "$LOGIN_LOG") )) || echo 0; }
 
@@ -212,11 +236,13 @@ case "${1:-}" in
     game_running && exit 10
     [ -f "$BIN/$exe" ] || exit 13
     echo "@prepare"
-    connect || { online && exit 14; connect; } || exit 14      # the network may have gone while Steam was starting
+    connect || exit 14
     flags=$(from_manifest StateFlags); flags=${flags:-4}
     # Steam has an update: never start the game while its files change. When updates are held it only knows about one (2, 16).
     [ "$flags" = 4 ] || { { [ "$(from_manifest AutoUpdateBehavior)" = 1 ] || [ -f "$RUN/offline" ]; } && [ $(( flags & ~22 )) = 0 ]; } || exit 16
-    drop_browser
+    # After playing offline Steam may have to ask which of two saves is the right one, and its browser is what asks.
+    if [ -f "$RUN/offline" ]; then : > "$RUN/unsent"; fi
+    if [ -f "$RUN/unsent" ] && [ ! -f "$RUN/offline" ]; then sent=1; else sent=""; drop_browser; fi
     [ "${SKIP_INTRO:-0}" != 1 ] || put_away "$GAME/Modules/Native/Videos/"TWLogo_and_Partners.ivf(N)     # 16 seconds of logos; without the file the game goes on
     [[ "$exe" == *BLSE* ]] || unset HARMONY_CORE        # only the mod loader needs Harmony, and it needs the right one
     own=""; if [ "${OWN_RUNTIME:-0}" = 1 ] && [[ "$exe" != *BLSE* || -n "${HARMONY_CORE:-}" ]] && own_runtime; then own=1; fi
@@ -226,7 +252,7 @@ case "${1:-}" in
     set_config enable_dynamic_resolution_scale 0     # DXMT never finishes its GPU timers: Load Game hangs
     set_config keep_shader_cache_on_module_change 1  # or every mod change stops at a message box
     return_limit; lift_limit
-    game_mode on; trap 'game_mode auto' EXIT; trap 'exit 130' INT TERM
+    game_mode on; trap 'return_limit; game_mode auto' EXIT; trap 'exit 130' INT TERM
     echo "@game-start"
     print -r -- $$ > "$RUN/session"
     cd "$BIN"; code=0
@@ -236,6 +262,9 @@ case "${1:-}" in
     fi
     if [ -z "$own" ]; then echo "@runtime mono"; code=0; run_game "$BIN_WIN\\$exe" "$@" || code=$?; fi
     return_limit; game_mode auto; trap - EXIT; echo "@exit $code"; echo "@game-end"; bring_back videos      # the browser stays away as long as this Steam runs
+    [ -z "$sent" ] || rm -f "$RUN/unsent"
+    # Played offline, and the network is there again: Steam goes online, so that the saves can go too.
+    if [ -f "$RUN/offline" ] && has_network 0 && [ "$(cat "$RUN/session" 2>/dev/null)" = $$ ]; then ( go_online ) >/dev/null 2>&1 || true; fi
     # Steam gets time to upload the saves, then stops: it would sit in memory and on the battery for nothing.
     if [ "${KEEP_STEAM:-0}" != 1 ]; then
       # Mod updates may still be coming in. Another start, or somebody opening Steam's window, takes over from here.
@@ -250,6 +279,7 @@ case "${1:-}" in
     [[ "$what" == (list|needs|add|remove) ]] || exit 2; for id in "$@"; do [[ "$id" == <-> ]] || exit 2; done
     [ -x "$RUNTIME/bin/wine" ] && [ -f "$STEAM/steam.exe" ] || exit 15
     game_running && exit 10
+    has_network 3 || exit 14
     workshop_helper || exit 18
     [ ! -f "$RUN/offline" ] || ! steam_running || quit_steam || exit 14      # it was started without the internet
     n=0 again=(); if ! steam_running; then n=$(log_lines); again=(window -silent); start_steam $again; fi      # shows a window only when somebody has to sign in
