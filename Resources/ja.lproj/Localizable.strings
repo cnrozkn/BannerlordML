@@ -529,7 +529,7 @@
 "Translated by your Mac: %lld texts" = "Macが翻訳したテキスト：%lld";
 "macOS cannot translate into this language." = "macOSはこの言語に翻訳できません。";
 "macOS does not have the language yet. You can also add it in System Settings, under Language & Region, Translation Languages." = "macOSにこの言語がまだありません。システム設定の「言語と地域」にある「翻訳言語」からも追加できます。";
-"Mods without %1$@: %2$lld" = "%1$@に対応していないMOD：%2$lld";
+"Mods not fully in %1$@: %2$lld" = "%1$@に完全には対応していないMOD：%2$lld";
 "Your Mac can translate them, without the internet and for free. Neither the mods nor your saves are changed. Texts: %lld" = "インターネットなしで、無料でMacが翻訳できます。MODもセーブデータも変更されません。テキスト：%lld";
 "Translate" = "翻訳する";
 "Translating your mods into %@" = "MODを翻訳しています：%@";

@@ -30,7 +30,7 @@ Bannerlord'un Mac sürümü yok, Mac'teki Steam de onu kurmuyor. BannerlordML, W
 - **Mod listesi paylaşır.** Bir profilin modlarını küçük bir dosya ya da metin olarak kaydet. Açan kişi aynı profili, eksik modların bağlantılarıyla birlikte alır.
 - **Kayıtlarını korur.** Her başlangıçtan önce yedekler; her kaydın modlarının seninkinden farkını gösterir.
 - **Donan açılışı atlatır.** Oyun yaklaşık otuz açılışta bir, ekrana bir şey gelmeden donar. Uygulama bunu fark edip oyunu yeniden başlatır.
-- **Modları çevirir.** Modların çoğu yalnız İngilizcedir. Tek tıkla macOS onları oynadığın dile çevirir; Mac'inde, internetsiz. Uygulama ona oyunun kendi sözlerini öğretir ("party" parti değil birlik olur), emin olmadığını İngilizce bırakır. [Nasıl çalışıyor](docs/translation.md) (İngilizce).
+- **Modları çevirir.** Modların çoğu yalnız İngilizcedir. Tek tıkla macOS onları oynadığın dile çevirir; dil bir kez indikten sonra internetsiz, Mac'inde. (macOS 26 ya da sonrası ve hızlı motor gerekir.) Uygulama ona oyunun kendi sözlerini öğretir ("party" parti değil birlik olur), emin olmadığını İngilizce bırakır. [Nasıl çalışıyor](docs/translation.md) (İngilizce).
 - **Doğrudan sefere döner.** Kaydın yanındaki **Devam Et**'e bas, oyun o seferde açılsın.
 - **Grafikleri ayarlar.** İşlemcine, belleğine ve ekranına göre hesaplanan üç hazır ayar. Oynadıktan sonra haritadaki ve savaşlardaki kare hızını gösterir. Yavaşsa ölçtüğüne uyan tek bir değişiklik önerir; işe yarayıp yaramadığını bir sonraki oturum gösterir.
 - **Daha hızlı .NET ile çalıştırır.** Bannerlord, Xbox sürümü için yanında ikinci bir .NET getirir. Uygulama oyunu Wine'ın kendi .NET'i yerine onunla başlatır: 11 modlu seferimiz 37 yerine 27 saniyede açıldı, oyun 600 MB daha az bellek kullandı. Kare hızı yaklaşık aynı kalıyor. Oyun böyle açılışta çökerse uygulama kendiliğinden eski yola döner. [Nasıl çalışıyor](docs/engine.md) (İngilizce).
@@ -79,7 +79,7 @@ Yukarıdaki MacBook Air'de, 1920×1080 ve %85 çözünürlükle ölçtüklerimiz
 
 ## Kendin derlemek için
 
-Xcode 26 ya da sonrası gerekir.
+Xcode 26.4 ya da sonrası gerekir.
 
 ```bash
 scripts/build-app.sh   # dist/BannerlordML.app

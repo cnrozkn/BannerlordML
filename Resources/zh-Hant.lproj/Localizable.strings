@@ -529,7 +529,7 @@
 "Translated by your Mac: %lld texts" = "由你的 Mac 翻譯：%lld 則文字";
 "macOS cannot translate into this language." = "macOS 無法翻譯成這種語言。";
 "macOS does not have the language yet. You can also add it in System Settings, under Language & Region, Translation Languages." = "macOS 還沒有這種語言。你也可以在「系統設定」的「語言與地區」中的「翻譯語言」裡加入。";
-"Mods without %1$@: %2$lld" = "沒有%1$@的模組：%2$lld";
+"Mods not fully in %1$@: %2$lld" = "%1$@翻譯不完整的模組：%2$lld";
 "Your Mac can translate them, without the internet and for free. Neither the mods nor your saves are changed. Texts: %lld" = "你的 Mac 可以翻譯它們，不需要網路，完全免費。模組和存檔都不會改變。文字：%lld";
 "Translate" = "翻譯";
 "Translating your mods into %@" = "正在翻譯模組：%@";

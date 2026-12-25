@@ -523,7 +523,7 @@
 /* Translator */
 "macOS cannot translate into this language." = "macOS cannot translate into this language.";
 "macOS does not have the language yet. You can also add it in System Settings, under Language & Region, Translation Languages." = "macOS does not have the language yet. You can also add it in System Settings, under Language & Region, Translation Languages.";
-"Mods without %1$@: %2$lld" = "Mods without %1$@: %2$lld";
+"Mods not fully in %1$@: %2$lld" = "Mods not fully in %1$@: %2$lld";
 "Your Mac can translate them, without the internet and for free. Neither the mods nor your saves are changed. Texts: %lld" = "Your Mac can translate them, without the internet and for free. Neither the mods nor your saves are changed. Texts: %lld";
 "Translate" = "Translate";
 "Translating your mods into %@" = "Translating your mods into %@";

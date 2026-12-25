@@ -529,7 +529,7 @@
 "Translated by your Mac: %lld texts" = "Tradotti dal tuo Mac: %lld testi";
 "macOS cannot translate into this language." = "macOS non può tradurre in questa lingua.";
 "macOS does not have the language yet. You can also add it in System Settings, under Language & Region, Translation Languages." = "macOS non ha ancora questa lingua. Puoi anche aggiungerla in Impostazioni di Sistema, sotto Lingua e zona, Lingue di traduzione.";
-"Mods without %1$@: %2$lld" = "Mod senza %1$@: %2$lld";
+"Mods not fully in %1$@: %2$lld" = "Mod non del tutto in %1$@: %2$lld";
 "Your Mac can translate them, without the internet and for free. Neither the mods nor your saves are changed. Texts: %lld" = "Il tuo Mac può tradurle, senza internet e gratis. Né le mod né i salvataggi vengono modificati. Testi: %lld";
 "Translate" = "Traduci";
 "Translating your mods into %@" = "Traduzione delle mod in corso: %@";

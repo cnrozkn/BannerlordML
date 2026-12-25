@@ -55,7 +55,7 @@ struct SettingsView: View {
         Page(title: L("Settings")) { EmptyView() } content: {
             Group2(title: L("Language")) {
                 Row(title: L("App language"), detail: L("Follows your Mac. You can choose another one for this app in System Settings."), last: !translates) { Button(L("Open System Settings")) { NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.Localization-Settings.extension")!) } }
-                if translates { Row(title: L("Translate mods"), detail: L("For mods that do not speak the game's language, %@. macOS does it on this Mac, and new mods follow by themselves. Needs the fast engine.", model.translator.languageName), last: true) { Toggle(L("Translate mods"), isOn: Binding(get: { model.translator.isOn }, set: { model.translator.isOn = $0 })).labelsHidden().toggleStyle(.switch) } }
+                if translates { Row(title: L("Translate mods"), detail: L("For mods that do not speak the game's language, %@. macOS does it on this Mac, and new mods follow by themselves. Needs the fast engine.", model.translator.languageName), last: true) { Toggle(L("Translate mods"), isOn: Binding(get: { model.translator.isOn }, set: { model.translator.turn(on: $0) })).labelsHidden().toggleStyle(.switch) } }
             }
             Group2(title: L("Steam")) {
                 Row(title: L("Stay at this game version"), detail: L("Steam updates Bannerlord on its own, and a new version can break mods and campaigns. With this on, an update waits until you ask for it.")) { Toggle(L("Stay at this game version"), isOn: Binding(get: { model.holdsUpdates }, set: { model.holdUpdates($0) })).labelsHidden().toggleStyle(.switch).disabled(model.phase != .idle || !model.changing.isEmpty || model.isUpdating) }

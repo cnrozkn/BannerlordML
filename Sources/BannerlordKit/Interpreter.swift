@@ -58,6 +58,7 @@ public struct Interpreter: Sendable {
     /// The game has this very text itself.
     private func known(_ line: String) -> String? {
         guard line.contains(where: \.isLetter), Mask.spans(line).reduce(line, { $0.replacingOccurrences(of: $1, with: "") }).contains(where: \.isLetter) else { return line }
+        if let t = terms[line.lowercased()] { return polish(t, like: line) }      // alone as in a sentence
         if let t = official[line.lowercased()] { return polish(t, like: line) }
         if line.hasSuffix(":"), let t = official[line.dropLast().lowercased()] { return polish(t, like: line) + ":" }
         return nil
@@ -82,7 +83,7 @@ public struct Interpreter: Sendable {
                 guard all.allSatisfy({ $0.1 == first.1 }) else { return nil }
                 condition = String(first.1); variants = [Self.split(text.replacing(choice) { $0.2 }), Self.split(text.replacing(choice) { $0.3 ?? "" })]
             } else { variants = [Self.split(text)] }
-            if variants.joined().contains(where: { $0.line.contains("{?") || $0.line.contains("{\\?") }) { return nil }
+            if variants.joined().contains(where: { l in ["{?", "{\\?", "{:"].contains(where: l.line.contains) }) { return nil }
         }
         private static func split(_ text: String) -> [(before: String, line: String, after: String)] {
             var out: [(before: String, line: String, after: String)] = [], rest = text[...]
@@ -104,20 +105,20 @@ public struct Interpreter: Sendable {
     // MARK: One line
 
     struct Mask {
-        let phrase: Phrase; private let kept: [String], length: Int
-        /// Names in braces, markup, short tags such as [HoK], and addresses.
-        static let pattern = #/\{[^{}]*\}|<[^<>]*>|\[[A-Za-z][A-Za-z0-9]{0,5}\]|https?:\/\/\S+/#
+        let phrase: Phrase; private let kept: [String], length: Int, isList: Bool
+        /// Names in braces, markup, short tags such as [HoK], what a face does in a dialogue ([if:convo_shocked]), and addresses.
+        static let pattern = #/\{[^{}]*\}|<[^<>]*>|\[(?:if|ib|rf|rb):[^\[\]]*\]|\[[A-Za-z][A-Za-z0-9]{0,5}\]|https?:\/\/\S+/#
         static func spans(_ s: String) -> [String] { s.matches(of: pattern).map { String($0.0) } }
 
         init(_ line: String, braces: Bool, terms: (Substring) -> String) {
             var out = "", kept: [String] = [], at = line.startIndex
             for m in line.matches(of: Self.pattern) { out += terms(line[at..<m.range.lowerBound]) + (braces ? String(m.0) : "⟦\(kept.count)⟧"); kept.append(String(m.0)); at = m.range.upperBound }
-            phrase = Phrase(text: out + terms(line[at...]), braces: braces); self.kept = kept; length = line.count
+            phrase = Phrase(text: out + terms(line[at...]), braces: braces); self.kept = kept; length = line.count; isList = line.hasPrefix("-")
         }
         /// The answer with everything in its place, or nil when something is missing, doubled or changed.
         func undo(_ answer: String) -> String? {
             let answer = answer.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard answer.contains(where: \.isLetter), !answer.contains("\n"), !answer.hasPrefix("-"), answer.count < length * 4 + 24 else { return nil }
+            guard answer.contains(where: \.isLetter), !answer.contains("\n"), isList || !answer.hasPrefix("-"), answer.count < length * 4 + 24 else { return nil }
             if phrase.braces { return Self.spans(answer).sorted() == kept.sorted() && !answer.replacing(Self.pattern, with: "").contains(where: { "{}⟦⟧".contains($0) }) ? answer : nil }
             var out = answer
             for (i, k) in kept.enumerated() { guard out.ranges(of: "⟦\(i)⟧").count == 1 else { return nil }; out = out.replacingOccurrences(of: "⟦\(i)⟧", with: k) }
@@ -128,10 +129,9 @@ public struct Interpreter: Sendable {
     /// Puts the game's own word for a term into the English sentence. The translator then keeps it and inflects it:
     /// "Your birlik has no food left" -> "Birliğinizde yiyecek kalmadı". Left to itself it takes a party for a celebration.
     func useTerms(_ part: Substring) -> String {
-        let s = String(part); guard !terms.isEmpty else { return s }
-        let named = names.flatMap { s.ranges(of: $0) }
+        let s = String(part), named = names.flatMap { s.ranges(of: $0) }
         return s.replacing(#/\b[A-Za-z]+\b/#) { m in
-            let word = String(m.0); guard let term = terms[word.lowercased()], !named.contains(where: { $0.overlaps(m.range) }) else { return word }
+            let word = String(m.0); guard let term = terms[word.lowercased()] ?? Self.plain[word.lowercased()], !named.contains(where: { $0.overlaps(m.range) }) else { return word }
             // "garrison your troops", "she recruits prisoners": verbs
             let next = s[m.range.upperBound...].prefixMatch(of: #/\s+([A-Za-z]+)/#).map { $0.1.lowercased() } ?? ""
             if ["garrison", "recruits", "influence"].contains(word.lowercased()), ["a", "an", "the", "your", "their", "his", "her", "its", "my", "our", "this", "that", "these", "those", "how", "him", "them", "it", "me", "you", "prisoners", "troops", "units", "soldiers", "new"].contains(next) { return word }
@@ -142,7 +142,10 @@ public struct Interpreter: Sendable {
 
     private func polish(_ s: String, like english: String) -> String {
         var t = s
-        if english.count(where: \.isLetter) > 2, english == english.uppercased() { t = t.uppercased(with: locale) }
+        let words = english.replacing(Mask.pattern, with: "")
+        if words.count(where: \.isLetter) > 2, words == words.uppercased() {      // but not what is in the braces
+            var out = "", at = t.startIndex; for m in t.matches(of: Mask.pattern) { out += t[at..<m.range.lowerBound].uppercased(with: locale) + m.0; at = m.range.upperBound }; t = out + t[at...].uppercased(with: locale)
+        }
         if let last = english.last, !".!?…".contains(last), let end = t.last, ".。".contains(end), !t.hasSuffix("..") { t.removeLast() }
         if let a = english.first, let b = t.first, a.isLetter, b.isLetter {
             if a.isUppercase, b.isLowercase { t = t.prefix(1).uppercased(with: locale) + t.dropFirst() }
@@ -159,6 +162,10 @@ public struct Interpreter: Sendable {
         let s = s.replacing(#/([Bb]irli)k(?=[ieİE])/#) { "\($0.1)ğ" }      // the term's last letter softens, which the translator sometimes forgets
         return cases.reduce(s) { t, c in t.replacing(c.0) { "\($0.1)'{.\(c.1)}" } }
     }
+
+    /// Words mods use in a sense the translator does not think of: "Disabled prisoner recruitment" became one for disabled prisoners in
+    /// Japanese, "Vanilla training" is about ice cream in most languages, and friendly troops are kind ones.
+    static let plain = ["disable": "turn off", "disables": "turns off", "disabled": "turned off", "disabling": "turning off", "enable": "turn on", "enables": "turns on", "enabled": "turned on", "enabling": "turning on", "vanilla": "standard", "friendly": "allied", "leech": "drain"]
 
     /// The game's own words for what the translator gets wrong. Found by comparing the game's English with its other languages, and
     /// only kept where a test showed that the word was wrong without this and right with it.
