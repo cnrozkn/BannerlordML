@@ -1,7 +1,7 @@
 // BannerlordML.exe: loads the .NET runtime that ships with the game and hands over to BannerlordML.Start.exe (Runtime.cs).
 //   BannerlordML.exe PROGRAM [ARG..]
-// The game brings .NET 6 for its Xbox edition. Under Wine its Steam edition would run on Wine Mono instead, which loads
-// slower, runs mods slower and needs more memory. scripts/make-runtime.sh compiles this with Xcode's clang, no C library.
+// The game brings .NET 6 for its Xbox edition. Under Wine its Steam edition would run on Wine Mono instead, which takes longer
+// to load and needs more memory: docs/engine.md has the numbers. scripts/make-runtime.sh compiles this with Xcode's clang, no C library.
 // Exit code 90 means that the runtime did not start; engine.sh then uses Wine Mono.
 typedef unsigned short W; typedef unsigned int U; typedef void *P;
 #define API __declspec(dllimport)

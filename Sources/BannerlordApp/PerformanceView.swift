@@ -36,7 +36,7 @@ struct PerformanceView: View {
                 }.disabled(locked)
             }
             Group2(title: L("While playing")) {
-                Row(title: L("Fast engine"), detail: !model.canUseFastEngine ? L("Not available: files for it are missing in the game or in Harmony.") : model.isDetoured ? L("The game crashed at startup this way with the mods that are on. They get the standard engine until one of them is updated.") : L("Runs the game on the .NET it brings along: shorter loading, a little faster in battles, less memory. If it crashes at startup that way, the app takes the standard engine by itself.")) {
+                Row(title: L("Fast engine"), detail: !model.canUseFastEngine ? L("Not available: files for it are missing in the game or in Harmony.") : model.isDetoured ? L("The game crashed at startup this way with the mods that are on. They get the standard engine until one of them is updated.") : L("Runs the game on the .NET it brings along: it loads faster and needs less memory. If it crashes at startup that way, the app takes the standard engine by itself.")) {
                     if model.isDetoured { Button(L("Try again")) { model.forgetDetours() } }
                     Toggle(L("Fast engine"), isOn: $model.fastEngine).labelsHidden().toggleStyle(.switch).disabled(!model.canUseFastEngine)
                 }

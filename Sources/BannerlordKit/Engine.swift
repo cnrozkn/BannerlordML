@@ -7,8 +7,8 @@ public struct Engine: Sendable {
     }
     public enum Step: String, Sendable { case prepare, steamSwitch = "steam-switch", steamStart = "steam-start", gameStart = "game-start", gameEnd = "game-end" }
 
-    /// What runs the game's code. `own` is the .NET that comes with the game for its Xbox edition: it loads faster, runs battles and
-    /// mods faster and needs less memory. `mono` is Wine's replacement for .NET, which the Steam edition would use by itself.
+    /// What runs the game's code. `own` is the .NET that comes with the game for its Xbox edition: it loads faster and needs less
+    /// memory. `mono` is Wine's replacement for .NET, which the Steam edition would use by itself.
     public enum Runtime: String, Codable, Sendable { case own, mono }
 
     let paths: Paths, script: URL

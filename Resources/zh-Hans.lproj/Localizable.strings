@@ -522,5 +522,5 @@
 "The fast engine is faster, but a mod can have trouble with it." = "快速引擎更快，但个别模组可能会出问题。";
 "Fast engine" = "快速引擎";
 "The game crashed at startup this way with the mods that are on. They get the standard engine until one of them is updated." = "启用当前这些模组时，游戏以这种方式启动会崩溃。在其中某个模组更新之前，将使用标准引擎。";
-"Runs the game on the .NET it brings along: shorter loading, a little faster in battles, less memory. If it crashes at startup that way, the app takes the standard engine by itself." = "使用游戏自带的 .NET 运行：加载更短，战斗略快，占用内存更少。如果这样启动时崩溃，应用会自动改用标准引擎。";
+"Runs the game on the .NET it brings along: it loads faster and needs less memory. If it crashes at startup that way, the app takes the standard engine by itself." = "使用游戏自带的 .NET 运行：加载更快，占用内存更少。如果这样启动时崩溃，应用会自动改用标准引擎。";
 "Not available: files for it are missing in the game or in Harmony." = "不可用：游戏或 Harmony 缺少所需的文件。";

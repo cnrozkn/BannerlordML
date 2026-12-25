@@ -522,5 +522,5 @@
 "The fast engine is faster, but a mod can have trouble with it." = "高速エンジンのほうが速いですが、MODによっては問題が起きることがあります。";
 "Fast engine" = "高速エンジン";
 "The game crashed at startup this way with the mods that are on. They get the standard engine until one of them is updated." = "有効なMODでは、この方法だと起動時にゲームがクラッシュしました。いずれかが更新されるまで標準エンジンを使います。";
-"Runs the game on the .NET it brings along: shorter loading, a little faster in battles, less memory. If it crashes at startup that way, the app takes the standard engine by itself." = "ゲームに付属する.NETで動かします。読み込みが短く、戦闘が少し速くなり、メモリも少なくて済みます。起動時にクラッシュした場合は自動で標準エンジンに切り替わります。";
+"Runs the game on the .NET it brings along: it loads faster and needs less memory. If it crashes at startup that way, the app takes the standard engine by itself." = "ゲームに付属する.NETで動かします。読み込みが速く、メモリも少なくて済みます。起動時にクラッシュした場合は自動で標準エンジンに切り替わります。";
 "Not available: files for it are missing in the game or in Harmony." = "利用できません。ゲームまたはHarmonyに必要なファイルがありません。";

@@ -522,5 +522,5 @@
 "The fast engine is faster, but a mod can have trouble with it." = "Hızlı motor daha hızlı ama bir mod onunla sorun yaşayabilir.";
 "Fast engine" = "Hızlı motor";
 "The game crashed at startup this way with the mods that are on. They get the standard engine until one of them is updated." = "Oyun, açık olan modlarla bu şekilde açılışta çöktü. Biri güncellenene kadar standart motorla açılacak.";
-"Runs the game on the .NET it brings along: shorter loading, a little faster in battles, less memory. If it crashes at startup that way, the app takes the standard engine by itself." = "Oyunu yanında getirdiği .NET ile çalıştırır: yükleme kısalır, savaşlar biraz hızlanır, bellek azalır. Oyun böyle açılışta çökerse uygulama kendiliğinden standart motora geçer.";
+"Runs the game on the .NET it brings along: it loads faster and needs less memory. If it crashes at startup that way, the app takes the standard engine by itself." = "Oyunu yanında getirdiği .NET ile çalıştırır: daha hızlı açılır, daha az bellek kullanır. Oyun böyle açılışta çökerse uygulama kendiliğinden standart motora geçer.";
 "Not available: files for it are missing in the game or in Harmony." = "Kullanılamıyor: oyunda ya da Harmony'de gereken dosyalar eksik.";

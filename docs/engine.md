@@ -6,18 +6,16 @@ The game also brings a second .NET along: `bin/Win64_Shipping_Client/Microsoft.N
 
 ## What it gains
 
-Measured on a MacBook Air M4 with Bannerlord v1.5.7, in a 1280×720 window with light graphics, so that the processor sets the pace. The more the graphics chip has to do, the smaller the difference.
+Time and memory, not frames. Measured on a MacBook Air M4 with Bannerlord v1.5.7, in a 1280×720 window with light graphics, so that the processor sets the pace. Two runs on each engine in the order fast, standard, standard, fast, with a pause to cool down before every run and nobody using the Mac.
 
-| | Wine Mono | The game's .NET |
+| With 11 mods | Standard (Wine Mono) | Fast (the game's .NET) |
 |---|---|---|
-| Start to the main menu, 4 mods | 22.7 s | 15.9 s |
-| Start to the campaign map, 11 mods | 38 s | 28 s |
-| Campaign map, 11 mods, paused / walking / fast forward | 91 / 82 / 85 FPS | 102 / 96 / 102 FPS |
-| Battle, 500 soldiers: approach / melee | 190 / 165 FPS | 221 / 196 FPS |
-| Battle, 1000 soldiers: approach / melee | 93 / 97 FPS | 109 / 106 FPS |
-| Memory on the campaign map, 11 mods | 6.4 GB | 5.8 GB |
+| Start to the campaign map, Steam already open | 37 s | 27 s |
+| Memory on the campaign map | 6.4 GB | 5.8 GB |
+| Campaign map, walking / fast forward | 109 / 110 FPS | 110 / 114 FPS |
+| Processor work for one frame of the map (instructions) | 234 million | 200 million |
 
-Without mods the campaign map ran at the same speed on both.
+In a battle of 1000 soldiers the fast engine ran at 121 FPS during the approach and 123 in the melee, the standard one at 120 and 116 (three runs against two). The single runs of the fast one lay between 114 and 129, so take that as no difference. At 1080p with normal graphics, which we have not compared, the graphics chip sets the pace and there should be even less of one.
 
 ## How it works
 
@@ -47,4 +45,4 @@ Saves made on either engine open on the other one.
 
 These 17 started and loaded a campaign: Harmony, ButterLib, UIExtenderEx, Mod Configuration Menu, Diplomacy, Better Time, Family Tree, MB Fast Dialogue, Xorberax's Legacy, Take Both Reloaded, Take Both Fixed, Character Development Editor, Improved Garrisons, Heal on Kill, Unblockable Thrust, Realistic Battle Mod, and More Trait Info v1.3.1.1, which crashes the game on Wine Mono. Enable Achievement crashes on both: it was made for an older game.
 
-To compare the two yourself, use the switch under Performance. A warm Mac is a slow Mac: measure in turns, and let it cool down in between. We first measured one engine after the other and got twice the real difference.
+To compare the two yourself, use the switch under Performance. A warm Mac is a slow Mac: measure in turns, and let it cool down in between. We first measured one engine after the other and saw battles that were 18 % faster, which was only the heat.

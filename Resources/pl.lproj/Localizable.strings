@@ -522,5 +522,5 @@
 "The fast engine is faster, but a mod can have trouble with it." = "Szybki silnik jest szybszy, ale mod może mieć z nim kłopoty.";
 "Fast engine" = "Szybki silnik";
 "The game crashed at startup this way with the mods that are on. They get the standard engine until one of them is updated." = "Z włączonymi modami gra uruchomiona w ten sposób przestała działać przy starcie. Będą używać standardowego silnika, dopóki któryś nie zostanie zaktualizowany.";
-"Runs the game on the .NET it brings along: shorter loading, a little faster in battles, less memory. If it crashes at startup that way, the app takes the standard engine by itself." = "Uruchamia grę na dołączonym do niej .NET: krótsze wczytywanie, nieco szybsze bitwy, mniej pamięci. Jeśli tak przestanie działać przy starcie, aplikacja sama przejdzie na standardowy silnik.";
+"Runs the game on the .NET it brings along: it loads faster and needs less memory. If it crashes at startup that way, the app takes the standard engine by itself." = "Uruchamia grę na dołączonym do niej .NET: wczytuje się szybciej i potrzebuje mniej pamięci. Jeśli tak przestanie działać przy starcie, aplikacja sama przejdzie na standardowy silnik.";
 "Not available: files for it are missing in the game or in Harmony." = "Niedostępne: w grze lub w Harmony brakuje potrzebnych plików.";
