@@ -335,7 +335,8 @@ import Testing
     func frames(_ from: Int, _ count: Int, ms: Double) -> [String] { (from..<from + count).map { t in let c = String(format: "%02d:%02d:%02d", t / 3600 % 24, t / 60 % 60, t % 60); return "2026-12-24 \(c).500 wine[1:2] metal-HUD: 9,100.00,200.00," + Array(repeating: String(format: "%.2f,0.00", ms), count: Int(1000 / ms)).joined(separator: ",") } }
     @Test func mapAndBattlesApartWithoutLoading() throws {
         let game = "[10:00:00.000] X.GauntletInitialScreen::HandleResume \n[10:01:00.000] SandBox.View.Map.MapScreen::HandleResume \n[10:03:00.000] T.View.Screens.MissionScreen::HandleResume \n[10:05:00.000] SandBox.View.Map.MapScreen::HandleResume \n"
-        let m = 36_060, log = ["@game-start"] + frames(m - 60, 60, ms: 10) + frames(m, 10, ms: 200) + frames(m + 10, 110, ms: 20) + frames(m + 120, 110, ms: 25) + frames(m + 230, 10, ms: 50) + ["@game-end"]
+        let m = 36_060, parts: [[String]] = [["@game-start"], frames(m - 60, 60, ms: 10), frames(m, 10, ms: 200), frames(m + 10, 110, ms: 20), frames(m + 120, 110, ms: 25), frames(m + 230, 10, ms: 50), ["@game-end"]]
+        let log = parts.flatMap { $0 }
         let r = PlaySession.measure(frameLog: log.joined(separator: "\n"), gameLog: game)
         let map = try #require(r.map), battle = try #require(r.battle); #expect(map.average == 50); #expect((36...38).contains(battle.average)); #expect(battle.low == 20)
     }
