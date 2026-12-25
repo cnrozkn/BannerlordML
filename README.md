@@ -18,7 +18,9 @@ English · [Türkçe](README.tr.md)
 
 Bannerlord has no Mac version, and Steam on a Mac will not install it. BannerlordML sets up everything the Windows game needs, has Steam download it with your own account, and manages your mods. One app, one Install button.
 
-> **Not released yet.** A complete setup from nothing, including the 65 GB game download, works on the Mac it was written on (M4, macOS 27). No other Mac has been tested yet.
+**[Download BannerlordML](https://github.com/cnrozkn/BannerlordML/releases/latest)** · free, open source, notarized by Apple
+
+> **An early version.** It works on the Mac it was written on, a MacBook Air M4 with macOS 27: from nothing to a modded campaign, including the 65 GB download. We have not tried any other Mac yet. If you do, [tell us how it went](https://github.com/cnrozkn/BannerlordML/issues/new/choose).
 
 ## What it does
 
@@ -50,9 +52,10 @@ Bannerlord has no Mac version, and Steam on a Mac will not install it. Bannerlor
 
 ## Setup
 
-1. Open the app and press **Install**.
-2. Sign in to Steam in the window that opens. The app never sees your password.
-3. The download starts by itself, and Steam stays out of sight. Keep your Mac plugged in until it is done.
+1. Download `BannerlordML.dmg` from the [latest release](https://github.com/cnrozkn/BannerlordML/releases/latest), open it and drag the app to **Applications**.
+2. Open the app and press **Install**.
+3. Sign in to Steam in the window that opens. The app never sees your password.
+4. The download starts by itself, and Steam stays out of sight. Keep your Mac plugged in until it is done.
 
 ### Requirements
 
@@ -60,7 +63,7 @@ Bannerlord has no Mac version, and Steam on a Mac will not install it. Bannerlor
 - Bannerlord in your Steam account
 - 85 GB of free space, on an APFS disk of your choice
 
-Tested on one Mac only: MacBook Air M4 (24 GB), macOS 27.2.1, Bannerlord v1.5.7. If you try another one, [tell us how it went](https://github.com/cnrozkn/BannerlordML/issues/new/choose).
+Tested on one Mac only: MacBook Air M4 (24 GB), macOS 27.2.1, Bannerlord v1.5.7.
 
 ## When the game updates
 
@@ -71,6 +74,8 @@ If an update breaks a mod, turn it off or wait for its author. If it breaks the 
 ## Performance
 
 On the MacBook Air above, at 1920×1080 with 85 % resolution, we measured about 49 FPS on the campaign map, 58 in a field battle, and 42 in a siege with 160 soldiers on each side. Large sieges are limited by the processor, so fewer soldiers helps most. The first battle can stutter for about half a minute at its start.
+
+A MacBook Air has no fan, so it slows down once it is warm. In a session of an hour and a half with 11 mods, limited to 60 FPS, battles ran at 59 FPS for the first ten minutes and at 49 on average after that, and the map mostly at 35 to 45. The player did not notice. [More about heat](docs/heat.md).
 
 ## Known limits
 

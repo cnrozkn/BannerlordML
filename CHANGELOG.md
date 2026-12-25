@@ -2,7 +2,7 @@
 
 This project follows [Semantic Versioning](https://semver.org). Dates are year-month-day.
 
-## Unreleased
+## 0.9.0
 
 First public version.
 

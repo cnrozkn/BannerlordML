@@ -25,6 +25,10 @@ A display can only show whole steps: 60, 30 or 20 on one with 60 Hz. The app off
 
 While another program is in front, the game draws 30 frames a second. That took 1.8 W instead of 7.9. It goes back to full speed within half a second of coming to the front. This needs mods to be on, because it uses Harmony, and the [fast engine](engine.md).
 
+## A long session
+
+Half the processor power does not keep a MacBook Air cool for ever. In a real session of an hour and a half (1080p display, 85 % resolution, 11 mods, limit 60), battles started at 59 FPS and averaged 49 once the Mac was warm; the map fell from 58 to between 35 and 45. After three minutes behind another window the map was back at 60, and two minutes later at 45. So this is heat, not mods or memory. Whoever plays on such a Mac and minds it can try a lower resolution scale or 30 frames; we have not measured yet how much each of them helps over an hour.
+
 ## Measuring it yourself
 
 `proc_pid_rusage` with `RUSAGE_INFO_V6` counts the energy a process takes from the processor. Compare only at the same temperature: a warm Mac runs its processor slower and more economically, and the numbers turn around. The graphics chip is not in them.

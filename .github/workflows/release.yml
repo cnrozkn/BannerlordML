@@ -1,11 +1,10 @@
 name: Release
 
-# Pushing a tag such as v1.0.0 builds, signs and notarizes the app, then drafts a release with the disk image.
+# Started by hand on a tag such as v1.0.0: builds, signs and notarizes the app, then drafts a release with the disk image.
+# Releases so far were made on the author's Mac with scripts/package.sh, which does the same.
 # Needs these repository secrets: SIGNING_CERTIFICATE (base64 .p12, Developer ID Application), SIGNING_PASSWORD,
 # NOTARY_KEY (base64 .p8), NOTARY_KEY_ID, NOTARY_ISSUER.
-on:
-  push:
-    tags: ['v*']
+on: workflow_dispatch
 
 permissions:
   contents: write
@@ -14,6 +13,7 @@ permissions:
 
 jobs:
   app:
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -36,7 +36,7 @@ jobs:
           NOTARY_ISSUER: ${{ secrets.NOTARY_ISSUER }}
         run: |
           echo "$NOTARY_KEY" | base64 --decode > "$RUNNER_TEMP/key.p8"
-          VERSION="${GITHUB_REF_NAME#v}" IDENTITY="Developer ID Application" NOTARY_KEY_FILE="$RUNNER_TEMP/key.p8" scripts/package.sh
+          VERSION="${GITHUB_REF_NAME#v}" NOTARY_KEY_FILE="$RUNNER_TEMP/key.p8" scripts/package.sh
           rm "$RUNNER_TEMP/key.p8"
       # Lets anyone check that a download was built here: gh attestation verify BannerlordML.dmg --owner <owner>
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2

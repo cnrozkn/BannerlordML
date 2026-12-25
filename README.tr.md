@@ -18,7 +18,9 @@
 
 Bannerlord'un Mac sürümü yok, Mac'teki Steam de onu kurmuyor. BannerlordML, Windows oyununun ihtiyaç duyduğu her şeyi hazırlar, oyunu kendi hesabınla Steam'e indirtir ve modlarını yönetir. Tek uygulama, tek Kur düğmesi.
 
-> **Henüz yayımlanmadı.** 65 GB'lık oyun indirmesi dahil sıfırdan kurulum, yazıldığı Mac'te (M4, macOS 27) çalışıyor. Başka bir Mac'te henüz denenmedi.
+**[BannerlordML'yi indir](https://github.com/cnrozkn/BannerlordML/releases/latest)** · ücretsiz, açık kaynak, Apple onaylı
+
+> **Erken sürüm.** Yazıldığı Mac'te (MacBook Air M4, macOS 27) çalışıyor: 65 GB'lık indirme dahil sıfırdan modlu sefere kadar. Başka bir Mac'te henüz denemedik. Denersen [nasıl gittiğini yaz](https://github.com/cnrozkn/BannerlordML/issues/new/choose).
 
 ## Ne yapar
 
@@ -47,9 +49,10 @@ Ekran görüntüleri [İngilizce sayfada](README.md).
 
 ## Kurulum
 
-1. Uygulamayı aç, **Kur**'a bas.
-2. Açılan pencerede Steam'e giriş yap. Uygulama parolanı hiç görmez.
-3. İndirme kendiliğinden başlar, Steam ortada görünmez. Bitene kadar Mac'in prize takılı kalsın.
+1. [Son sürümden](https://github.com/cnrozkn/BannerlordML/releases/latest) `BannerlordML.dmg` dosyasını indir, aç ve uygulamayı **Applications** klasörüne sürükle.
+2. Uygulamayı aç, **Kur**'a bas.
+3. Açılan pencerede Steam'e giriş yap. Uygulama parolanı hiç görmez.
+4. İndirme kendiliğinden başlar, Steam ortada görünmez. Bitene kadar Mac'in prize takılı kalsın.
 
 ### Gerekenler
 
@@ -57,7 +60,7 @@ Ekran görüntüleri [İngilizce sayfada](README.md).
 - Steam hesabında Bannerlord
 - Seçeceğin APFS biçimli bir diskte 85 GB boş yer
 
-Yalnız tek bir Mac'te denendi: MacBook Air M4 (24 GB), macOS 27.2.1, Bannerlord v1.5.7. Başka bir Mac'te denersen [nasıl gittiğini yaz](https://github.com/cnrozkn/BannerlordML/issues/new/choose).
+Yalnız tek bir Mac'te denendi: MacBook Air M4 (24 GB), macOS 27.2.1, Bannerlord v1.5.7.
 
 ## Oyun güncellenince
 
@@ -68,6 +71,8 @@ Güncelleme bir modu bozarsa onu kapat ya da yazarını bekle. Oyunu Mac'te boza
 ## Performans
 
 Yukarıdaki MacBook Air'de, 1920×1080 ve %85 çözünürlükle ölçtüklerimiz: sefer haritasında yaklaşık 49, meydan savaşında 58, iki tarafta 160'ar askerli kuşatmada 42 FPS. Büyük kuşatmalarda sınır işlemcidir; en çok asker sayısını düşürmek işe yarar. İlk savaş, başındaki yarım dakikada takılabilir.
+
+MacBook Air'de fan yok, ısınınca yavaşlar. 11 modla ve 60 FPS sınırıyla bir buçuk saatlik oyunda savaşlar ilk on dakika 59, sonrasında ortalama 49 FPS ile, harita çoğunlukla 35-45 FPS ile çalıştı. Oynayan kişi bunu fark etmedi. [Isı hakkında (İngilizce)](docs/heat.md).
 
 ## Bilinen sınırlar
 
