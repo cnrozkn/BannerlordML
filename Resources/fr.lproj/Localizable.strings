@@ -302,7 +302,7 @@
 "Installed both from the Workshop and by hand. The copy installed by hand is used." = "Installé à la fois depuis le Workshop et manuellement. La copie installée manuellement est utilisée.";
 "The ordering rules of your mods contradict each other." = "Les règles d’ordre de vos mods se contredisent.";
 "Built for game version %@. It may work, without any guarantee." = "Conçu pour la version %@ du jeu. Il peut fonctionner, sans garantie.";
-"We have seen this version crash the game at startup on a Mac." = "Nous avons vu cette version faire planter le jeu au lancement sur un Mac.";
+"This version crashes the game at startup on the standard engine. The fast engine runs it." = "Avec le moteur standard, cette version fait planter le jeu au démarrage. Le moteur rapide la prend en charge.";
 
 /* PerformanceView */
 "%1$@, graphics cores: %2$lld, memory: %3$lld GB, display: %4$@" = "%1$@, cœurs graphiques : %2$lld, mémoire : %3$lld Go, écran : %4$@";
@@ -515,3 +515,11 @@
 "Simpler textures need less of it. Quitting other apps while you play helps too." = "Des textures plus simples en demandent moins. Quitter les autres apps pendant que vous jouez aide aussi.";
 "Skip the opening video" = "Passer la vidéo d’ouverture";
 "The logos take 16 seconds at every start." = "Les logos durent 16 secondes à chaque démarrage.";
+
+/* The two engines */
+"That did not work. Trying the standard engine." = "Cela n’a pas fonctionné. Essai avec le moteur standard.";
+"Try the standard engine" = "Essayer le moteur standard";
+"The fast engine is faster, but a mod can have trouble with it." = "Le moteur rapide est plus rapide, mais un mod peut mal le supporter.";
+"Fast engine" = "Moteur rapide";
+"The game did not start this way with the mods that are on. They get the standard engine until one of them is updated." = "Le jeu n’a pas démarré ainsi avec les mods activés. Ils utilisent le moteur standard jusqu’à la mise à jour de l’un d’eux.";
+"Runs the game on the .NET it brings along: shorter loading, smoother battles, less memory. If it does not start that way, the app takes the standard engine by itself." = "Exécute le jeu avec le .NET qu’il fournit : chargements plus courts, batailles plus fluides, moins de mémoire. S’il ne démarre pas ainsi, l’app passe d’elle-même au moteur standard.";

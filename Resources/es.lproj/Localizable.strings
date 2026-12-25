@@ -302,7 +302,7 @@
 "Installed both from the Workshop and by hand. The copy installed by hand is used." = "Está instalado desde Workshop y también a mano. Se usa la copia instalada a mano.";
 "The ordering rules of your mods contradict each other." = "Las reglas de orden de tus mods se contradicen.";
 "Built for game version %@. It may work, without any guarantee." = "Hecho para la versión %@ del juego. Puede que funcione, pero no hay garantía.";
-"We have seen this version crash the game at startup on a Mac." = "Hemos visto que esta versión hace fallar el juego al arrancar en un Mac.";
+"This version crashes the game at startup on the standard engine. The fast engine runs it." = "Con el motor estándar, esta versión cierra el juego al arrancar. Con el motor rápido funciona.";
 
 /* PerformanceView */
 "%1$@, graphics cores: %2$lld, memory: %3$lld GB, display: %4$@" = "%1$@, núcleos de GPU: %2$lld, memoria: %3$lld GB, pantalla: %4$@";
@@ -515,3 +515,11 @@
 "Simpler textures need less of it. Quitting other apps while you play helps too." = "Unas texturas más simples necesitan menos. También ayuda cerrar otras apps mientras juegas.";
 "Skip the opening video" = "Saltar el vídeo inicial";
 "The logos take 16 seconds at every start." = "Los logotipos duran 16 segundos en cada inicio.";
+
+/* The two engines */
+"That did not work. Trying the standard engine." = "No ha funcionado. Probando con el motor estándar.";
+"Try the standard engine" = "Probar el motor estándar";
+"The fast engine is faster, but a mod can have trouble with it." = "El motor rápido es más veloz, pero un mod puede tener problemas con él.";
+"Fast engine" = "Motor rápido";
+"The game did not start this way with the mods that are on. They get the standard engine until one of them is updated." = "El juego no arrancó así con los mods activados. Usarán el motor estándar hasta que se actualice alguno.";
+"Runs the game on the .NET it brings along: shorter loading, smoother battles, less memory. If it does not start that way, the app takes the standard engine by itself." = "Ejecuta el juego con el .NET que trae consigo: cargas más cortas, batallas más fluidas y menos memoria. Si no arranca así, la app pasa sola al motor estándar.";

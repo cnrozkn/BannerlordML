@@ -68,6 +68,12 @@ final class AppModel {
     @ObservationIgnored private var hunting: Task<Void, Never>?
     private(set) var isRemoving = false
     var skipIntro = UserDefaults.standard.object(forKey: "skipIntro") as? Bool ?? true { didSet { UserDefaults.standard.set(skipIntro, forKey: "skipIntro") } }
+    /// Runs the game on its own .NET instead of Wine Mono, except with the mods it did not start with there.
+    var fastEngine = UserDefaults.standard.object(forKey: "fastEngine") as? Bool ?? true { didSet { UserDefaults.standard.set(fastEngine, forKey: "fastEngine"); detours = [] } }
+    private var detours = UserDefaults.standard.stringArray(forKey: "detours") ?? [] { didSet { UserDefaults.standard.set(detours, forKey: "detours") } }
+    /// The start under way or the last one. A game that crashes before its menu gets a second try on the other engine, without a question.
+    private struct Attempt { var withMods: Bool, save: SaveFile?, mods: [ModInfo], runtime: Engine.Runtime, isDetour = false, firstCrash: CrashReport? }
+    private var attempt: Attempt?
     var keepSteam = UserDefaults.standard.bool(forKey: "keepSteam") { didSet { UserDefaults.standard.set(keepSteam, forKey: "keepSteam") } }
     private(set) var update = GameUpdate.none
     private(set) var holdsUpdates = false
@@ -118,7 +124,7 @@ final class AppModel {
     /// In the profile, but no longer on disk.
     var gone: [String] { enabled.filter { id in !library.mods.contains { $0.id == id } } }
     func forget(_ id: String) { store.active.enabled.removeAll { $0 == id }; changed() }
-    func issues(_ mod: ModInfo) -> [ModIssue] { (plan.issues[mod.id] ?? []).filter { $0 != .duplicate || !history.holds(mod) } }
+    func issues(_ mod: ModInfo) -> [ModIssue] { (plan.issues[mod.id] ?? []).filter { ($0 != .duplicate || !history.holds(mod)) && ($0 != .crashesOnMac || !fastEngine || isDetoured) } }
     func name(_ id: String) -> String { library.mod(id)?.name ?? id }
     var blockers: Int { plan.issues.values.filter { $0.contains(where: \.blocksLaunch) }.count }
 
@@ -449,7 +455,16 @@ final class AppModel {
     func canContinue(_ save: SaveFile) -> Bool { let c = comparison(save); return c.missing.isEmpty && c.off.isEmpty && !c.olderGame && engine.canContinue }
     func launchAnyway() { if let w = waiting { waiting = nil; launch(withMods: w.withMods, save: w.save, steamAsked: true) } }
 
-    func launch(withMods: Bool, save: SaveFile? = nil, steamAsked: Bool = false) {
+    private func runtime(for mods: [ModInfo]) -> Engine.Runtime { fastEngine && !detours.contains(Engine.fingerprint(mods, game: library.gameVersion)) ? .own : .mono }
+    /// The mods that are on did not start on the fast engine, so they get the standard one.
+    var isDetoured: Bool { fastEngine && runtime(for: active) == .mono }
+    func forgetDetours() { detours = [] }
+    var isSecondTry: Bool { attempt?.isDetour == true }
+    /// A crash while playing on the fast engine. It may be the engine's fault, so the other one is worth a try.
+    var canTryStandard: Bool { crash != nil && attempt?.runtime == .own && phase == .idle }
+    func tryStandard() { if let a = attempt { launch(withMods: a.withMods, save: a.save, steamAsked: true, detourAfter: crash) } }
+
+    func launch(withMods: Bool, save: SaveFile? = nil, steamAsked: Bool = false, detourAfter: CrashReport? = nil) {
         guard phase == .idle else { return }
         reload()
         if isUpdating || update.isUnderWay { notice = message(.updateWaiting); return }
@@ -462,7 +477,8 @@ final class AppModel {
         let modded = withMods && !active.isEmpty, plan = modded ? self.plan : LoadPlan.make(library: library, enabled: [])
         do {
             crash = nil; sawGame = false; loaded = false; sawMenu = false; started = Date(); phase = .starting(nil); played = modded ? active : []
-            process = try engine.launch(plan: plan, library: library, withMods: modded, save: save, stats: stats, keepSteam: keepSteam, skipIntro: skipIntro)
+            let r = detourAfter == nil ? runtime(for: played) : .mono; attempt = Attempt(withMods: withMods, save: save, mods: played, runtime: r, isDetour: detourAfter != nil, firstCrash: detourAfter)
+            process = try engine.launch(plan: plan, library: library, withMods: modded, save: save, stats: stats, keepSteam: keepSteam, skipIntro: skipIntro, runtime: r)
         } catch { phase = .idle; notice = Notice(title: L("The game did not start"), text: error.localizedDescription, fix: .report) }
     }
 
@@ -526,11 +542,17 @@ final class AppModel {
     }
     func stopHunt() { hunting?.cancel(); if hunting == nil { hunt = nil } }
 
-    /// One start: true once the main menu is there, false when the game crashes or never gets that far.
+    /// True once the main menu is there, false when the game crashes or never gets that far. On both engines: a mod only one of them
+    /// has trouble with does not stop anybody from playing.
     private func startsToMenu(_ ids: [String], suspects: Int) async throws -> Bool {
         hunt?.start += 1; hunt?.testing = suspects
-        let e = engine, p = paths, begun = Date(), mods = library.mods.filter { ids.contains($0.id) }
-        let run = try engine.launch(plan: LoadPlan.make(library: library, enabled: ids), library: library, withMods: true, stats: .off, keepSteam: true)
+        let mods = library.mods.filter { ids.contains($0.id) }, first = runtime(for: mods)
+        if try await reachesMenu(ids, mods, first) { return true }
+        return first == .own ? try await reachesMenu(ids, mods, .mono) : false
+    }
+    private func reachesMenu(_ ids: [String], _ mods: [ModInfo], _ runtime: Engine.Runtime) async throws -> Bool {
+        let e = engine, p = paths, begun = Date()
+        let run = try engine.launch(plan: LoadPlan.make(library: library, enabled: ids), library: library, withMods: true, stats: .off, keepSteam: true, runtime: runtime)
         defer { _ = try? e.closeGame() }
         var fine: Bool?
         while fine == nil {
@@ -600,7 +622,7 @@ final class AppModel {
             let running = await Task.detached { Engine.isGameRunning() }.value
             if running { sawGame = true; if loaded { looks.all += 1; if MacInfo.isShortOfMemory { looks.short += 1 } } }
             if let p = process {
-                if running, !loaded { sawMenu = engine.reachedMenu(since: started); loaded = sawMenu || Date().timeIntervalSince(started) > 240 }
+                if running, !loaded { sawMenu = engine.reachedMenu(since: started); loaded = sawMenu || Date().timeIntervalSince(started) > 240; if sawMenu { attempt.map(remember) } }
                 if p.isRunning, engine.lastStep() != .gameEnd { phase = running && loaded ? .running : .starting(engine.lastStep()) }
                 else if !running { let code = p.isRunning ? 0 : p.terminationStatus; process = nil; ended(status: code) }
             } else if running { phase = .running; loaded = true }
@@ -613,7 +635,13 @@ final class AppModel {
         }
     }
 
+    /// The standard engine brought the menu up where the fast one crashed: with these mods it goes first from now on.
+    private func remember(_ a: Attempt) { if a.isDetour { let f = Engine.fingerprint(a.mods, game: library.gameVersion); if !detours.contains(f) { detours = Array((detours + [f]).suffix(20)) } } }
+
     private func ended(status: Int32) {
+        if let a = attempt, a.runtime == .own, !sawMenu, sawGame, engine.lastRuntime() == .own, let crash = CrashReport.latest(paths, enabled: active, since: started) {
+            phase = .idle; launch(withMods: a.withMods, save: a.save, steamAsked: true, detourAfter: crash); return
+        }
         let good = sawMenu && GameSettings.gameQuitNormally(paths) ? played : []; played = []; sawMenu = false
         phase = .idle; reload()
         defer { sawGame = false; looks = (0, 0) }
@@ -621,6 +649,7 @@ final class AppModel {
         if sawGame { let p = paths, used = settings, short = looks.all > 40 ? Double(looks.short) / Double(looks.all) : nil; Task { session = await Task.detached { PlaySession.record(p, settings: used, memoryShort: short) }.value } }
         if !sawGame, let failure = Engine.Failure(rawValue: status) { notice = message(failure); return }
         crash = CrashReport.latest(paths, enabled: active, since: started)
+        if crash != nil, crash?.culprit == nil, let first = attempt?.firstCrash, first.culprit != nil { crash = first }      // the fast engine's log says more
         if loaded { if let v = library.gameVersion?.short { UserDefaults.standard.set(v, forKey: "lastPlayedVersion"); updatedFrom = nil } }
         // Gone before the menu and nothing in the log: a crash below the game's own error handling. Say so instead of going quiet.
         else if crash == nil { notice = Notice(title: L("The game closed before it reached the menu"), text: L("Try once without mods. If it happens again, copy the report and open an issue."), fix: .report) }

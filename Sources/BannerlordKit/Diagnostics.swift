@@ -7,6 +7,7 @@ public enum Diagnostics {
         let runtime = (try? String(contentsOf: paths.runtime.appending(path: ".version"), encoding: .utf8))?.trimmingCharacters(in: .whitespacesAndNewlines)
         out.append("Environment \(runtime ?? "missing"), signed in \(state.signedIn), game \(state.game), mod support \(state.modSupport)")
         out.append("Bannerlord \(library.gameVersion?.short ?? "?"), update \(GameUpdate.read(paths))")
+        if let ran = Engine(paths: paths, script: paths.home).lastRuntime() { out.append("Last start on the \(ran == .own ? "fast engine (the game's .NET)" : "standard engine (Wine Mono)")") }
         if let s = settings { out.append("Settings scale \(s.resolutionScale), cap \(s.frameCap), battle \(s.battleSize), shadows \(s.shadows), textures \(s.textures)") }
         if let s = session { out.append("Last session at scale \(s.settings?.resolutionScale ?? 0), memory short \(Int((s.memoryShort ?? 0) * 100)) %, battle size \(s.settings.map { GameSettings.battleSizes[min(max(0, $0.battleSize), GameSettings.battleSizes.count - 1)] } ?? 0): " + [s.map.map { "map \($0.average) FPS, slow \($0.low), \($0.seconds) s" }, s.battle.map { "battles and towns \($0.average) FPS, slow \($0.low), \($0.seconds) s" }].compactMap { $0 }.joined(separator: "; ")) }
         out.append("\nMods in load order:"); out += plan.order.compactMap { id in library.mods.first { $0.id == id } }.map { "  \($0.name) \($0.version)\($0.source == .manual ? " (by hand)" : "")" }

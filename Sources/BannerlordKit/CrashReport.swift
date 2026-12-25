@@ -27,7 +27,7 @@ public struct CrashReport: Identifiable, Hashable, Sendable {
             evidence += game[i..<min(i + 6, game.count)]
         }
         let app = appLog.split(whereSeparator: \.isNewline).map(String.init)
-        if let i = app.firstIndex(where: { $0.contains("Unhandled Exception") || $0.contains("FATAL UNHANDLED EXCEPTION") }) {
+        if let i = app.firstIndex(where: { l in ["Unhandled Exception", "FATAL UNHANDLED EXCEPTION", "Unhandled exception.", "Process terminated.", "Stack overflow."].contains(where: l.contains) }) {
             evidence += app[i..<min(i + 60, app.count)]
         }
         guard !evidence.isEmpty else { return nil }

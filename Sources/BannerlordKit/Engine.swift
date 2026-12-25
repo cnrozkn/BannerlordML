@@ -7,6 +7,10 @@ public struct Engine: Sendable {
     }
     public enum Step: String, Sendable { case prepare, steamSwitch = "steam-switch", steamStart = "steam-start", gameStart = "game-start", gameEnd = "game-end" }
 
+    /// What runs the game's code. `own` is the .NET that comes with the game for its Xbox edition: it loads faster, runs battles and
+    /// mods faster and needs less memory. `mono` is Wine's replacement for .NET, which the Steam edition would use by itself.
+    public enum Runtime: String, Codable, Sendable { case own, mono }
+
     let paths: Paths, script: URL
     public init(paths: Paths, script: URL) { self.paths = paths; self.script = script }
 
@@ -19,11 +23,14 @@ public struct Engine: Sendable {
     }
     public var canContinue: Bool { FileManager.default.fileExists(atPath: paths.blse.path) }
 
-    public func environment(library: Library, stats: FrameStats, keepSteam: Bool = false, skipIntro: Bool = true) -> [String: String] {
+    public func environment(library: Library, stats: FrameStats, keepSteam: Bool = false, skipIntro: Bool = true, runtime: Runtime = .mono) -> [String: String] {
         var env = ProcessInfo.processInfo.environment
-        env["APP_HOME"] = paths.home.path
+        env["APP_HOME"] = paths.home.path; env["OWN_RUNTIME"] = runtime == .own ? "1" : "0"
+        for key in ["HARMONY_BIN", "HARMONY_CORE"] { env.removeValue(forKey: key) }
         if let harmony = library.mods.first(where: { $0.id == "Bannerlord.Harmony" }) {
             env["HARMONY_BIN"] = paths.windowsPath(harmony.folder.appending(path: "bin/Win64_Shipping_Client"))
+            let core = harmony.folder.appending(path: "bin/Gaming.Desktop.x64_Shipping_Client")      // Harmony's build for the game's own .NET
+            if FileManager.default.fileExists(atPath: core.appending(path: "0Harmony.dll").path) { env["HARMONY_CORE"] = paths.windowsPath(core) }
         }
         if let ui = library.mods.first(where: { $0.id == "Bannerlord.UIExtenderEx" }) { env["UIEXTENDER_XML"] = ui.folder.appending(path: "SubModule.xml").path }
         for key in ["MTL_HUD_ENABLED", "MTL_HUD_LOG_ENABLED", "MTL_HUD_OPACITY"] { env.removeValue(forKey: key) }
@@ -34,8 +41,8 @@ public struct Engine: Sendable {
     }
 
     /// Starts the game. Output goes to a file, not a pipe, so the game outlives this app.
-    public func launch(plan: LoadPlan, library: Library, withMods: Bool, save: SaveFile? = nil, stats: FrameStats, keepSteam: Bool = false, skipIntro: Bool = true) throws -> Process {
-        try start(arguments(plan: plan, withMods: withMods, save: save), environment: environment(library: library, stats: stats, keepSteam: keepSteam, skipIntro: skipIntro))
+    public func launch(plan: LoadPlan, library: Library, withMods: Bool, save: SaveFile? = nil, stats: FrameStats, keepSteam: Bool = false, skipIntro: Bool = true, runtime: Runtime = .mono) throws -> Process {
+        try start(arguments(plan: plan, withMods: withMods, save: save), environment: environment(library: library, stats: stats, keepSteam: keepSteam, skipIntro: skipIntro, runtime: runtime))
     }
 
     /// Opens Steam's window.
@@ -113,6 +120,14 @@ public struct Engine: Sendable {
         try p.run(); return p
     }
 
+    /// What the last start really ran on. The script takes Wine Mono when the other one is missing or does not come up.
+    public func lastRuntime() -> Runtime? {
+        guard let file = try? FileHandle(forReadingFrom: paths.logFile), let head = try? file.read(upToCount: 65_536) else { return nil }
+        return String(decoding: head, as: UTF8.self).split(whereSeparator: \.isNewline).last { $0.hasPrefix("@runtime ") }.flatMap { Runtime(rawValue: String($0.dropFirst(9))) }
+    }
+    /// Names a set of mods, with their versions and the game's: a mod that was updated is worth another try.
+    public static func fingerprint(_ mods: [ModInfo], game: ModVersion?) -> String { ([game?.short ?? "?"] + mods.filter { !$0.isOfficial }.map { "\($0.id) \($0.version)" }.sorted()).joined(separator: ", ") }
+
     public func lastStep() -> Step? {
         // The steps before the game are at the top, the last one is at the end; hours of frame times lie between them.
         guard let file = try? FileHandle(forReadingFrom: paths.logFile), let head = try? file.read(upToCount: 65_536) else { return nil }
@@ -135,7 +150,7 @@ public struct Engine: Sendable {
 
     public static func isGameRunning() -> Bool {
         let p = Process(); p.executableURL = URL(fileURLWithPath: "/usr/bin/pgrep")
-        p.arguments = ["-f", #"Win64_Shipping_Client.Bannerlord(\.BLSE\.[A-Za-z]+)?\.exe"#]
+        p.arguments = ["-f", #"Win64_Shipping_Client.Bannerlord(ML|\.BLSE\.[A-Za-z]+)?\.exe"#]
         p.standardOutput = FileHandle.nullDevice; p.standardError = FileHandle.nullDevice
         return (try? Ending(starting: p))?.wait() == 0
     }

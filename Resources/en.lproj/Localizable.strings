@@ -215,6 +215,7 @@
 "%1$@. Last played: %2$@, day %3$lld" = "%1$@. Last played: %2$@, day %3$lld";
 "Play without mods" = "Play without mods";
 "Leaves your list as it is. Only this start is without mods." = "Leaves your list as it is. Only this start is without mods.";
+"That did not work. Trying the standard engine." = "That did not work. Trying the standard engine.";
 "The game is running. Mod changes apply the next time you play." = "The game is running. Mod changes apply the next time you play.";
 "Restarting Steam for the game" = "Restarting Steam for the game";
 "Connecting to Steam" = "Connecting to Steam";
@@ -277,6 +278,8 @@
 "Go back to %@" = "Go back to %@";
 "Find the mod" = "Find the mod";
 "Turn off %@" = "Turn off %@";
+"Try the standard engine" = "Try the standard engine";
+"The fast engine is faster, but a mod can have trouble with it." = "The fast engine is faster, but a mod can have trouble with it.";
 "Dismiss" = "Dismiss";
 "Gold: %@" = "Gold: %@";
 "troops: %@" = "troops: %@";
@@ -371,7 +374,7 @@
 "Installed both from the Workshop and by hand. The copy installed by hand is used." = "Installed both from the Workshop and by hand. The copy installed by hand is used.";
 "The ordering rules of your mods contradict each other." = "The ordering rules of your mods contradict each other.";
 "Built for game version %@. It may work, without any guarantee." = "Built for game version %@. It may work, without any guarantee.";
-"We have seen this version crash the game at startup on a Mac." = "We have seen this version crash the game at startup on a Mac.";
+"This version crashes the game at startup on the standard engine. The fast engine runs it." = "This version crashes the game at startup on the standard engine. The fast engine runs it.";
 
 /* PerformanceView */
 "%1$@, graphics cores: %2$lld, memory: %3$lld GB, display: %4$@" = "%1$@, graphics cores: %2$lld, memory: %3$lld GB, display: %4$@";
@@ -389,6 +392,9 @@
 "Soldiers in a battle" = "Soldiers in a battle";
 "Limited by the processor. In large sieges this helps more than anything else." = "Limited by the processor. In large sieges this helps more than anything else.";
 "While playing" = "While playing";
+"Fast engine" = "Fast engine";
+"The game did not start this way with the mods that are on. They get the standard engine until one of them is updated." = "The game did not start this way with the mods that are on. They get the standard engine until one of them is updated.";
+"Runs the game on the .NET it brings along: shorter loading, smoother battles, less memory. If it does not start that way, the app takes the standard engine by itself." = "Runs the game on the .NET it brings along: shorter loading, smoother battles, less memory. If it does not start that way, the app takes the standard engine by itself.";
 "Skip the opening video" = "Skip the opening video";
 "The logos take 16 seconds at every start." = "The logos take 16 seconds at every start.";
 "Show FPS" = "Show FPS";

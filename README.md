@@ -31,6 +31,7 @@ Bannerlord has no Mac version, and Steam on a Mac will not install it. Bannerlor
 - **Protects your saves.** They are backed up before every start, and each one shows how its mods differ from yours.
 - **Goes straight back in.** Press **Continue** next to a save and the game opens in that campaign.
 - **Tunes the graphics.** Three presets worked out from your chip, memory and display. After you play, the app shows your frame rate on the map and in battles. If it was slow, it suggests one change that fits what it measured, and the next session shows whether that helped.
+- **Runs on the faster .NET.** Bannerlord brings a second .NET along, for its Xbox edition. The app starts the game on that one instead of Wine's replacement: with 11 mods our campaign was on the screen after 28 seconds instead of 38, and large battles ran 9 to 18 % faster. If your mods do not start that way, the app notices and takes the usual way. [How it works](docs/engine.md).
 - **Leaves the memory to the game.** Steam's store and library are a browser that sits next to a game with more than 2 GB, even when nobody sees it. The app closes it once Steam has signed in: Steam went from 2.6 GB to 270 MB on our Mac. It also skips the 16 seconds of logos at every start, if you like.
 - **Protects your campaign.** Steam updates mods without asking. The app keeps the versions your last good session ran with, says what changed, and goes back to the earlier one with a click. It asks before you remove a mod your saves use. And it can hold Bannerlord itself at its version until your campaign is over; when you want the update, Steam installs it out of sight.
 - **Keeps a chronicle.** Gold, troops and fiefs of each campaign, day by day, with a picture of it to share.
@@ -70,7 +71,7 @@ On the MacBook Air above, at 1920×1080 with 85 % resolution, we measured about 
 
 - Multiplayer is untested. It uses BattlEye anti-cheat, so do not count on it.
 - One Steam account cannot be online twice. Quit Steam for Mac before you play.
-- More Trait Info v1.3.1.1 crashes the game at startup.
+- More Trait Info v1.3.1.1 crashes the game at startup when the fast engine is off.
 - `.rar` archives are read with macOS's own tool, and we have not tested them.
 
 ## Languages
@@ -93,6 +94,7 @@ swift test
 - `Sources/BannerlordKit`: setup state, mods, load order, saves, settings, crash reports. No interface code.
 - `Sources/BannerlordApp`: the SwiftUI app.
 - `Resources/setup.sh`: downloads and installs. Every archive is checked against a fixed SHA-256; Steam's installer comes straight from Valve.
+- `Resources/Runtime.c` and `Runtime.cs`: start the game on its own .NET. [docs/engine.md](docs/engine.md) explains why and how.
 - `Resources/engine.sh`: runs Steam and the game. Each workaround is explained next to its line.
 
 [CONTRIBUTING.md](CONTRIBUTING.md) has the rest.
@@ -107,6 +109,7 @@ swift test
 | Every mod crashes at startup: `Could not load '0Harmony'` | Wine Mono does not find Harmony for BLSE ([#90](https://github.com/BUTR/Bannerlord.BLSE/issues/90), [#113](https://github.com/BUTR/Bannerlord.BLSE/issues/113), [#157](https://github.com/BUTR/Bannerlord.BLSE/issues/157)) | Set `MONO_PATH` to Harmony's `bin` folder |
 | `MethodAccessException` when a mod's screen opens | Mono ignores `IgnoresAccessChecksTo`, which UIExtenderEx 3 relies on ([#361](https://github.com/BUTR/Bannerlord.UIExtenderEx/pull/361)) | Turn off its compiled prefabs |
 | Loading a save can freeze | Dynamic resolution waits for GPU timers DXMT never completes, also in 0.81 ([found by bottled-bannerlord](https://github.com/allbutgold/bottled-bannerlord)) | Keep dynamic resolution off |
+| Slow loading, and battles limited by the processor | The game's code runs on Wine Mono | Start it on the .NET 6 in its own `Microsoft.NETCore.App` folder ([how](docs/engine.md)) |
 | A still picture shakes | SMAA x2 shifts every other frame and the two are not blended | Use SMAA |
 | Steam's window has no text | Starting Wine through `nohup` drops `DYLD_*`, and Wine loses FreeType | Start Wine directly |
 

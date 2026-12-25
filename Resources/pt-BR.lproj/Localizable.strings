@@ -302,7 +302,7 @@
 "Installed both from the Workshop and by hand. The copy installed by hand is used." = "Instalado pela Oficina e também manualmente. A cópia instalada manualmente é a usada.";
 "The ordering rules of your mods contradict each other." = "As regras de ordem dos seus mods se contradizem.";
 "Built for game version %@. It may work, without any guarantee." = "Feito para a versão %@ do jogo. Pode funcionar, sem garantia.";
-"We have seen this version crash the game at startup on a Mac." = "Já vimos esta versão travar o jogo na inicialização em um Mac.";
+"This version crashes the game at startup on the standard engine. The fast engine runs it." = "No motor padrão, esta versão trava o jogo na inicialização. No motor rápido ela funciona.";
 
 /* PerformanceView */
 "%1$@, graphics cores: %2$lld, memory: %3$lld GB, display: %4$@" = "%1$@, núcleos de GPU: %2$lld, memória: %3$lld GB, tela: %4$@";
@@ -515,3 +515,11 @@
 "Simpler textures need less of it. Quitting other apps while you play helps too." = "Texturas mais simples precisam de menos. Fechar outros apps enquanto joga também ajuda.";
 "Skip the opening video" = "Pular o vídeo de abertura";
 "The logos take 16 seconds at every start." = "Os logotipos duram 16 segundos a cada início.";
+
+/* The two engines */
+"That did not work. Trying the standard engine." = "Não funcionou. Tentando com o motor padrão.";
+"Try the standard engine" = "Tentar o motor padrão";
+"The fast engine is faster, but a mod can have trouble with it." = "O motor rápido é mais veloz, mas um mod pode ter problemas com ele.";
+"Fast engine" = "Motor rápido";
+"The game did not start this way with the mods that are on. They get the standard engine until one of them is updated." = "O jogo não iniciou assim com os mods ativados. Eles usam o motor padrão até que um deles seja atualizado.";
+"Runs the game on the .NET it brings along: shorter loading, smoother battles, less memory. If it does not start that way, the app takes the standard engine by itself." = "Executa o jogo com o .NET que vem com ele: carregamento mais curto, batalhas mais fluidas, menos memória. Se não iniciar assim, o app passa sozinho para o motor padrão.";

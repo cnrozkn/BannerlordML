@@ -302,7 +302,7 @@
 "Installed both from the Workshop and by hand. The copy installed by hand is used." = "同时通过创意工坊和手动方式安装，将使用手动安装的副本。";
 "The ordering rules of your mods contradict each other." = "模组之间的排序规则互相矛盾。";
 "Built for game version %@. It may work, without any guarantee." = "此模组为游戏版本 %@ 制作。也许能正常运行，但无法保证。";
-"We have seen this version crash the game at startup on a Mac." = "我们发现此版本会让游戏在 Mac 上启动时崩溃。";
+"This version crashes the game at startup on the standard engine. The fast engine runs it." = "此版本在标准引擎下会让游戏启动时崩溃。使用快速引擎可以正常运行。";
 
 /* PerformanceView */
 "%1$@, graphics cores: %2$lld, memory: %3$lld GB, display: %4$@" = "%1$@，图形处理器核心：%2$lld，内存：%3$lld GB，显示器：%4$@";
@@ -515,3 +515,11 @@
 "Simpler textures need less of it. Quitting other apps while you play helps too." = "更简单的纹理占用更少内存。游戏时退出其他 App 也有帮助。";
 "Skip the opening video" = "跳过开场视频";
 "The logos take 16 seconds at every start." = "每次启动时徽标会播放 16 秒。";
+
+/* The two engines */
+"That did not work. Trying the standard engine." = "没有成功。正在尝试标准引擎。";
+"Try the standard engine" = "尝试标准引擎";
+"The fast engine is faster, but a mod can have trouble with it." = "快速引擎更快，但个别模组可能会出问题。";
+"Fast engine" = "快速引擎";
+"The game did not start this way with the mods that are on. They get the standard engine until one of them is updated." = "启用当前这些模组时，游戏无法以这种方式启动。在其中某个模组更新之前，将使用标准引擎。";
+"Runs the game on the .NET it brings along: shorter loading, smoother battles, less memory. If it does not start that way, the app takes the standard engine by itself." = "使用游戏自带的 .NET 运行：加载更短，战斗更流畅，占用内存更少。如果这样无法启动，应用会自动改用标准引擎。";

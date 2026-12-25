@@ -165,7 +165,7 @@ extension ModInfo { var sourceText: String { switch source { case .official: L("
         case .duplicate: L("Installed both from the Workshop and by hand. The copy installed by hand is used.")
         case .cycle: L("The ordering rules of your mods contradict each other.")
         case let .builtForOlder(v): L("Built for game version %@. It may work, without any guarantee.", v)
-        case .crashesOnMac: L("We have seen this version crash the game at startup on a Mac.")
+        case .crashesOnMac: L("This version crashes the game at startup on the standard engine. The fast engine runs it.")
         }
     }
 }

@@ -302,7 +302,7 @@
 "Installed both from the Workshop and by hand. The copy installed by hand is used." = "Установлен и из Мастерской, и вручную. Используется копия, установленная вручную.";
 "The ordering rules of your mods contradict each other." = "Правила порядка загрузки ваших модов противоречат друг другу.";
 "Built for game version %@. It may work, without any guarantee." = "Сделан для версии игры %@. Может работать, но без гарантий.";
-"We have seen this version crash the game at startup on a Mac." = "Мы видели, что эта версия вылетает при запуске на Mac.";
+"This version crashes the game at startup on the standard engine. The fast engine runs it." = "На стандартном движке эта версия роняет игру при запуске. На быстром движке она работает.";
 
 /* PerformanceView */
 "%1$@, graphics cores: %2$lld, memory: %3$lld GB, display: %4$@" = "%1$@, графические ядра: %2$lld, память: %3$lld ГБ, дисплей: %4$@";
@@ -515,3 +515,11 @@
 "Simpler textures need less of it. Quitting other apps while you play helps too." = "Более простые текстуры занимают меньше памяти. Также помогает закрыть другие программы на время игры.";
 "Skip the opening video" = "Пропускать вступительный ролик";
 "The logos take 16 seconds at every start." = "Логотипы занимают 16 секунд при каждом запуске.";
+
+/* The two engines */
+"That did not work. Trying the standard engine." = "Не получилось. Пробуем стандартный движок.";
+"Try the standard engine" = "Попробовать стандартный движок";
+"The fast engine is faster, but a mod can have trouble with it." = "Быстрый движок быстрее, но мод может с ним не справиться.";
+"Fast engine" = "Быстрый движок";
+"The game did not start this way with the mods that are on. They get the standard engine until one of them is updated." = "С включёнными модами игра так не запустилась. Они будут работать на стандартном движке, пока один из них не обновится.";
+"Runs the game on the .NET it brings along: shorter loading, smoother battles, less memory. If it does not start that way, the app takes the standard engine by itself." = "Запускает игру на .NET, который идёт вместе с ней: загрузка короче, сражения плавнее, памяти нужно меньше. Если так она не запустится, приложение само перейдёт на стандартный движок.";

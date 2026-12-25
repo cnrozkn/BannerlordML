@@ -15,7 +15,7 @@ server_running() { local c; for c in ${(f)"$(ps -xww -o command=)"}; do [[ "$c" 
 # Other Wine setups show the same C:\ paths in ps, so ask our own prefix.
 # Not anchored to the line start: in some languages (Turkish) the heading runs into the first row.
 steam_running()  { server_running && wine tasklist 2>/dev/null | LC_ALL=C grep -qiE 'steam\.exe +[0-9]'; }
-game_running()   { pgrep -f 'Win64_Shipping_Client.(Bannerlord(\.BLSE\.[A-Za-z]+)?|TaleWorlds\.MountAndBlade\.Launcher)\.exe' >/dev/null 2>&1; }
+game_running()   { pgrep -f 'Win64_Shipping_Client.(Bannerlord(ML|\.BLSE\.[A-Za-z]+)?|TaleWorlds\.MountAndBlade\.Launcher)\.exe' >/dev/null 2>&1; }
 # Programs of this environment that outlived its server. They never end by themselves and keep the processor busy.
 # ps shows the same C:\ paths for every Wine setup, so they are told apart by the server folder they have open.
 # One that was still starting has no such folder yet, but its command still names our runtime. Only asked once the server is gone.

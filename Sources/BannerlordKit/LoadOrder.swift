@@ -7,7 +7,7 @@ public enum ModIssue: Hashable, Sendable {
     case duplicate
     case cycle
     case builtForOlder(String)      // may still work
-    case crashesOnMac               // known, see KnownIssues
+    case crashesOnMac               // on the standard engine; known, see KnownIssues
 
     public var blocksLaunch: Bool {
         switch self { case .missing, .disabled, .incompatible, .cycle: true; default: false }

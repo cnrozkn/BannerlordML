@@ -114,6 +114,13 @@ import Testing
         let r = CrashReport.analyze(gameLog: "", appLog: "Unhandled Exception:\nSystem.TypeLoadException: Could not load file or assembly '0Harmony, Version=2.2.2.0'", enabled: mods(), date: .now)
         #expect(r?.culprit == "Bannerlord.Harmony")  // not Xorberax, which merely ships a copy
     }
+    /// What Runtime.cs writes when the game crashes on its own .NET.
+    @Test func ownRuntimeNamesThePatchThatFailed() {
+        let trace = "@runtime own\n[ERROR] FATAL UNHANDLED EXCEPTION: System.NullReferenceException: Object reference not set to an instance of an object.\r\n   at TaleWorlds.CampaignSystem.CampaignBehaviors.CampaignBehaviorManager.RegisterEvents_Patch1()\r\n   patched by Bannerlord.UIExtenderEx in TaleWorlds.X.Y\r\n   patched by XorberaxLegacy in TaleWorlds.X.Y\r\n@game-end"
+        let r = CrashReport.analyze(gameLog: "", appLog: trace, enabled: mods(), date: .now); #expect(r?.culprit == "XorberaxLegacy"); #expect(r?.message.contains("NullReferenceException") == true)
+        let deep = CrashReport.analyze(gameLog: "", appLog: "[ERROR] FATAL UNHANDLED EXCEPTION: Bannerlord's engine crashed (0xC0000005)", enabled: mods(), date: .now); #expect(deep != nil); #expect(deep?.culprit == nil)
+        #expect(CrashReport.analyze(gameLog: "", appLog: "Unhandled exception. System.IO.FileNotFoundException: Could not load", enabled: [], date: .now) != nil)
+    }
     @Test func normalEndIsNotACrash() { #expect(CrashReport.analyze(gameLog: "Managed Interface deleted.\nError: Non-Zero Device Reference Count! (ERC3)", appLog: "info: ok", enabled: mods(), date: .now) == nil) }
 }
 
@@ -350,6 +357,22 @@ import Testing
         try ("@prepare\n@game-start\n" + frames(0, 900, ms: 16).joined(separator: "\n")).write(to: s.paths.logFile, atomically: true, encoding: .utf8); #expect(e.lastStep() == .gameStart)
         let f = try FileHandle(forWritingTo: s.paths.logFile); try f.seekToEnd(); try f.write(contentsOf: Data("\n@game-end\n".utf8)); #expect(e.lastStep() == .gameEnd)
         try "@game-start\nUnhandled Exception:\r\n  at X\r\n@game-end\n".write(to: s.paths.logFile, atomically: true, encoding: .utf8); #expect(e.lastStep() == .gameEnd)      // a crash ends its lines the Windows way
+    }
+    @Test func runtimeIsReadFromTheTopOfTheLog() throws {
+        let s = Sandbox(); try FileManager.default.createDirectory(at: s.paths.logFile.deletingLastPathComponent(), withIntermediateDirectories: true); let e = Engine(paths: s.paths, script: s.root); #expect(e.lastRuntime() == nil)
+        func log(_ t: String) throws -> Engine.Runtime? { try (t + "\n" + frames(0, 900, ms: 16).joined(separator: "\n")).write(to: s.paths.logFile, atomically: true, encoding: .utf8); return e.lastRuntime() }
+        #expect(try log("@prepare\n@game-start\n@runtime own") == .own); #expect(try log("@game-start\n@runtime own\n@no-runtime coreclr.dll 0000007e\r\n@runtime mono") == .mono); #expect(try log("@prepare") == nil)
+    }
+    @Test func fastEngineNeedsHarmonyBuiltForIt() throws {
+        let s = Sandbox(); s.module("Bannerlord.Harmony", in: s.paths.modules, dlls: ["0Harmony.dll"]); let e = Engine(paths: s.paths, script: s.root), core = s.paths.modules.appending(path: "Bannerlord.Harmony/bin/Gaming.Desktop.x64_Shipping_Client")
+        var env = e.environment(library: Library.scan(s.paths), stats: .off, runtime: .own); #expect(env["OWN_RUNTIME"] == "1"); #expect(env["HARMONY_CORE"] == nil); #expect(env["HARMONY_BIN"]?.hasSuffix("Win64_Shipping_Client") == true)
+        try FileManager.default.createDirectory(at: core, withIntermediateDirectories: true); try Data().write(to: core.appending(path: "0Harmony.dll"))
+        env = e.environment(library: Library.scan(s.paths), stats: .off, runtime: .own); #expect(env["HARMONY_CORE"]?.hasSuffix("Gaming.Desktop.x64_Shipping_Client") == true); #expect(e.environment(library: Library.scan(s.paths), stats: .off)["OWN_RUNTIME"] == "0")
+    }
+    @Test func anUpdatedModIsWorthAnotherTry() {
+        let s = Sandbox(); s.module("A", in: s.paths.modules, version: "v1.0.0"); s.module("B", in: s.paths.modules, version: "v1.0.0"); let old = Library.scan(s.paths).mods
+        #expect(Engine.fingerprint(old, game: nil) == Engine.fingerprint(old.reversed(), game: nil)); #expect(Engine.fingerprint(old, game: nil) != Engine.fingerprint([old[0]], game: nil))
+        s.module("B", in: s.paths.modules, version: "v1.0.1"); #expect(Engine.fingerprint(Library.scan(s.paths).mods, game: nil) != Engine.fingerprint(old, game: nil))
     }
     @Test func saveNamesReachTheGameWhole() throws {
         let s = Sandbox(); s.save("save001.sav", modules: "Native"); s.save("my save.sav", modules: "Native"); let e = Engine(paths: s.paths, script: s.root), plan = LoadPlan.make(library: Library.scan(s.paths), enabled: [])

@@ -31,6 +31,7 @@ Bannerlord'un Mac sürümü yok, Mac'teki Steam de onu kurmuyor. BannerlordML, W
 - **Kayıtlarını korur.** Her başlangıçtan önce yedekler; her kaydın modlarının seninkinden farkını gösterir.
 - **Doğrudan sefere döner.** Kaydın yanındaki **Devam Et**'e bas, oyun o seferde açılsın.
 - **Grafikleri ayarlar.** İşlemcine, belleğine ve ekranına göre hesaplanan üç hazır ayar. Oynadıktan sonra haritadaki ve savaşlardaki kare hızını gösterir. Yavaşsa ölçtüğüne uyan tek bir değişiklik önerir; işe yarayıp yaramadığını bir sonraki oturum gösterir.
+- **Daha hızlı .NET ile çalıştırır.** Bannerlord, Xbox sürümü için yanında ikinci bir .NET getirir. Uygulama oyunu Wine'ın kendi .NET'i yerine onunla başlatır: 11 modlu seferimiz 38 yerine 28 saniyede açıldı, büyük savaşlar %9-18 hızlandı. Modların böyle açılmazsa uygulama bunu fark eder ve eski yola döner. [Nasıl çalışıyor](docs/engine.md) (İngilizce).
 - **Belleği oyuna bırakır.** Steam'in mağazası ve kütüphanesi, kimse görmese de oyunun yanında 2 GB'tan fazla yer tutan bir tarayıcıdır. Uygulama, Steam giriş yapınca onu kapatır: bizim Mac'te Steam 2,6 GB'tan 270 MB'a indi. İstersen her açılıştaki 16 saniyelik logoları da atlar.
 - **Seferini korur.** Steam modları sormadan günceller. Uygulama son sorunsuz oturumundaki sürümleri saklar, neyin değiştiğini söyler ve tek tıkla önceki sürüme döner. Kayıtlarının kullandığı bir modu kaldırmadan önce sorar. İstersen Bannerlord'un kendisini de seferin bitene kadar aynı sürümde tutar; güncellemeyi istediğinde Steam ortada görünmeden kurar.
 - **Sefer günlüğü tutar.** Her seferin altını, askeri ve tımarı gün gün; paylaşmak için resmi de var.
@@ -67,7 +68,7 @@ Yukarıdaki MacBook Air'de, 1920×1080 ve %85 çözünürlükle ölçtüklerimiz
 
 - Çok oyunculu mod denenmedi. BattlEye hile koruması kullanıyor, çalışacağına güvenme.
 - Bir Steam hesabı iki yerde birden çevrimiçi kalamaz. Oynamadan önce Mac için Steam'i kapat.
-- More Trait Info v1.3.1.1 oyunu açılışta çökertiyor.
+- More Trait Info v1.3.1.1, hızlı motor kapalıyken oyunu açılışta çökertiyor.
 - `.rar` arşivleri macOS'un kendi aracıyla açılıyor, bunu denemedik.
 
 ## Kaldırma

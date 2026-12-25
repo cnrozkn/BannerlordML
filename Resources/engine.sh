@@ -15,6 +15,7 @@
 #   rest                the same, unless Steam is downloading or updating something
 # Lines that start with "@" are progress for the app. Exit codes are listed in Engine.swift.
 #
+# OWN_RUNTIME=1 starts the game on the .NET that ships with it (Runtime.c), otherwise it runs on Wine Mono. For Wine Mono:
 # Why MONO_PATH: under Wine Mono, BLSE cannot find 0Harmony.dll by itself (BLSE #90, #113, #157).
 # Why CompiledPrefabs is off: Mono ignores IgnoresAccessChecksTo (UIExtenderEx #361).
 set -eu
@@ -104,15 +105,23 @@ wait_signed_in() {  # wait_signed_in LINE SECONDS [MODE ARG..]. Slow Macs and sl
 }
 log_lines() { [ -f "$LOGIN_LOG" ] && echo $(( $(wc -l < "$LOGIN_LOG") )) || echo 0; }
 
-# Workshop.cs, compiled by the C# compiler that is part of Wine Mono. Done again when the file or the game's Steam library changes.
-workshop_helper() {
-  local source="$HERE/Workshop.cs" library="$BIN/Steamworks.NET.dll" mcs stamp
-  mcs=$(print -r -- "$RUNTIME"/share/wine/mono/wine-mono-*/lib/mono/4.5/mcs.exe(N[1])); [ -f "$mcs" ] && [ -f "$library" ] && [ -f "$source" ] || return 1
-  stamp=$(cat "$source" "$library" | shasum -a 256 | cut -c1-64)
-  [ -f "$RUN/workshop.exe" ] && [ "$(cat "$RUN/workshop.stamp" 2>/dev/null)" = "$stamp" ] && return 0
-  echo "@prepare"; rm -f "$RUN/workshop.exe"
-  wine "$(z "$mcs")" /nologo "/out:$(z "$RUN/workshop.exe")" "/r:$(z "$library")" "$(z "$source")" >"$LOGS/workshop.log" 2>&1 || true
-  [ -f "$RUN/workshop.exe" ] && print -r -- "$stamp" > "$RUN/workshop.stamp"
+# The C# sources of this app, compiled by the compiler that is part of Wine Mono: compile SOURCE PROGRAM [LIBRARY..]
+# Done again when the source or a library changes.
+compile() {
+  local source="$HERE/$1" out="$2" mcs stamp r=(); shift 2
+  mcs=$(print -r -- "$RUNTIME"/share/wine/mono/wine-mono-*/lib/mono/4.5/mcs.exe(N[1])); [ -f "$mcs" ] && [ -f "$source" ] || return 1
+  stamp=$(cat "$source" "$@" | shasum -a 256 | cut -c1-64)
+  [ -f "$out" ] && [ "$(cat "$RUN/${out:t:r}.stamp" 2>/dev/null)" = "$stamp" ] && return 0
+  echo "@prepare"; rm -f "$out"; for l in "$@"; do r+=("/r:$(z "$l")"); done
+  wine "$(z "$mcs")" /nologo "/out:$(z "$out")" $r "$(z "$source")" >"$LOGS/${out:t:r}.log" 2>&1 || true
+  [ -f "$out" ] && print -r -- "$stamp" > "$RUN/${out:t:r}.stamp"
+}
+workshop_helper() { [ -f "$BIN/Steamworks.NET.dll" ] && compile Workshop.cs "$RUN/workshop.exe" "$BIN/Steamworks.NET.dll"; }
+# The game's own .NET, see Runtime.c. The two programs have to be next to the game's.
+own_runtime() {
+  [ -f "$BIN/Microsoft.NETCore.App/coreclr.dll" ] && [ -f "$HERE/BannerlordML.exe" ] || return 1
+  cmp -s "$HERE/BannerlordML.exe" "$BIN/BannerlordML.exe" || cp -f "$HERE/BannerlordML.exe" "$BIN/BannerlordML.exe" || return 1
+  compile Runtime.cs "$BIN/BannerlordML.Start.exe"
 }
 z() { print -r -- "Z:${1//\//\\}"; }      # a Mac path as Wine names it
 
@@ -144,6 +153,8 @@ case "${1:-}" in
     [ "$flags" = 4 ] || { [ "$(from_manifest AutoUpdateBehavior)" = 1 ] && [ $(( flags & ~22 )) = 0 ]; } || exit 16
     drop_browser
     [ "${SKIP_INTRO:-0}" != 1 ] || put_away "$GAME/Modules/Native/Videos/"TWLogo_and_Partners.ivf(N)     # 16 seconds of logos; without the file the game goes on
+    [[ "$exe" == *BLSE* ]] || unset HARMONY_CORE        # only the mod loader needs Harmony, and it needs the right one
+    own=""; if [ "${OWN_RUNTIME:-0}" = 1 ] && [[ "$exe" != *BLSE* || -n "${HARMONY_CORE:-}" ]] && own_runtime; then own=1; fi
     mono_safe_prefabs
     [ -n "${HARMONY_BIN:-}" ] && export MONO_PATH="$HARMONY_BIN"
     set_config safely_exited 1                       # or a half-finished quit asks about safe mode
@@ -152,7 +163,12 @@ case "${1:-}" in
     game_mode on; trap 'game_mode auto' EXIT; trap 'exit 130' INT TERM
     echo "@game-start"
     print -r -- $$ > "$RUN/session"
-    cd "$BIN"; code=0; wine "$BIN_WIN\\$exe" "$@" || code=$?
+    cd "$BIN"; code=0
+    if [ -n "$own" ]; then
+      echo "@runtime own"; COMPlus_legacyCorruptedStateExceptionsPolicy=1 wine "$BIN_WIN\\BannerlordML.exe" "$exe" "$@" || code=$?
+      [ $code != 90 ] || own=""                       # it did not even start
+    fi
+    if [ -z "$own" ]; then echo "@runtime mono"; code=0; wine "$BIN_WIN\\$exe" "$@" || code=$?; fi
     game_mode auto; echo "@game-end"; bring_back videos      # the browser stays away as long as this Steam runs
     # Steam gets time to upload the saves, then stops: it would sit in memory and on the battery for nothing.
     if [ "${KEEP_STEAM:-0}" != 1 ]; then
@@ -189,7 +205,7 @@ case "${1:-}" in
     game_running && exit 10
     if request_ignored; then stop_wine || exit 14; rm -f "$MANIFEST"; fi      # or Steam believes the game is there and does not ask
     start_steam window "steam://install/$APPID" ;;
-  close)   wine taskkill /f /im Bannerlord.BLSE.Standalone.exe /im Bannerlord.exe >/dev/null 2>&1 || true ;;   # one call: a second one would start while the first one's end stops the server, and hang
+  close)   wine taskkill /f /im BannerlordML.exe /im Bannerlord.BLSE.Standalone.exe /im Bannerlord.exe >/dev/null 2>&1 || true ;;   # one call: a second one would start while the first one's end stops the server, and hang
   stop)    game_running && exit 10; quit_steam ;;
   rest)    # stop, but only when Steam has nothing left to do
     game_running && exit 10; downloading && exit 17

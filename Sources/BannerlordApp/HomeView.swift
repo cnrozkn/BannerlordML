@@ -44,7 +44,7 @@ struct HomeView: View {
                 if !model.active.isEmpty { Button(L("Play without mods")) { model.launch(withMods: false) }.buttonStyle(.quiet).help(L("Leaves your list as it is. Only this start is without mods.")) }
             }
         case let .starting(step):
-            HStack(spacing: 12) { ProgressView().controlSize(.small); Text(Self.text(step)) }.frame(height: 48)
+            HStack(spacing: 12) { ProgressView().controlSize(.small); Text(model.isSecondTry ? L("That did not work. Trying the standard engine.") : Self.text(step)) }.frame(height: 48)
         case .running:
             Label(L("The game is running. Mod changes apply the next time you play."), systemImage: "checkmark.circle.fill").foregroundStyle(Color(hex: 0xDCCDB9)).frame(height: 48)
         }
@@ -161,6 +161,7 @@ struct CrashBanner: View {
                     if let mod, let old { Button(L("Go back to %@", old.label(than: mod))) { model.goBack(mod) }.buttonStyle(.borderedProminent) }
                     if crash.duringStartup, mod == nil, !model.active.isEmpty { Button(L("Find the mod")) { model.findCrashingMod() }.buttonStyle(.borderedProminent) }
                     if let mod, model.isOn(mod) { Button(L("Turn off %@", mod.name)) { model.set(mod, on: false); model.crash = nil }.buttonStyle(.borderedProminent) }
+                    if model.canTryStandard { Button(L("Try the standard engine")) { model.tryStandard() }.help(L("The fast engine is faster, but a mod can have trouble with it.")) }
                     Button(copied ? L("Copied") : L("Copy report")) { model.copyReport(); copied = true }
                     Button(L("Dismiss")) { model.crash = nil }
                 }

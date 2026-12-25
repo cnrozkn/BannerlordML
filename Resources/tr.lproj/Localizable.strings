@@ -302,7 +302,7 @@
 "Installed both from the Workshop and by hand. The copy installed by hand is used." = "Hem Atölye'den hem elle kurulmuş. Elle kurulan kopya kullanılıyor.";
 "The ordering rules of your mods contradict each other." = "Modlarının sıralama kuralları birbiriyle çelişiyor.";
 "Built for game version %@. It may work, without any guarantee." = "%@ oyun sürümü için yapılmış. Çalışabilir ama garantisi yok.";
-"We have seen this version crash the game at startup on a Mac." = "Bu sürümün Mac'te oyunu açılışta çökerttiğini gördük.";
+"This version crashes the game at startup on the standard engine. The fast engine runs it." = "Bu sürüm standart motorda oyunu açılışta çökertiyor. Hızlı motorda çalışıyor.";
 
 /* PerformanceView */
 "%1$@, graphics cores: %2$lld, memory: %3$lld GB, display: %4$@" = "%1$@, grafik çekirdeği: %2$lld, bellek: %3$lld GB, ekran: %4$@";
@@ -515,3 +515,11 @@
 "Simpler textures need less of it. Quitting other apps while you play helps too." = "Daha sade kaplamalar daha az bellek ister. Oynarken öteki uygulamaları kapatmak da işe yarar.";
 "Skip the opening video" = "Açılış videosunu atla";
 "The logos take 16 seconds at every start." = "Logolar her açılışta 16 saniye sürüyor.";
+
+/* The two engines */
+"That did not work. Trying the standard engine." = "Olmadı, standart motorla deneniyor.";
+"Try the standard engine" = "Standart motorla dene";
+"The fast engine is faster, but a mod can have trouble with it." = "Hızlı motor daha hızlı ama bir mod onunla sorun yaşayabilir.";
+"Fast engine" = "Hızlı motor";
+"The game did not start this way with the mods that are on. They get the standard engine until one of them is updated." = "Oyun, açık olan modlarla bu şekilde başlamadı. Biri güncellenene kadar standart motorla açılacak.";
+"Runs the game on the .NET it brings along: shorter loading, smoother battles, less memory. If it does not start that way, the app takes the standard engine by itself." = "Oyunu yanında getirdiği .NET ile çalıştırır: yükleme kısalır, savaşlar akıcılaşır, bellek azalır. Oyun böyle açılmazsa uygulama kendiliğinden standart motora geçer.";

@@ -11,6 +11,8 @@ First public version.
 - Save backups before every start
 - Continue: from the app straight into a campaign
 - Graphics presets worked out from the Mac's chip, memory and display, in place before the first start
+- Fast engine: the game runs on the .NET it brings along instead of Wine Mono. Shorter loading, faster battles, less memory; back to Wine Mono by itself when the mods do not start that way
+- Crash messages name the mod whose change to the game failed, and the game ends instead of asking to send a report
 - Steam without its browser during a game: 2.3 GB more memory for it
 - Skips the opening video, 16 seconds at every start
 - Settings for Macs with little memory, and a hint when it ran short while playing
