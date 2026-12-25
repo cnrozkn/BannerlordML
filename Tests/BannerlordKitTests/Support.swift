@@ -6,6 +6,7 @@ final class Sandbox {
     let root = FileManager.default.temporaryDirectory.appending(path: "bmtest-" + UUID().uuidString)
     let paths: Paths
     init() {
+        setenv("STEAM_NET", "up", 1)      // engine.sh asks the network otherwise
         paths = Paths(home: root.appending(path: "home"), logFile: root.appending(path: "log.txt"))
         for (id, deps) in [("Native", []), ("SandBoxCore", ["Native"]), ("Sandbox", ["Native", "SandBoxCore"]), ("CustomBattle", ["Native"]), ("StoryMode", ["Sandbox"]), ("BirthAndDeath", ["Native"])] as [(String, [String])] {
             module(id, in: paths.modules, folder: id == "Sandbox" ? "SandBox" : id, version: "v1.5.7", deps: deps)

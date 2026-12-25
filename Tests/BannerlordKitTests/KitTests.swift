@@ -860,3 +860,31 @@ import Testing
         #expect(try await start(pace: 60).hasPrefix("max_framerate = 240")); #expect(try cap() == 60); #expect(!fm.fileExists(atPath: s.paths.home.appending(path: "run/frame-limit").path))
     }
 }
+
+@Suite struct WithoutTheInternet {
+    /// engine.sh with a stand-in for Wine. `steam` is what Steam writes into its log.
+    func launch(_ s: Sandbox, net: String, steam: String, flags: Int = 4, patience: Int = 45) async throws -> (code: Int32, out: String, users: String) {
+        let fm = FileManager.default, wine = s.paths.runtime.appending(path: "bin/wine"), log = s.paths.steam.appending(path: "logs/connection_log.txt"), users = s.paths.steam.appending(path: "config/loginusers.vdf")
+        func put(_ text: String, _ url: URL) throws { try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true); try text.write(to: url, atomically: true, encoding: .utf8) }
+        try put("#!/bin/zsh\ncase \"$*\" in *steam.exe*) print -r -- '\(steam)' >> '\(log.path)' ;; *Bannerlord.exe*) print '@played' ;; esac\n", wine); try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: wine.path)
+        for f in [s.paths.steam.appending(path: "steam.exe"), s.paths.gameBin.appending(path: "Bannerlord.exe")] { try put("", f) }
+        if !fm.fileExists(atPath: users.path) { try put("\"users\"\n{\n\t\"76\"\n\t{\n\t\t\"WantsOfflineMode\"\t\t\"0\"\n\t\t\"SkipOfflineModeWarning\"\t\t\"0\"\n\t\t\"AutoLogin\"\t\t\"1\"\n\t}\n}\n", users) }
+        try put("[1] [Logged Off, 0, 0] [U:1:0]\n", log); try put("\"AppState\"\n{\n\t\"StateFlags\"\t\t\"\(flags)\"\n}\n", s.paths.manifest)
+        let p = Process(), out = Pipe(); p.executableURL = URL(fileURLWithPath: "/bin/zsh"); p.arguments = [URL(filePath: #filePath).appending(path: "../../../Resources/engine.sh").standardizedFileURL.path, "launch", "Bannerlord.exe", "/singleplayer"]
+        p.environment = ProcessInfo.processInfo.environment.merging(["APP_HOME": s.paths.home.path, "STEAM_NET": net, "KEEP_STEAM": "1", "LOST_SECONDS": "\(patience)"]) { $1 }; p.standardOutput = out; p.standardError = FileHandle.nullDevice
+        let (code, data) = try await Task.detached { let e = try Ending(starting: p), d = out.fileHandleForReading.readDataToEndOfFile(); return (e.wait(), d) }.value
+        return (code, String(decoding: data, as: UTF8.self), try String(contentsOf: users, encoding: .utf8))
+    }
+    static let known = "[2] [Logged Off, 0, 0] [U:1:38] CCMInterface::SetSteamID( [U:1:38] )", offlineFlags = "\"WantsOfflineMode\"\t\t\"1\"\n\t\t\"SkipOfflineModeWarning\"\t\t\"1\""
+
+    @Test(.timeLimit(.minutes(1))) func playsAndGoesBackOnline() async throws {
+        let s = Sandbox(), without = try await launch(s, net: "down", steam: Self.known); #expect(without.code == 0); #expect(without.out.contains("@offline")); #expect(without.out.contains("@played")); #expect(without.users.contains(Self.offlineFlags)); #expect(without.users.contains("\"AutoLogin\"\t\t\"1\""))
+        let with = try await launch(s, net: "up", steam: "[3] [Logged On, 4, 3] ok"); #expect(with.code == 0); #expect(!with.out.contains("@offline")); #expect(!with.users.contains("Mode\"\t\t\"1\""))
+        // an update that cannot arrive is no reason not to play
+        #expect(try await launch(s, net: "down", steam: Self.known, flags: 6).code == 0); #expect(try await launch(s, net: "up", steam: "[3] [Logged On, 4, 3] ok", flags: 6).code == 16)
+    }
+    /// Steam keeps writing that it has no connection. That is no progress.
+    @Test(.timeLimit(.minutes(1))) func doesNotWaitForEver() async throws {
+        let r = try await launch(Sandbox(), net: "up", steam: "[2] Connectivity test: result=Failed (since 0.0s ago), prev=Unknown", patience: 2); #expect(r.code == 14); #expect(!r.out.contains("@played"))
+    }
+}

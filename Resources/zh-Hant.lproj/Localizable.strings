@@ -539,3 +539,4 @@
 "The mods could not be translated" = "無法翻譯模組";
 "Translate mods" = "翻譯模組";
 "For mods that do not speak the game's language, %@. macOS does it on this Mac, and new mods follow by themselves. Needs the fast engine." = "適用於不支援遊戲語言（%@）的模組。由 macOS 在這台 Mac 上翻譯，新模組也會自動翻譯。需要快速引擎。";
+"No internet. Steam starts without it." = "沒有網路。Steam 將以離線方式啟動。";

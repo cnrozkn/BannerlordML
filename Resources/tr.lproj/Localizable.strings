@@ -539,3 +539,4 @@
 "The mods could not be translated" = "Modlar çevrilemedi";
 "Translate mods" = "Modları çevir";
 "For mods that do not speak the game's language, %@. macOS does it on this Mac, and new mods follow by themselves. Needs the fast engine." = "Oyunun dilini (%@) bilmeyen modlar için. Çeviriyi macOS bu Mac'te yapar, yeni modlar da kendiliğinden çevrilir. Hızlı motor gerekir.";
+"No internet. Steam starts without it." = "İnternet yok. Steam onsuz başlıyor.";

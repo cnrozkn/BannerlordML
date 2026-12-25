@@ -539,3 +539,4 @@
 "The mods could not be translated" = "Не удалось перевести моды";
 "Translate mods" = "Переводить моды";
 "For mods that do not speak the game's language, %@. macOS does it on this Mac, and new mods follow by themselves. Needs the fast engine." = "Для модов, которые не знают языка игры (%@). macOS переводит их на этом Mac, новые моды переводятся сами. Нужен быстрый движок.";
+"No internet. Steam starts without it." = "Нет интернета. Steam запускается без него.";

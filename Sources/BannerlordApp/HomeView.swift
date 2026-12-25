@@ -53,6 +53,7 @@ struct HomeView: View {
         switch step {
         case .steamSwitch: L("Restarting Steam for the game")
         case .steamStart: L("Connecting to Steam")
+        case .offline: L("No internet. Steam starts without it.")
         case .gameStart: L("Loading the game. This can take a minute.")
         case .prepare, .gameEnd, nil: L("Getting ready")
         }

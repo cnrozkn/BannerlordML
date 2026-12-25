@@ -221,6 +221,7 @@
 "The game is running. Mod changes apply the next time you play." = "The game is running. Mod changes apply the next time you play.";
 "Restarting Steam for the game" = "Restarting Steam for the game";
 "Connecting to Steam" = "Connecting to Steam";
+"No internet. Steam starts without it." = "No internet. Steam starts without it.";
 "Loading the game. This can take a minute." = "Loading the game. This can take a minute.";
 "Getting ready" = "Getting ready";
 "Recent saves" = "Recent saves";
