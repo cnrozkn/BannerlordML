@@ -521,5 +521,6 @@
 "Try the standard engine" = "Попробовать стандартный движок";
 "The fast engine is faster, but a mod can have trouble with it." = "Быстрый движок быстрее, но мод может с ним не справиться.";
 "Fast engine" = "Быстрый движок";
-"The game did not start this way with the mods that are on. They get the standard engine until one of them is updated." = "С включёнными модами игра так не запустилась. Они будут работать на стандартном движке, пока один из них не обновится.";
-"Runs the game on the .NET it brings along: shorter loading, smoother battles, less memory. If it does not start that way, the app takes the standard engine by itself." = "Запускает игру на .NET, который идёт вместе с ней: загрузка короче, сражения плавнее, памяти нужно меньше. Если так она не запустится, приложение само перейдёт на стандартный движок.";
+"The game crashed at startup this way with the mods that are on. They get the standard engine until one of them is updated." = "С включёнными модами игра так упала при запуске. Они будут работать на стандартном движке, пока один из них не обновится.";
+"Runs the game on the .NET it brings along: shorter loading, a little faster in battles, less memory. If it crashes at startup that way, the app takes the standard engine by itself." = "Запускает игру на .NET, который идёт вместе с ней: загрузка короче, сражения немного быстрее, памяти нужно меньше. Если так игра упадёт при запуске, приложение само перейдёт на стандартный движок.";
+"Not available: files for it are missing in the game or in Harmony." = "Недоступно: в игре или в Harmony не хватает нужных файлов.";

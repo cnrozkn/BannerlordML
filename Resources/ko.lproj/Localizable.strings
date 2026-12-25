@@ -521,5 +521,6 @@
 "Try the standard engine" = "표준 엔진으로 시도";
 "The fast engine is faster, but a mod can have trouble with it." = "빠른 엔진이 더 빠르지만 일부 모드에서 문제가 생길 수 있습니다.";
 "Fast engine" = "빠른 엔진";
-"The game did not start this way with the mods that are on. They get the standard engine until one of them is updated." = "켜져 있는 모드로는 이 방식으로 게임이 시작되지 않았습니다. 그중 하나가 업데이트될 때까지 표준 엔진을 사용합니다.";
-"Runs the game on the .NET it brings along: shorter loading, smoother battles, less memory. If it does not start that way, the app takes the standard engine by itself." = "게임에 포함된 .NET으로 실행합니다. 로딩이 짧아지고 전투가 부드러워지며 메모리를 덜 씁니다. 이 방식으로 시작되지 않으면 앱이 알아서 표준 엔진으로 바꿉니다.";
+"The game crashed at startup this way with the mods that are on. They get the standard engine until one of them is updated." = "켜져 있는 모드로는 이 방식에서 게임이 시작 중에 충돌했습니다. 그중 하나가 업데이트될 때까지 표준 엔진을 사용합니다.";
+"Runs the game on the .NET it brings along: shorter loading, a little faster in battles, less memory. If it crashes at startup that way, the app takes the standard engine by itself." = "게임에 포함된 .NET으로 실행합니다. 로딩이 짧아지고 전투가 조금 빨라지며 메모리를 덜 씁니다. 시작 중에 충돌하면 앱이 알아서 표준 엔진으로 바꿉니다.";
+"Not available: files for it are missing in the game or in Harmony." = "사용할 수 없음: 게임 또는 Harmony에 필요한 파일이 없습니다.";

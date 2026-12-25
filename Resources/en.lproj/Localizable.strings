@@ -393,8 +393,9 @@
 "Limited by the processor. In large sieges this helps more than anything else." = "Limited by the processor. In large sieges this helps more than anything else.";
 "While playing" = "While playing";
 "Fast engine" = "Fast engine";
-"The game did not start this way with the mods that are on. They get the standard engine until one of them is updated." = "The game did not start this way with the mods that are on. They get the standard engine until one of them is updated.";
-"Runs the game on the .NET it brings along: shorter loading, smoother battles, less memory. If it does not start that way, the app takes the standard engine by itself." = "Runs the game on the .NET it brings along: shorter loading, smoother battles, less memory. If it does not start that way, the app takes the standard engine by itself.";
+"Not available: files for it are missing in the game or in Harmony." = "Not available: files for it are missing in the game or in Harmony.";
+"The game crashed at startup this way with the mods that are on. They get the standard engine until one of them is updated." = "The game crashed at startup this way with the mods that are on. They get the standard engine until one of them is updated.";
+"Runs the game on the .NET it brings along: shorter loading, a little faster in battles, less memory. If it crashes at startup that way, the app takes the standard engine by itself." = "Runs the game on the .NET it brings along: shorter loading, a little faster in battles, less memory. If it crashes at startup that way, the app takes the standard engine by itself.";
 "Skip the opening video" = "Skip the opening video";
 "The logos take 16 seconds at every start." = "The logos take 16 seconds at every start.";
 "Show FPS" = "Show FPS";

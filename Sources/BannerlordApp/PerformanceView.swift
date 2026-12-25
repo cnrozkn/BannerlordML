@@ -36,9 +36,9 @@ struct PerformanceView: View {
                 }.disabled(locked)
             }
             Group2(title: L("While playing")) {
-                Row(title: L("Fast engine"), detail: model.isDetoured ? L("The game did not start this way with the mods that are on. They get the standard engine until one of them is updated.") : L("Runs the game on the .NET it brings along: shorter loading, smoother battles, less memory. If it does not start that way, the app takes the standard engine by itself.")) {
+                Row(title: L("Fast engine"), detail: !model.canUseFastEngine ? L("Not available: files for it are missing in the game or in Harmony.") : model.isDetoured ? L("The game crashed at startup this way with the mods that are on. They get the standard engine until one of them is updated.") : L("Runs the game on the .NET it brings along: shorter loading, a little faster in battles, less memory. If it crashes at startup that way, the app takes the standard engine by itself.")) {
                     if model.isDetoured { Button(L("Try again")) { model.forgetDetours() } }
-                    Toggle(L("Fast engine"), isOn: $model.fastEngine).labelsHidden().toggleStyle(.switch)
+                    Toggle(L("Fast engine"), isOn: $model.fastEngine).labelsHidden().toggleStyle(.switch).disabled(!model.canUseFastEngine)
                 }
                 Row(title: L("Skip the opening video"), detail: L("The logos take 16 seconds at every start.")) { Toggle(L("Skip the opening video"), isOn: $model.skipIntro).labelsHidden().toggleStyle(.switch) }
                 Row(title: L("Show FPS"), detail: L("Apple's performance overlay, in the corner of the game. Applies the next time you play."), last: !AppModel.canMeasureQuietly) { Toggle(L("Show FPS"), isOn: $model.showStats).labelsHidden().toggleStyle(.switch) }

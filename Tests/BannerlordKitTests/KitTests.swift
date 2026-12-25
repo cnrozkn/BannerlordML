@@ -116,7 +116,7 @@ import Testing
     }
     /// What Runtime.cs writes when the game crashes on its own .NET.
     @Test func ownRuntimeNamesThePatchThatFailed() {
-        let trace = "@runtime own\n[ERROR] FATAL UNHANDLED EXCEPTION: System.NullReferenceException: Object reference not set to an instance of an object.\r\n   at TaleWorlds.CampaignSystem.CampaignBehaviors.CampaignBehaviorManager.RegisterEvents_Patch1()\r\n   patched by Bannerlord.UIExtenderEx in TaleWorlds.X.Y\r\n   patched by XorberaxLegacy in TaleWorlds.X.Y\r\n@game-end"
+        let trace = "@runtime own\n[ERROR] FATAL UNHANDLED EXCEPTION: System.NullReferenceException: Object reference not set to an instance of an object.\r\n   at TaleWorlds.CampaignSystem.CampaignBehaviors.CampaignBehaviorManager.RegisterEvents_Patch1()\r\n" + String(repeating: "   at TaleWorlds.Core.Game.Tick()\r\n", count: 90) + "   also changed by Bannerlord.FamilyTree in TaleWorlds.X.Y\r\n   rewritten by XorberaxLegacy in TaleWorlds.X.Y\r\n@exit 1\r\n@game-end Bannerlord.MoreTraitInfo"
         let r = CrashReport.analyze(gameLog: "", appLog: trace, enabled: mods(), date: .now); #expect(r?.culprit == "XorberaxLegacy"); #expect(r?.message.contains("NullReferenceException") == true)
         let deep = CrashReport.analyze(gameLog: "", appLog: "[ERROR] FATAL UNHANDLED EXCEPTION: Bannerlord's engine crashed (0xC0000005)", enabled: mods(), date: .now); #expect(deep != nil); #expect(deep?.culprit == nil)
         #expect(CrashReport.analyze(gameLog: "", appLog: "Unhandled exception. System.IO.FileNotFoundException: Could not load", enabled: [], date: .now) != nil)
@@ -362,12 +362,15 @@ import Testing
         let s = Sandbox(); try FileManager.default.createDirectory(at: s.paths.logFile.deletingLastPathComponent(), withIntermediateDirectories: true); let e = Engine(paths: s.paths, script: s.root); #expect(e.lastRuntime() == nil)
         func log(_ t: String) throws -> Engine.Runtime? { try (t + "\n" + frames(0, 900, ms: 16).joined(separator: "\n")).write(to: s.paths.logFile, atomically: true, encoding: .utf8); return e.lastRuntime() }
         #expect(try log("@prepare\n@game-start\n@runtime own") == .own); #expect(try log("@game-start\n@runtime own\n@no-runtime coreclr.dll 0000007e\r\n@runtime mono") == .mono); #expect(try log("@prepare") == nil)
+        #expect(e.lastExit() == nil); let f = try FileHandle(forWritingTo: s.paths.logFile); try f.seekToEnd(); try f.write(contentsOf: Data("\n@exit 1\n@game-end\n".utf8)); #expect(e.lastExit() == 1); #expect(e.lastStep() == .gameEnd)
     }
     @Test func fastEngineNeedsHarmonyBuiltForIt() throws {
-        let s = Sandbox(); s.module("Bannerlord.Harmony", in: s.paths.modules, dlls: ["0Harmony.dll"]); let e = Engine(paths: s.paths, script: s.root), core = s.paths.modules.appending(path: "Bannerlord.Harmony/bin/Gaming.Desktop.x64_Shipping_Client")
+        let s = Sandbox(); s.module("Bannerlord.Harmony", in: s.paths.modules, dlls: ["0Harmony.dll"]); let clr = s.paths.gameBin.appending(path: "Microsoft.NETCore.App/coreclr.dll"); let e = Engine(paths: s.paths, script: s.root), core = s.paths.modules.appending(path: "Bannerlord.Harmony/bin/Gaming.Desktop.x64_Shipping_Client")
         var env = e.environment(library: Library.scan(s.paths), stats: .off, runtime: .own); #expect(env["OWN_RUNTIME"] == "1"); #expect(env["HARMONY_CORE"] == nil); #expect(env["HARMONY_BIN"]?.hasSuffix("Win64_Shipping_Client") == true)
         try FileManager.default.createDirectory(at: core, withIntermediateDirectories: true); try Data().write(to: core.appending(path: "0Harmony.dll"))
         env = e.environment(library: Library.scan(s.paths), stats: .off, runtime: .own); #expect(env["HARMONY_CORE"]?.hasSuffix("Gaming.Desktop.x64_Shipping_Client") == true); #expect(e.environment(library: Library.scan(s.paths), stats: .off)["OWN_RUNTIME"] == "0")
+        let lib = Library.scan(s.paths); #expect(!e.canUseOwnRuntime(lib, modded: true)); try FileManager.default.createDirectory(at: clr.deletingLastPathComponent(), withIntermediateDirectories: true); try Data().write(to: clr)
+        #expect(e.canUseOwnRuntime(lib, modded: true)); try FileManager.default.removeItem(at: core); #expect(!e.canUseOwnRuntime(lib, modded: true)); #expect(e.canUseOwnRuntime(lib, modded: false))
     }
     @Test func anUpdatedModIsWorthAnotherTry() {
         let s = Sandbox(); s.module("A", in: s.paths.modules, version: "v1.0.0"); s.module("B", in: s.paths.modules, version: "v1.0.0"); let old = Library.scan(s.paths).mods
@@ -629,7 +632,7 @@ import Testing
         #!/bin/zsh
         print -r -- "$*" >> '\(calls.path)'
         case "$*" in
-          *mcs.exe*) : > '\(s.paths.home.path)/run/workshop.exe' ;;
+          *mcs.exe*) : > '\(s.paths.home.path)/run/new/workshop.exe' ;;
           *steam.exe*) print '[2] [Logged On, 4, 3] ok' >> '\(log.path)' ;;
           *workshop.exe*) print -r -- "noise"; [[ "$*" == *" needs "* ]] && { print "@need 7\r\n@need 8\r"; exit }; [[ "$*" == *" 55" ]] && print "@failed 55 9\r" || print "@ok ${@[-1]} 1\r" ;;
         esac

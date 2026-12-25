@@ -40,6 +40,7 @@ struct MainView: View {
             case .update: Button(L("Update now")) { model.updateGame() }
             case .downloads: Button(L("Show downloads in Steam")) { model.openDownloads() }
             case .report: Button(L("Copy report")) { model.copyReport() }
+            case .standard: Button(L("Try the standard engine")) { model.tryStandard() }; Button(L("Copy report")) { model.copyReport() }
             case .quitSteamForMac: Button(L("Quit Steam and play")) { SteamForMac.quit(); model.launchAnyway() }; Button(L("Play anyway")) { model.launchAnyway() }
             case nil: EmptyView()
             }

@@ -28,7 +28,8 @@ public struct CrashReport: Identifiable, Hashable, Sendable {
         }
         let app = appLog.split(whereSeparator: \.isNewline).map(String.init)
         if let i = app.firstIndex(where: { l in ["Unhandled Exception", "FATAL UNHANDLED EXCEPTION", "Unhandled exception.", "Process terminated.", "Stack overflow."].contains(where: l.contains) }) {
-            evidence += app[i..<min(i + 60, app.count)]
+            let end = app[(i + 1)...].firstIndex { $0.hasPrefix("@") } ?? app.count      // ours start with it
+            evidence += app[i..<min(i + 300, end)]
         }
         guard !evidence.isEmpty else { return nil }
         let startup = !gameLog.contains("GauntletInitialScreen::HandleInitialize")
@@ -39,7 +40,7 @@ public struct CrashReport: Identifiable, Hashable, Sendable {
     /// The mod whose code is named earliest. Shared libraries appear in nearly every trace, so they only count alone.
     static func culprit(in evidence: [String], enabled: [ModInfo]) -> String? {
         func first(_ mods: [ModInfo]) -> String? {
-            for line in evidence {
+            for line in evidence where !line.contains("   also changed by ") {      // Runtime.cs lists these for people to read
                 for mod in mods where names(mod).contains(where: { mentions(line, $0) }) { return mod.id }
             }
             return nil

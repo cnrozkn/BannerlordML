@@ -44,15 +44,27 @@ public static class Start {
 
     public static bool BeforeLoad(ref string assemblyFile, ref Assembly __result) {
         if (string.IsNullOrEmpty(assemblyFile)) return true;
-        string folder = Path.GetDirectoryName(assemblyFile), name = Path.GetFileNameWithoutExtension(assemblyFile);
+        AssemblyName wanted = NameOf(assemblyFile); string folder = Path.GetDirectoryName(assemblyFile); if (wanted == null) return true;
         if (!string.IsNullOrEmpty(folder) && string.Equals(Path.GetFileName(folder), Steam, StringComparison.OrdinalIgnoreCase)) {
-            string other = Path.Combine(Path.GetDirectoryName(folder), Xbox, Path.GetFileName(assemblyFile));
-            if (File.Exists(other)) assemblyFile = other;
+            string other = Path.Combine(Path.GetDirectoryName(folder), Xbox, Path.GetFileName(assemblyFile)); AssemblyName name = File.Exists(other) ? NameOf(other) : null;
+            // Not an older one: some authors stop looking after their second folder
+            if (name != null && name.Name == wanted.Name && name.Version >= wanted.Version) assemblyFile = other;
         }
         // Several mods bring the same library. .NET Framework answers with the one it has, .NET 6 with an error.
-        foreach (Assembly a in AppDomain.CurrentDomain.GetAssemblies()) if (!a.IsDynamic && a.GetName().Name == name) { __result = a; return false; }
+        foreach (Assembly a in AppDomain.CurrentDomain.GetAssemblies()) {
+            if (a.IsDynamic || !IsShared(a)) continue; AssemblyName here = a.GetName();
+            if (here.Name != wanted.Name || (here.CultureName ?? "") != (wanted.CultureName ?? "")) continue;
+            if (here.Version < wanted.Version) Write("@older " + here.Name + " " + here.Version + " is in use, " + wanted.Version + " was asked for\n");
+            __result = a; return false;
+        }
         return true;
     }
+    static AssemblyName NameOf(string file) { try { return AssemblyName.GetAssemblyName(Path.GetFullPath(file)); } catch { return null; } }
+    // Assembly.LoadFile gives a mod a private copy, which is no answer for anybody else. The type is newer than the compiler's library.
+    static readonly Type contexts = Type.GetType("System.Runtime.Loader.AssemblyLoadContext");
+    static readonly object shared = contexts == null ? null : contexts.GetProperty("Default").GetValue(null, null);
+    static readonly MethodInfo contextOf = contexts == null ? null : contexts.GetMethod("GetLoadContext", new[] { typeof(Assembly) });
+    static bool IsShared(Assembly a) { return contextOf == null || contextOf.Invoke(null, new object[] { a }) == shared; }
 
     // ---- Crashes ----
     // The game's engine catches what nobody else does, and asks in a box whether to send it to TaleWorlds. The box belongs to the
@@ -65,7 +77,7 @@ public static class Start {
         DuplicateHandle(GetCurrentProcess(), GetStdHandle(-12), GetCurrentProcess(), out log, 0, false, 2);
         AppDomain.CurrentDomain.FirstChanceException += (s, e) => {
             uint t = GetCurrentThreadId();
-            lock (thrown) { List<Exception> l; if (!thrown.TryGetValue(t, out l)) thrown[t] = l = new List<Exception>(); if (l.Count == 6) l.RemoveAt(0); l.Add(e.Exception); }
+            lock (thrown) { List<Exception> l; if (!thrown.TryGetValue(t, out l)) thrown[t] = l = new List<Exception>(); if (l.Count == 32) l.RemoveAt(0); l.Add(e.Exception); }
         };
         AppDomain.CurrentDomain.UnhandledException += (s, e) => { Report(e.ExceptionObject as Exception, null); TerminateProcess(GetCurrentProcess(), 1); };
         var thread = new Thread(() => {
@@ -97,31 +109,30 @@ public static class Start {
         } catch { return null; }
     }
 
+    static void Write(string text) { byte[] bytes = Encoding.UTF8.GetBytes(text); uint written; WriteFile(log, bytes, (uint)bytes.Length, out written, IntPtr.Zero); }
+
     static void Report(Exception e, string code) {
-        var text = new StringBuilder("[ERROR] FATAL UNHANDLED EXCEPTION: ");
-        if (e == null) text.Append("Bannerlord's engine crashed").Append(code == null ? "" : " (" + code + ")");
-        else {
-            text.Append(e);
-            try { Patches(e, text); } catch { }
-        }
-        byte[] bytes = Encoding.UTF8.GetBytes(text.Append("\n").ToString()); uint written; WriteFile(log, bytes, (uint)bytes.Length, out written, IntPtr.Zero);
+        Write("[ERROR] FATAL UNHANDLED EXCEPTION: " + (e != null ? e.ToString() : "Bannerlord's engine crashed" + (code == null ? "" : " (" + code + ")")) + "\n");
+        // Harmony may still hold the lock this needs when it was Harmony that failed
+        if (e != null && harmony != null) { var t = new Thread(() => { try { Write(Patches(e)); } catch { } }); t.IsBackground = true; t.Start(); t.Join(2000); }
     }
 
-    // A mod that changes one of the game's methods does not show up in the trace, only the method does. Harmony knows whose change it was.
-    static void Patches(Exception e, StringBuilder text) {
-        if (harmony == null) return;
-        MethodInfo original = harmony.GetMethod("GetOriginalMethodFromStackframe"), info = harmony.GetMethod("GetPatchInfo");
-        var done = new HashSet<string>(); if (original == null || info == null) return;
-        for (int depth = 0; e != null && depth < 8; e = e.InnerException, depth++)
-            foreach (StackFrame frame in new StackTrace(e).GetFrames() ?? new StackFrame[0]) {
-                var method = original.Invoke(null, new object[] { frame }) as MethodBase; object all = method == null ? null : info.Invoke(null, new object[] { method }); if (all == null) continue;
-                foreach (string kind in new[] { "Transpilers", "Prefixes", "Postfixes", "Finalizers" })
-                    foreach (object p in (IEnumerable)all.GetType().GetField(kind).GetValue(all)) {
-                        var by = (MethodInfo)p.GetType().GetProperty("PatchMethod").GetValue(p, null); if (by == null || by.DeclaringType == null) continue;
-                        string who = by.DeclaringType.Assembly.GetName().Name, line = "   patched by " + who + " in " + method.DeclaringType + "." + method.Name;
-                        if (who != "BannerlordML.Start" && !who.StartsWith("Bannerlord.BLSE") && done.Add(line)) text.Append("\n").Append(line);
-                    }
-            }
+    // A mod that rewrote one of the game's methods does not show up in the trace, only the method does. Harmony knows who it was.
+    // Mods that hang something before or after a method are in the trace themselves when that fails. Further down it says little.
+    static string Patches(Exception e) {
+        var text = new StringBuilder(); var done = new HashSet<string>(); while (e.InnerException != null) e = e.InnerException;
+        MethodInfo original = harmony.GetMethod("GetOriginalMethodFromStackframe"), info = harmony.GetMethod("GetPatchInfo"); if (original == null || info == null) return "";
+        StackFrame[] frames = new StackTrace(e).GetFrames() ?? new StackFrame[0];
+        for (int i = 0; i < frames.Length; i++) {
+            var method = original.Invoke(null, new object[] { frames[i] }) as MethodBase; object all = method == null ? null : info.Invoke(null, new object[] { method }); if (all == null) continue;
+            foreach (string kind in new[] { "Transpilers", "Prefixes", "Postfixes", "Finalizers" })
+                foreach (object p in (IEnumerable)all.GetType().GetField(kind).GetValue(all)) {
+                    var by = (MethodInfo)p.GetType().GetProperty("PatchMethod").GetValue(p, null); if (by == null || by.DeclaringType == null) continue;
+                    string who = by.DeclaringType.Assembly.GetName().Name; if (who == "BannerlordML.Start" || who.StartsWith("Bannerlord.BLSE")) continue;
+                    if (done.Add(who + method)) text.Append(i < 3 && kind == "Transpilers" ? "   rewritten by " : "   also changed by ").Append(who).Append(" in ").Append(method.DeclaringType).Append(".").Append(method.Name).Append("\n");
+                }
+        }
+        return text.ToString();
     }
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "FindWindowW")] static extern IntPtr FindWindow(string kind, string title);

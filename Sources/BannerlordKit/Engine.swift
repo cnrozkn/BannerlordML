@@ -29,8 +29,7 @@ public struct Engine: Sendable {
         for key in ["HARMONY_BIN", "HARMONY_CORE"] { env.removeValue(forKey: key) }
         if let harmony = library.mods.first(where: { $0.id == "Bannerlord.Harmony" }) {
             env["HARMONY_BIN"] = paths.windowsPath(harmony.folder.appending(path: "bin/Win64_Shipping_Client"))
-            let core = harmony.folder.appending(path: "bin/Gaming.Desktop.x64_Shipping_Client")      // Harmony's build for the game's own .NET
-            if FileManager.default.fileExists(atPath: core.appending(path: "0Harmony.dll").path) { env["HARMONY_CORE"] = paths.windowsPath(core) }
+            if let core = Self.coreBuild(of: harmony) { env["HARMONY_CORE"] = paths.windowsPath(core) }
         }
         if let ui = library.mods.first(where: { $0.id == "Bannerlord.UIExtenderEx" }) { env["UIEXTENDER_XML"] = ui.folder.appending(path: "SubModule.xml").path }
         for key in ["MTL_HUD_ENABLED", "MTL_HUD_LOG_ENABLED", "MTL_HUD_OPACITY"] { env.removeValue(forKey: key) }
@@ -121,20 +120,31 @@ public struct Engine: Sendable {
     }
 
     /// What the last start really ran on. The script takes Wine Mono when the other one is missing or does not come up.
-    public func lastRuntime() -> Runtime? {
-        guard let file = try? FileHandle(forReadingFrom: paths.logFile), let head = try? file.read(upToCount: 65_536) else { return nil }
-        return String(decoding: head, as: UTF8.self).split(whereSeparator: \.isNewline).last { $0.hasPrefix("@runtime ") }.flatMap { Runtime(rawValue: String($0.dropFirst(9))) }
+    public func lastRuntime() -> Runtime? { ends().0.last { $0.hasPrefix("@runtime ") }.flatMap { Runtime(rawValue: String($0.dropFirst(9))) } }
+    /// How the game ended: 0 when somebody quit it.
+    public func lastExit() -> Int32? { ends().1.last { $0.hasPrefix("@exit ") }.flatMap { Int32($0.dropFirst(6)) } }
+
+    /// Harmony's build for the game's own .NET.
+    private static func coreBuild(of harmony: ModInfo) -> URL? {
+        let f = harmony.folder.appending(path: "bin/Gaming.Desktop.x64_Shipping_Client"); return FileManager.default.fileExists(atPath: f.appending(path: "0Harmony.dll").path) ? f : nil
     }
+    /// The game brings the files for it, and with mods Harmony does too.
+    public func canUseOwnRuntime(_ library: Library, modded: Bool) -> Bool {
+        FileManager.default.fileExists(atPath: paths.gameBin.appending(path: "Microsoft.NETCore.App/coreclr.dll").path) && (!modded || library.mods.first { $0.id == "Bannerlord.Harmony" }.flatMap(Self.coreBuild) != nil)
+    }
+
     /// Names a set of mods, with their versions and the game's: a mod that was updated is worth another try.
     public static func fingerprint(_ mods: [ModInfo], game: ModVersion?) -> String { ([game?.short ?? "?"] + mods.filter { !$0.isOfficial }.map { "\($0.id) \($0.version)" }.sorted()).joined(separator: ", ") }
 
-    public func lastStep() -> Step? {
-        // The steps before the game are at the top, the last one is at the end; hours of frame times lie between them.
-        guard let file = try? FileHandle(forReadingFrom: paths.logFile), let head = try? file.read(upToCount: 65_536) else { return nil }
+    public func lastStep() -> Step? { let (head, tail) = ends(); return (head + tail).reversed().lazy.filter { $0.hasPrefix("@") }.compactMap { Step(rawValue: String($0.dropFirst())) }.first }
+
+    /// The first and the last lines of the log. The steps before the game are at the top, the last ones at the end; hours of frame times lie between them.
+    private func ends() -> ([String], [String]) {
+        guard let file = try? FileHandle(forReadingFrom: paths.logFile), let head = try? file.read(upToCount: 65_536) else { return ([], []) }
         let end = (try? file.seekToEnd()) ?? 0; try? file.seek(toOffset: max(UInt64(head.count), end > 65_536 ? end - 65_536 : 0))
-        let data = head + ((try? file.readToEnd()) ?? Data())
         // Not split(separator: "\n"): the game ends its lines the Windows way, and Swift takes "\r\n" for one other character
-        return String(decoding: data, as: UTF8.self).split(whereSeparator: \.isNewline).reversed().lazy.filter { $0.hasPrefix("@") }.compactMap { Step(rawValue: String($0.dropFirst())) }.first
+        func lines(_ d: Data) -> [String] { String(decoding: d, as: UTF8.self).split(whereSeparator: \.isNewline).map(String.init) }
+        let tail = lines((try? file.readToEnd()) ?? Data()); return (lines(head), tail.isEmpty ? lines(head) : tail)
     }
 
     /// True once the newest game log, written after `start`, shows the main menu.

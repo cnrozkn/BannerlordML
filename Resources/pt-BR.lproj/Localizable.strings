@@ -521,5 +521,6 @@
 "Try the standard engine" = "Tentar o motor padrão";
 "The fast engine is faster, but a mod can have trouble with it." = "O motor rápido é mais veloz, mas um mod pode ter problemas com ele.";
 "Fast engine" = "Motor rápido";
-"The game did not start this way with the mods that are on. They get the standard engine until one of them is updated." = "O jogo não iniciou assim com os mods ativados. Eles usam o motor padrão até que um deles seja atualizado.";
-"Runs the game on the .NET it brings along: shorter loading, smoother battles, less memory. If it does not start that way, the app takes the standard engine by itself." = "Executa o jogo com o .NET que vem com ele: carregamento mais curto, batalhas mais fluidas, menos memória. Se não iniciar assim, o app passa sozinho para o motor padrão.";
+"The game crashed at startup this way with the mods that are on. They get the standard engine until one of them is updated." = "Com os mods ativados, o jogo travou assim na inicialização. Eles usam o motor padrão até que um deles seja atualizado.";
+"Runs the game on the .NET it brings along: shorter loading, a little faster in battles, less memory. If it crashes at startup that way, the app takes the standard engine by itself." = "Executa o jogo com o .NET que vem com ele: carregamento mais curto, batalhas um pouco mais rápidas, menos memória. Se travar assim na inicialização, o app passa sozinho para o motor padrão.";
+"Not available: files for it are missing in the game or in Harmony." = "Indisponível: faltam arquivos para isso no jogo ou no Harmony.";

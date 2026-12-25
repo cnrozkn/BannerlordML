@@ -112,9 +112,10 @@ compile() {
   mcs=$(print -r -- "$RUNTIME"/share/wine/mono/wine-mono-*/lib/mono/4.5/mcs.exe(N[1])); [ -f "$mcs" ] && [ -f "$source" ] || return 1
   stamp=$(cat "$source" "$@" | shasum -a 256 | cut -c1-64)
   [ -f "$out" ] && [ "$(cat "$RUN/${out:t:r}.stamp" 2>/dev/null)" = "$stamp" ] && return 0
-  echo "@prepare"; rm -f "$out"; for l in "$@"; do r+=("/r:$(z "$l")"); done
-  wine "$(z "$mcs")" /nologo "/out:$(z "$out")" $r "$(z "$source")" >"$LOGS/${out:t:r}.log" 2>&1 || true
-  [ -f "$out" ] && print -r -- "$stamp" > "$RUN/${out:t:r}.stamp"
+  local new="$RUN/new/${out:t}"      # the same name: it becomes part of the program
+  echo "@prepare"; rm -f "$out" "$new"; mkdir -p "$new:h"; for l in "$@"; do r+=("/r:$(z "$l")"); done
+  wine "$(z "$mcs")" /nologo "/out:$(z "$new")" $r "$(z "$source")" >"$LOGS/${out:t:r}.log" 2>&1 && [ -f "$new" ] || return 1
+  mv -f "$new" "$out" && print -r -- "$stamp" > "$RUN/${out:t:r}.stamp"
 }
 workshop_helper() { [ -f "$BIN/Steamworks.NET.dll" ] && compile Workshop.cs "$RUN/workshop.exe" "$BIN/Steamworks.NET.dll"; }
 # The game's own .NET, see Runtime.c. The two programs have to be next to the game's.
@@ -124,6 +125,32 @@ own_runtime() {
   compile Runtime.cs "$BIN/BannerlordML.Start.exe"
 }
 z() { print -r -- "Z:${1//\//\\}"; }      # a Mac path as Wine names it
+
+# Now and then (4 of about 140 starts, on either .NET) two threads of the game's engine trip over each other right after the first four lines of its log,
+# and it waits for ever with nothing on the screen. The fifth line normally comes within a second. Nobody has seen the game yet, so it
+# is started again.
+run_game() {  # run_game PROGRAM [ARG..]
+  local try code watch
+  for try in 1 2 3; do
+    rm -f "$RUN/stuck"; watch_start & watch=$!
+    code=0; wine "$@" || code=$?
+    kill $watch 2>/dev/null || true
+    [ -f "$RUN/stuck" ] || break
+    echo "@again"
+  done
+  return $code
+}
+watch_start() {
+  local begun=$(date +%s) log lines i
+  for i in {1..180}; do
+    sleep 1; log=("$WINEPREFIX/drive_c/ProgramData/Mount and Blade II Bannerlord/logs/"rgl_log_<->.txt(Nom[1])); [ -n "$log" ] && [ "$(stat -f %m "$log")" -ge $begun ] || continue
+    lines=$(grep -c '^\[' "$log" || true); [ $lines -le 4 ] || return 0
+    [ $(( $(date +%s) - $(stat -f %m "$log") )) -ge ${STUCK_SECONDS:-20} ] || continue
+    game_running || return 0; : > "$RUN/stuck"; end_game; return 0
+  done
+}
+# One call for all of them: a second one would start while the first one's end stops the server, and hang.
+end_game() { wine taskkill /f /im BannerlordML.exe /im Bannerlord.BLSE.Standalone.exe /im Bannerlord.exe >/dev/null 2>&1 || true; }
 
 game_mode() {  # Never through xcrun: on a Mac without Xcode it asks to install the command line tools, over the game
   local d; d=$(xcode-select -p 2>/dev/null) || return 0
@@ -165,11 +192,11 @@ case "${1:-}" in
     print -r -- $$ > "$RUN/session"
     cd "$BIN"; code=0
     if [ -n "$own" ]; then
-      echo "@runtime own"; COMPlus_legacyCorruptedStateExceptionsPolicy=1 wine "$BIN_WIN\\BannerlordML.exe" "$exe" "$@" || code=$?
-      [ $code != 90 ] || own=""                       # it did not even start
+      echo "@runtime own"; COMPlus_legacyCorruptedStateExceptionsPolicy=1 run_game "$BIN_WIN\\BannerlordML.exe" "$exe" "$@" || code=$?
+      if [ $code = 90 ]; then own=""; rm -f "$RUN/BannerlordML.Start.stamp"; fi      # it did not even start
     fi
-    if [ -z "$own" ]; then echo "@runtime mono"; code=0; wine "$BIN_WIN\\$exe" "$@" || code=$?; fi
-    game_mode auto; echo "@game-end"; bring_back videos      # the browser stays away as long as this Steam runs
+    if [ -z "$own" ]; then echo "@runtime mono"; code=0; run_game "$BIN_WIN\\$exe" "$@" || code=$?; fi
+    game_mode auto; trap - EXIT; echo "@exit $code"; echo "@game-end"; bring_back videos      # the browser stays away as long as this Steam runs
     # Steam gets time to upload the saves, then stops: it would sit in memory and on the battery for nothing.
     if [ "${KEEP_STEAM:-0}" != 1 ]; then
       # Mod updates may still be coming in. Another start, or somebody opening Steam's window, takes over from here.
@@ -205,7 +232,7 @@ case "${1:-}" in
     game_running && exit 10
     if request_ignored; then stop_wine || exit 14; rm -f "$MANIFEST"; fi      # or Steam believes the game is there and does not ask
     start_steam window "steam://install/$APPID" ;;
-  close)   wine taskkill /f /im BannerlordML.exe /im Bannerlord.BLSE.Standalone.exe /im Bannerlord.exe >/dev/null 2>&1 || true ;;   # one call: a second one would start while the first one's end stops the server, and hang
+  close)   end_game ;;
   stop)    game_running && exit 10; quit_steam ;;
   rest)    # stop, but only when Steam has nothing left to do
     game_running && exit 10; downloading && exit 17
