@@ -65,6 +65,12 @@ Bannerlord has no Mac version, and Steam on a Mac will not install it. Bannerlor
 
 Tested on one Mac only: MacBook Air M4 (24 GB), macOS 27.2.1, Bannerlord v1.5.7.
 
+## Steam and your account
+
+Steam is Valve's own program here, downloaded from Valve. You sign in in its own window, and it downloads the game you own. Around that, the app does things Valve has not approved: it keeps Steam out of sight, closes its store browser while you play, and passes **Add** and **Unsubscribe** for Workshop mods on to Steam without opening its window.
+
+Valve's [Subscriber Agreement](https://store.steampowered.com/subscriber_agreement/) forbids unauthorized software that controls Steam, and automation, and it lets Valve restrict an account for either (sections 4.B to 4.D). It does not say whether an app like this one counts. The account we built the app with has had no trouble so far, but that is one account, and we cannot promise anything for yours.
+
 ## When the game updates
 
 Steam updates the game. The app sees that an update is waiting, will not start the game halfway through it, and afterwards lists the enabled mods whose authors have not named the new version yet. Your saves are backed up before the first start on the new version.
@@ -133,6 +139,6 @@ swift test
 
 ## License
 
-[Apache License 2.0](LICENSE).
+[Apache License 2.0](LICENSE). The app is free: no paid version, no ads, nothing locked.
 
 BannerlordML is an independent fan project. It is not affiliated with or endorsed by TaleWorlds Entertainment or Valve. Mount & Blade and Bannerlord are trademarks of TaleWorlds Entertainment. You need your own copy of the game.

@@ -62,6 +62,12 @@ Ekran görüntüleri [İngilizce sayfada](README.md).
 
 Yalnız tek bir Mac'te denendi: MacBook Air M4 (24 GB), macOS 27.2.1, Bannerlord v1.5.7.
 
+## Steam ve hesabın
+
+Buradaki Steam, Valve'ın kendi programıdır ve Valve'dan iner. Girişi onun kendi penceresinde yaparsın, sahip olduğun oyunu o indirir. Uygulama bunun etrafında Valve'ın onaylamadığı işler yapar: Steam'i gözden uzak tutar, oynarken mağaza tarayıcısını kapatır, Atölye modları için bastığın **Ekle** ve **Abonelikten Çık** düğmelerini Steam'e penceresini açmadan iletir.
+
+Valve'ın [Abonelik Sözleşmesi](https://store.steampowered.com/subscriber_agreement/) Steam'i yöneten izinsiz yazılımları ve otomasyonu yasaklar, bunlar için hesabı kısıtlama hakkını da saklı tutar (4.B-4.D). Böyle bir uygulamanın buna girip girmediğini söylemez. Uygulamayı geliştirdiğimiz hesapta bugüne kadar sorun çıkmadı; ama bu tek bir hesap, seninki için söz veremeyiz.
+
 ## Oyun güncellenince
 
 Oyunu Steam günceller. Uygulama bekleyen güncellemeyi görür, yarım kalmış bir güncellemeyle oyunu başlatmaz; güncellemeden sonra da yazarı yeni sürümü henüz belirtmemiş açık modları listeler. Yeni sürümle ilk başlangıçtan önce kayıtların yedeklenir.
@@ -102,6 +108,6 @@ Kodun düzeni, karşılaştığımız Wine sorunları ve çözümleri [İngilizc
 
 ## Lisans
 
-[Apache License 2.0](LICENSE).
+[Apache License 2.0](LICENSE). Uygulama ücretsizdir: ücretli sürümü, reklamı, kilitli özelliği yok.
 
 BannerlordML bağımsız bir hayran projesidir; TaleWorlds Entertainment ya da Valve ile bağlantısı yoktur, onlar tarafından onaylanmamıştır. Mount & Blade ve Bannerlord, TaleWorlds Entertainment'ın ticari markalarıdır. Oyunun kendi kopyan olmalı.
