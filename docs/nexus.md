@@ -16,7 +16,7 @@ What the app does with Nexus Mods today, and what it must not do before Nexus ha
 NEXUS_TEST=1 scripts/build-app.sh
 ```
 
-Such a build takes `nxm://` links, has a field for a personal API key in Settings (kept in the keychain) and passes links for other games on to the mod manager that handled them before. Do not publish it.
+Such a build takes `nxm://` links, has a field for a personal API key in Settings (kept in the keychain) and passes links for other games on to the mod manager that handled them before. It opens its main window without the game being installed, so the links can be tried on any Mac. Do not publish it.
 
 ## To get there
 

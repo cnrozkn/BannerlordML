@@ -31,7 +31,7 @@ struct BannerlordMLApp: App {
     var body: some Scene {
         Window("BannerlordML", id: "main") {
             let model = root.model
-            Group { if model.setup.isReady { MainView() } else { SetupView(setup: model.setup, paths: model.paths) } }
+            Group { if model.setup.isReady || NexusTest.isOn { MainView() } else { SetupView(setup: model.setup, paths: model.paths) } }
                 .id(ObjectIdentifier(model)).environment(model).environment(root)
                 .tint(.brass).foregroundStyle(Color.cream).menuStyle(.button).buttonStyle(.bordered).preferredColorScheme(.dark)
                 .frame(minWidth: 900, minHeight: 600)

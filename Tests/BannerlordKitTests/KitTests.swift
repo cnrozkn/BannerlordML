@@ -456,6 +456,31 @@ import Testing
         #expect(NexusDownload(URL(string: "nxm://SkyrimSpecialEdition/mods/1/files/2")!)?.isOurs == false)
         for bad in ["https://mountandblade2bannerlord/mods/1/files/2", "nxm://mountandblade2bannerlord/collections/x/revisions/1", "nxm://mountandblade2bannerlord/mods/../files/2"] { #expect(NexusDownload(URL(string: bad)!) == nil, "\(bad)") }
     }
+    /// From the link to a mod in the list, on a Mac without the game, with a stand-in for Nexus that hands the file out only for the right key.
+    @Test(.timeLimit(.minutes(1))) func fromTheLinkToTheList() async throws {
+        let s = Sandbox(), fm = FileManager.default, stage = s.root.appending(path: "stage"), archive = s.root.appending(path: "Better Loot-9953-1-0-1.zip")
+        s.module("BetterLoot", in: stage, name: "Better Loot"); try fm.removeItem(at: s.paths.modules)
+        let pack = Process(); pack.executableURL = URL(filePath: "/usr/bin/ditto"); pack.arguments = ["-c", "-k", "--keepParent", stage.appending(path: "BetterLoot").path, archive.path]; try pack.run(); pack.waitUntilExit()
+        let nexus = Process(), out = Pipe(); nexus.executableURL = URL(filePath: "/usr/bin/python3"); nexus.standardOutput = out; nexus.standardError = FileHandle.nullDevice
+        nexus.arguments = ["-c", """
+        import http.server, json, sys, urllib.parse as u
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                p = u.urlparse(self.path); q = u.parse_qs(p.query); h = self.headers; body = None
+                if p.path == "/v1/games/mountandblade2bannerlord/mods/9953/files/55163/download_link.json" and h["apikey"] == "mine" and h["Application-Name"] == "BannerlordML" and h["Application-Version"] == "1.2.3" and q == {"key": ["aB-_9"], "expires": ["1770099999"]}:
+                    body = json.dumps([{"name": "Nexus CDN", "short_name": "Nexus CDN", "URI": "http://127.0.0.1:%d/files/Better Loot-9953-1-0-1.zip?md5=x&expires=1" % self.server.server_port}]).encode()
+                elif u.unquote(p.path) == "/files/Better Loot-9953-1-0-1.zip": body = open(sys.argv[1], "rb").read()
+                self.send_response(200 if body else 403); self.send_header("Content-Length", str(len(body or b""))); self.end_headers(); self.wfile.write(body or b"")
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H); print(server.server_port, flush=True); server.serve_forever()
+        """, archive.path]
+        try nexus.run(); defer { nexus.terminate() }
+        let port = try #require(Int(String(decoding: out.fileHandleForReading.availableData, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines))), address = URL(string: "http://127.0.0.1:\(port)/v1")!
+        let link = try #require(NexusDownload(URL(string: "nxm://mountandblade2bannerlord/mods/9953/files/55163?key=aB-_9&expires=1770099999&user_id=5")!)), folder = s.paths.home.appending(path: "cache/nexus")
+        await #expect(throws: (any Error).self) { _ = try await link.fetch(into: folder, apiKey: "wrong", appVersion: "1.2.3", address: address) }
+        let file = try await link.fetch(into: folder, apiKey: "mine", appVersion: "1.2.3", address: address); #expect(file.lastPathComponent == "Better Loot-9953-1-0-1.zip")
+        let mods = try ModInstaller(s.paths, discard: { try FileManager.default.removeItem(at: $0) }).install(file); #expect(mods.map(\.mod.id) == ["BetterLoot"])
+        #expect(Library.scan(s.paths).mods.contains { $0.id == "BetterLoot" })
+    }
 }
 
 @Suite struct Downloading {

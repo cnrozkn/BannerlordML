@@ -5,7 +5,8 @@ import BannerlordKit
 
 /// "Mod manager download" buttons on Nexus, for test builds only (`NEXUS_TEST=1 scripts/build-app.sh`).
 /// Nexus wants a public application registered first and tolerates personal keys only while testing: docs/nexus.md.
-/// Nobody but testers sees this, so its few sentences are not translated.
+/// Nobody but testers sees this, so its few sentences are not translated. A test build opens its main window without the game, so that
+/// Nexus can try the links without downloading 65 GB.
 @MainActor enum NexusTest {
     static let isOn = Bundle.main.object(forInfoDictionaryKey: "NexusTest") as? Bool ?? false
 
