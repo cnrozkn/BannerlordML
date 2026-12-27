@@ -26,12 +26,15 @@ fi
 stop_wine; cd /
 
 zsh "$R/setup.sh" steam | grep -v progress; zsh "$R/engine.sh" steam
-log="$STEAM/logs/webhelper.txt"; gone=0; restarts=0
-for i in {1..240}; do
+log="$STEAM/logs/webhelper.txt"; boot="$STEAM/logs/bootstrap_log.txt"; gone=0; restarts=0
+for i in {1..300}; do
   sleep 3; [ -n "$(window 650)" ] && grep -q LoadEnd "$log" 2>/dev/null && break
-  # Once in ten updates Steam does not come back by itself. The app starts it again, see SteamWatch.
-  if pgrep -if 'steam\.exe' >/dev/null; then gone=0; else gone=$((gone+1)); fi
-  if [ $gone = 8 ] && [ $restarts -lt 3 ]; then restarts=$((restarts+1)); gone=0; echo "Steam was gone after $((i*3)) seconds, started again"; zsh "$R/engine.sh" steam; fi
+  # Now and then Steam does not come back from its own update. The app starts it again, see SteamWatch.
+  if [[ "$(tr -d '\r' 2>/dev/null < "$boot" | grep . | tail -1)" == *"] Shutdown" ]] || ! steam_running; then gone=$((gone+1)); else gone=0; fi
+  if [ $gone -ge 14 ] && [ $restarts -lt 3 ]; then
+    restarts=$((restarts+1)); gone=0; echo "Steam was gone after $((i*3)) seconds. What is left of it:"; ps -axww -o pid=,command= | grep -iE '[.]exe' | grep -v grep | cut -c1-120 || true
+    zsh "$R/engine.sh" stop; zsh "$R/engine.sh" steam
+  fi
 done
 sleep 10; shot steam 650 || { echo "Steam shows no window"; tail -5 "$STEAM/logs/bootstrap_log.txt" "$LOGS/steam.log"; exit 1; }
 echo "Steam asks to sign in"; zsh "$R/engine.sh" stop

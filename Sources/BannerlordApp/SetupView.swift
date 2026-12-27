@@ -121,8 +121,8 @@ final class SetupModel {
             if progress == nil, !asked, SetupState.signInLogSize(paths) > size { asked = true; call() }      // Steam has started talking, so its window is there
             try await Task.sleep(for: .seconds(2)); round += 1
             if round % 4 == 0 {       // asking Wine takes a moment, so not every time
-                let isRunning = await Task.detached { e.isSteamRunning() }.value
-                try Task.checkCancellation(); if watch.shouldRestart(isRunning: isRunning) { _ = try? engine.beginDownload() }
+                let isRunning = await Task.detached { !SetupState.hasSteamLeft(p) && e.isSteamRunning() }.value
+                try Task.checkCancellation(); if watch.shouldRestart(isRunning: isRunning) { _ = try? engine.beginDownload(again: true) }      // again: whatever is left of it has to go
             }
         }
     }

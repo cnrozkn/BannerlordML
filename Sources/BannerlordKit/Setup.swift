@@ -68,6 +68,12 @@ public struct SetupState: Equatable, Sendable {
         return nil
     }
 
+    /// The last thing Steam wrote is that it ends. It says so in English whatever its language, and every start begins with a line of its own.
+    public static func hasSteamLeft(_ paths: Paths) -> Bool {
+        guard let data = try? Data(contentsOf: paths.steam.appending(path: "logs/bootstrap_log.txt"), options: .mappedIfSafe) else { return false }
+        return String(decoding: data.suffix(2000), as: UTF8.self).split(whereSeparator: \.isNewline).last { !$0.allSatisfy(\.isWhitespace) }?.hasSuffix("] Shutdown") ?? false
+    }
+
     /// 0...1 while Steam updates itself, which it does before the first sign-in. Its log is localized; the numbers are not.
     public static func steamUpdate(_ paths: Paths) -> Double? {
         guard let data = try? Data(contentsOf: paths.steam.appending(path: "logs/bootstrap_log.txt")) else { return nil }
@@ -89,10 +95,11 @@ public struct SetupState: Equatable, Sendable {
 }
 
 /// Steam closes itself to finish an update and opens again a second later. Now and then it does not come back, and nobody would notice:
-/// there is no window yet, and nothing in its logs. Asked every few seconds, this says when to start it once more.
+/// there is no window yet, and sometimes a part of the old one stays behind, so that it even seems to be running. Asked every few
+/// seconds, this says when to start it once more.
 public struct SteamWatch: Sendable {
-    /// Longer than the gap in the middle of an update, short enough for somebody who looks at the screen.
-    public static let patience: TimeInterval = 20
+    /// Longer than a slow Mac needs from the start of Wine to Steam's first line, short enough for somebody who looks at the screen.
+    public static let patience: TimeInterval = 40
     private var goneSince: Date?, left = 3
     public init() {}
     public mutating func shouldRestart(isRunning: Bool, now: Date = Date()) -> Bool {

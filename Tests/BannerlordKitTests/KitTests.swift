@@ -630,8 +630,15 @@ import Testing
     /// The gap in the middle of Steam's own update is no reason to start it again; an end without a return is, but not for ever.
     @Test func aSteamThatDoesNotComeBackIsStartedAgain() {
         var w = SteamWatch(); let t = Date(timeIntervalSince1970: 0); func ask(_ running: Bool, _ second: Double) -> Bool { w.shouldRestart(isRunning: running, now: t.addingTimeInterval(second)) }
-        #expect(!ask(true, 0)); #expect(!ask(false, 8)); #expect(!ask(true, 16)); #expect(!ask(false, 24)); #expect(!ask(false, 32)); #expect(ask(false, 48)); #expect(!ask(false, 56)); #expect(!ask(true, 64))
-        #expect(!ask(false, 72)); #expect(ask(false, 100)); #expect(!ask(false, 108)); #expect(ask(false, 140)); #expect(!ask(false, 148)); #expect(!ask(false, 400))
+        #expect(!ask(true, 0)); #expect(!ask(false, 8)); #expect(!ask(true, 16)); #expect(!ask(false, 24)); #expect(!ask(false, 60)); #expect(ask(false, 64)); #expect(!ask(false, 72)); #expect(!ask(true, 80))
+        #expect(!ask(false, 88)); #expect(ask(false, 130)); #expect(!ask(false, 138)); #expect(ask(false, 180)); #expect(!ask(false, 188)); #expect(!ask(false, 600))
+    }
+    @Test func steamSaysWhenItLeaves() throws {
+        let s = Sandbox(), log = s.paths.steam.appending(path: "logs/bootstrap_log.txt"); #expect(!SetupState.hasSteamLeft(s.paths))
+        try FileManager.default.createDirectory(at: log.deletingLastPathComponent(), withIntermediateDirectories: true); func put(_ t: String) throws { try t.write(to: log, atomically: true, encoding: .utf8) }
+        let update = "[2026-12-27 21:22:22] Güncelleme tamamlandı, Steam başlatılıyor...\r\n[2026-12-27 21:22:22] Shutdown\r\n"
+        try put(update); #expect(SetupState.hasSteamLeft(s.paths)); try put(update + "\r\n\r\n"); #expect(SetupState.hasSteamLeft(s.paths))
+        try put(update + "\n\n[2026-12-27 21:22:23] Startup - updater built Jan 29 2026 14:35:32\r\n"); #expect(!SetupState.hasSteamLeft(s.paths))
     }
     @Test func modsToWatchAfterAnUpdate() {
         let s = Sandbox(); s.module("Old", in: s.paths.modules, deps: ["Native"], native: "v1.5.7"); s.module("Ready", in: s.paths.modules, deps: ["Native"], native: "v1.5.7", dlls: ["Ready.1.5.8.dll"]); s.module("Silent", in: s.paths.modules); s.module("Bannerlord.Harmony", in: s.paths.modules)
