@@ -12,9 +12,9 @@
 
 [English](README.md) · Türkçe
 
-<img src="docs/home.png" width="820" alt="Ana sayfa: Oyna, son kayıtlar, oyunun ve modların durumu">
-
 </div>
+
+https://github.com/user-attachments/assets/41fb65a3-7aed-4a90-99e6-0be37f187c8d
 
 Bannerlord'un Mac sürümü yok, Mac'teki Steam de onu kurmuyor. BannerlordML, Windows oyununun ihtiyaç duyduğu her şeyi hazırlar, oyunu kendi hesabınla Steam'e indirtir ve modlarını yönetir. Tek uygulama, tek Kur düğmesi.
 

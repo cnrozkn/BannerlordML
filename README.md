@@ -12,9 +12,9 @@
 
 English · [Türkçe](README.tr.md)
 
-<img src="docs/home.png" width="820" alt="The home page: Play, recent saves, and the state of the game and mods">
-
 </div>
+
+https://github.com/user-attachments/assets/41fb65a3-7aed-4a90-99e6-0be37f187c8d
 
 Bannerlord has no Mac version, and Steam on a Mac will not install it. BannerlordML sets up everything the Windows game needs, has Steam download it with your own account, and manages your mods. One app, one Install button.
 
