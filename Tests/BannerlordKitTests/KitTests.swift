@@ -712,11 +712,11 @@ import Testing
         let s = Sandbox(), wine = s.paths.runtime.appending(path: "bin/wine"), calls = s.root.appending(path: "calls"), run = s.paths.home.appending(path: "run"), fm = FileManager.default
         for d in [wine.deletingLastPathComponent(), s.paths.steam, run] { try fm.createDirectory(at: d, withIntermediateDirectories: true) }
         try "#!/bin/sh\necho x >> '\(calls.path)'\n".write(to: wine, atomically: true, encoding: .utf8); try s.standIn(wine); try "".write(to: s.paths.steam.appending(path: "steam.exe"), atomically: true, encoding: .utf8)
-        let other = s.root.appending(path: "engine.sh"); try "sleep 2; :".write(to: other, atomically: true, encoding: .utf8)
-        let closing = Process(); closing.executableURL = URL(filePath: "/bin/zsh"); closing.arguments = [other.path]; try closing.run(); try "\(closing.processIdentifier)\n".write(to: run.appending(path: "closing"), atomically: true, encoding: .utf8)
+        let other = s.root.appending(path: "engine.sh"), done = s.root.appending(path: "done"); try "until [ -e '\(done.path)' ]; do sleep 0.1; done".write(to: other, atomically: true, encoding: .utf8)
+        let closing = Process(); closing.executableURL = URL(filePath: "/bin/zsh"); closing.arguments = [other.path]; try closing.run(); defer { closing.terminate() }; try "\(closing.processIdentifier)\n".write(to: run.appending(path: "closing"), atomically: true, encoding: .utf8)
         let p = try Engine(paths: s.paths, script: URL(filePath: #filePath).appending(path: "../../../Resources/engine.sh").standardizedFileURL).beginDownload()
-        try await Task.sleep(for: .seconds(1)); #expect(!fm.fileExists(atPath: calls.path)); #expect(p.isRunning)
-        for _ in 0..<200 where !fm.fileExists(atPath: calls.path) { try await Task.sleep(for: .milliseconds(50)) }; #expect(fm.fileExists(atPath: calls.path)); #expect(!closing.isRunning)
+        try await Task.sleep(for: .seconds(1)); #expect(!fm.fileExists(atPath: calls.path)); #expect(p.isRunning); #expect(closing.isRunning); try Data().write(to: done)      // not after a time: a busy Mac needs longer
+        for _ in 0..<600 where !fm.fileExists(atPath: calls.path) { try await Task.sleep(for: .milliseconds(50)) }; #expect(fm.fileExists(atPath: calls.path)); #expect(!closing.isRunning)
     }
     /// Against the real Steam: BANNERLORD_LIVE=1 swift test
     @Test(.enabled(if: ProcessInfo.processInfo.environment["BANNERLORD_LIVE"] != nil)) func realSearch() async throws {
