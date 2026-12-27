@@ -1,29 +1,40 @@
 #!/bin/zsh
-# Makes dist/BannerlordML.dmg for other people's Macs: signed with a Developer ID, notarized and stapled.
-# On your own Mac, with the login that `xcrun notarytool store-credentials NAME` keeps in the keychain:
-#   NOTARY_PROFILE=NAME scripts/package.sh
-# On a build server, with an App Store Connect key:
-#   NOTARY_KEY_FILE=… NOTARY_KEY_ID=… NOTARY_ISSUER=… scripts/package.sh
+# Makes dist/BannerlordML.dmg for other people's Macs: signed with a Developer ID and notarized.
+# Xcode does both with the account under Settings > Accounts, so there is no certificate or password to look after.
+# It must be the Account Holder of a paid team. For a team of your own: TEAM=ABCDE12345 scripts/package.sh
 set -eu
 cd "${0:A:h}/.."
-IDENTITY="${IDENTITY:-Developer ID Application}"
-if [ -n "${NOTARY_PROFILE:-}" ]; then login=(--keychain-profile "$NOTARY_PROFILE")
-else login=(--key "${NOTARY_KEY_FILE:?or NOTARY_PROFILE}" --key-id "${NOTARY_KEY_ID:?}" --issuer "${NOTARY_ISSUER:?}"); fi
-security find-identity -v -p codesigning | grep -qF "$IDENTITY" || { echo "No certificate \"$IDENTITY\" in the keychain" >&2; exit 1; }
 [ "${NEXUS_TEST:-0}" = 0 ] || { echo "Not with NEXUS_TEST: see docs/nexus.md" >&2; exit 1; }
-
+TEAM="${TEAM:-77N364HGJ9}"
 app=dist/BannerlordML.app; dmg=dist/BannerlordML.dmg; stage=$(mktemp -d); trap 'rm -rf "$stage"' EXIT
-notarize() {  # Apple's answer decides, not the exit code: it is 0 for a refused file too
-  local answer id; answer=$(xcrun notarytool submit "$1" "${login[@]}" --wait --output-format json) || { echo "$answer" >&2; return 1; }
-  id=$(print -r -- "$answer" | plutil -extract id raw -o - -)
-  [ "$(print -r -- "$answer" | plutil -extract status raw -o - -)" = Accepted ] || { xcrun notarytool log "$id" "${login[@]}" >&2; return 1; }
-}
+archive="$stage/BannerlordML.xcarchive"; log="$stage/xcode.log"
+plist() { print -r -- '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict>'"$1"'</dict></plist>'; }
+of_app() { plutil -extract "$1" raw -o - "$app/Contents/Info.plist"; }
+
 scripts/build-app.sh
-codesign --force --options runtime --timestamp -s "$IDENTITY" "$app"
-# The app carries its own ticket, so that it also opens on a Mac without a connection.
-ditto -c -k --keepParent "$app" "$stage/app.zip"; notarize "$stage/app.zip"; xcrun stapler staple "$app"
-mkdir "$stage/disk"; ditto "$app" "$stage/disk/BannerlordML.app"; ln -s /Applications "$stage/disk/Applications"; rm -f "$dmg"
-hdiutil create -volname BannerlordML -srcfolder "$stage/disk" -format UDZO -ov "$dmg" >/dev/null
-codesign --force --timestamp -s "$IDENTITY" "$dmg"; notarize "$dmg"; xcrun stapler staple "$dmg"
-spctl --assess --type execute -v "$app"; spctl --assess --type open --context context:primary-signature -v "$dmg"
-(cd dist && shasum -a 256 BannerlordML.dmg > BannerlordML.dmg.sha256)
+# What Xcode calls an archive: the app and a few words about it.
+mkdir -p "$archive/Products/Applications"; ditto "$app" "$archive/Products/Applications/BannerlordML.app"
+codesign --force --options runtime -s - "$archive/Products/Applications/BannerlordML.app" 2>/dev/null      # Apple wants the hardened runtime
+plist "<key>ArchiveVersion</key><integer>2</integer><key>CreationDate</key><date>$(date -u +%Y-%m-%dT%H:%M:%SZ)</date>
+<key>Name</key><string>BannerlordML</string><key>SchemeName</key><string>BannerlordML</string><key>ApplicationProperties</key><dict>
+<key>ApplicationPath</key><string>Applications/BannerlordML.app</string><key>Architectures</key><array><string>arm64</string></array>
+<key>CFBundleIdentifier</key><string>$(of_app CFBundleIdentifier)</string><key>CFBundleVersion</key><string>$(of_app CFBundleVersion)</string>
+<key>CFBundleShortVersionString</key><string>$(of_app CFBundleShortVersionString)</string>
+<key>SigningIdentity</key><string>-</string><key>Team</key><string>$TEAM</string></dict>" > "$archive/Info.plist"
+plist "<key>method</key><string>developer-id</string><key>destination</key><string>upload</string>
+<key>signingStyle</key><string>automatic</string><key>teamID</key><string>$TEAM</string>" > "$stage/options.plist"
+
+xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$stage/options.plist" -exportPath "$stage/sent" -allowProvisioningUpdates > "$log" 2>&1 || { grep -i error "$log" >&2; exit 1; }
+echo "Sent to Apple. The answer usually takes a few minutes."
+until xcodebuild -exportNotarizedApp -archivePath "$archive" -exportPath "$stage/approved" > "$log" 2>&1; do
+  grep -q "is processing" "$log" || { grep -i error "$log" >&2; exit 1; }      # Apple refused it
+  sleep 15
+done
+# The app carries Apple's ticket, so that it also opens on a Mac without a connection.
+rm -rf "$app"; ditto "$stage/approved/BannerlordML.app" "$app"
+xcrun stapler validate -q "$app"; spctl --assess --type execute -v "$app"
+
+# The disk image has no signature of its own: macOS checks the app in it.
+mkdir "$stage/disk"; ditto "$app" "$stage/disk/BannerlordML.app"; ln -s /Applications "$stage/disk/Applications"
+hdiutil create -volname BannerlordML -srcfolder "$stage/disk" -format UDZO -ov "$dmg" >/dev/null 2>&1
+(cd dist && shasum -a 256 BannerlordML.dmg | tee BannerlordML.dmg.sha256)
