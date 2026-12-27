@@ -1,0 +1,43 @@
+name: Game environment
+
+# Downloads Wine and builds the environment the game runs in, on the oldest macOS we support and on the newest there is.
+# Without Steam and the game: this is about whether Wine starts at all on a Mac that is not ours.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [Resources/components.sh, Resources/setup.sh, Resources/env.sh, .github/workflows/environment.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up
+        run: |
+          export APP_HOME="$RUNNER_TEMP/home" MIN_FREE_GB=5
+          for step in rosetta check runtime prefix; do zsh Resources/setup.sh $step; done
+      - name: Run Windows programs
+        run: |
+          cat > try.sh <<'END'
+          . Resources/env.sh; set -e
+          wine --version
+          wine cmd /c 'echo 64-bit works' | grep '64-bit works'
+          wine 'C:\windows\syswow64\cmd.exe' /c 'echo 32-bit works' | grep '32-bit works'
+          print 'class A { static void Main() { System.Console.WriteLine(".NET works on " + System.Environment.UserName); } }' > "$APP_HOME/a.cs"
+          cd "$APP_HOME"; mcs=$(print -r -- "$RUNTIME"/share/wine/mono/wine-mono-*/lib/mono/4.5/mcs.exe)
+          wine "Z:${mcs//\//\\}" /nologo /out:a.exe a.cs; wine a.exe | tr -d '\r' | grep ".NET works on $(id -un)"
+          stop_wine
+          END
+          APP_HOME="$RUNNER_TEMP/home" zsh try.sh
+      - name: Show what went wrong
+        if: failure()
+        run: tail -50 "$RUNNER_TEMP/home/logs/prefix.log" || true
