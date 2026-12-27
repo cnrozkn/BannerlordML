@@ -2,6 +2,10 @@
 
 This project follows [Semantic Versioning](https://semver.org). Dates are year-month-day.
 
+## 0.9.1
+
+- Prevents a crash of the game right after a campaign has loaded, when there are fresh battlefields near you. It is a bug of Bannerlord 1.5.7 itself; with one of our saves it hit more than half of the starts. [What happens there](docs/engine.md#a-crash-of-the-game-that-it-prevents)
+
 ## 0.9.0 (2026-12-27)
 
 First public version.

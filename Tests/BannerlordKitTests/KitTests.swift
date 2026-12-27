@@ -121,6 +121,11 @@ import Testing
         let deep = CrashReport.analyze(gameLog: "", appLog: "[ERROR] FATAL UNHANDLED EXCEPTION: Bannerlord's engine crashed (0xC0000005)", enabled: mods(), date: .now); #expect(deep != nil); #expect(deep?.culprit == nil)
         #expect(CrashReport.analyze(gameLog: "", appLog: "Unhandled exception. System.IO.FileNotFoundException: Could not load", enabled: [], date: .now) != nil)
     }
+    /// The game's own crash with banners of old battlefields (docs/engine.md). No mod is to blame, whatever is on.
+    @Test func theGamesOwnCrashBlamesNoMod() {
+        let trace = "@runtime own\n[ERROR] FATAL UNHANDLED EXCEPTION: System.ArgumentException: An item with the same key has already been added. Key: Mesh_BannerTableauLarge:27.99.99.1528.1528.764.764.0.0.0\n   at System.Collections.Generic.Dictionary`2.Add(TKey key, TValue value)\n   at TaleWorlds.MountAndBlade.View.Tableaus.Thumbnails.BannerPersistentTextureCache.OnCreateTexture(BannerTextureCreationData textureCreationData)\n   at SandBox.View.Map.Visuals.BattleWreckageVisual.AddFlagVisual()\n   at ManagedCallbacks.ScriptingInterfaceOfIUtil.ManagedParallelFor(Int32 fromInclusive, Int32 toExclusive, Int64 curKey, Int32 grainSize)\n"
+        let r = CrashReport.analyze(gameLog: "", appLog: trace, enabled: mods(), date: .now); #expect(r != nil); #expect(r?.culprit == nil); #expect(r?.message.contains("Mesh_BannerTableauLarge") == true)
+    }
     @Test func normalEndIsNotACrash() { #expect(CrashReport.analyze(gameLog: "Managed Interface deleted.\nError: Non-Zero Device Reference Count! (ERC3)", appLog: "info: ok", enabled: mods(), date: .now) == nil) }
 }
 

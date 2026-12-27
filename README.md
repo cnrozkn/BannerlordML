@@ -125,6 +125,7 @@ swift test
 | Every mod crashes at startup: `Could not load '0Harmony'` | Wine Mono does not find Harmony for BLSE ([#90](https://github.com/BUTR/Bannerlord.BLSE/issues/90), [#113](https://github.com/BUTR/Bannerlord.BLSE/issues/113), [#157](https://github.com/BUTR/Bannerlord.BLSE/issues/157)) | Set `MONO_PATH` to Harmony's `bin` folder |
 | `MethodAccessException` when a mod's screen opens | Mono ignores `IgnoresAccessChecksTo`, which UIExtenderEx 3 relies on ([#361](https://github.com/BUTR/Bannerlord.UIExtenderEx/pull/361)) | Turn off its compiled prefabs |
 | Loading a save can freeze | Dynamic resolution waits for GPU timers DXMT never completes, also in 0.81 ([found by bottled-bannerlord](https://github.com/allbutgold/bottled-bannerlord)) | Keep dynamic resolution off |
+| Crash right after a save has loaded: `An item with the same key has already been added. Key: Mesh_BannerTableauLarge` | The game draws the banners of old battlefields on several threads at once | Do that work on one thread ([how](docs/engine.md#a-crash-of-the-game-that-it-prevents)) |
 | Hot at 60 FPS, and a frame limit does not help | The game's limit is a busy loop | Set DXMT's `d3d11.preferredMaxFrameRate` and lift the game's own ([why](docs/heat.md)) |
 | Slow loading | The game's code runs on Wine Mono | Start it on the .NET 6 in its own `Microsoft.NETCore.App` folder ([how](docs/engine.md)) |
 | Now and then nothing appears after the start, and the game's log ends after four lines | Two threads of the game's engine block each other | End the game and start it again |

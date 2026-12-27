@@ -5,10 +5,12 @@
 // Xbox edition, which runs on the same .NET as we do. Where there is a second one, its files are the right ones.
 using System;
 using System.Collections;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
+using System.Reflection.Emit;
 using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -78,6 +80,50 @@ public static class Start {
             if (f.FieldType == typeof(string) && f.Name.IndexOf("frameworkDescription", StringComparison.OrdinalIgnoreCase) >= 0) f.SetValue(null, ".NET Framework 4.8");
     }
 
+    // ---- One after the other ----
+    // The campaign map draws what is left of battles on several threads at once. Each looks whether the banner it needs is there already
+    // and adds it if not. Two of them adding the same one end the game, right after a save has loaded: 4 of 6 times with a save of ours.
+    // Everything else on the map that needs a banner waits for its turn. The game hands out all such work through one object, so ours
+    // stands in front of it, passes the rest on and does this one piece of work itself.
+    static FieldInfo driver;
+    static Type inFront;
+    static void TakeTurns() {
+        if (inFront == typeof(Start)) return;      // it did not work, or the game has changed
+        try {
+            if (driver == null) {
+                foreach (Assembly a in AppDomain.CurrentDomain.GetAssemblies()) if (!a.IsDynamic && a.GetName().Name == "TaleWorlds.Library") driver = a.GetType("TaleWorlds.Library.TWParallel", true).GetField("_parallelDriver", BindingFlags.Static | BindingFlags.NonPublic);
+                if (driver == null) return;
+            }
+            object theirs = driver.GetValue(null); if (theirs == null || theirs.GetType() == inFront || theirs.GetType().Name == "DefaultParallelDriver") return;
+            if (inFront == null) inFront = Front(driver.FieldType);
+            driver.SetValue(null, Activator.CreateInstance(inFront, theirs)); Write("@turns\n");
+        } catch (Exception e) { inFront = typeof(Start); Write("@no-turns " + e.Message + "\n"); }
+    }
+
+    // A class that has everything the game's interface asks for, written here because a later version of the game may ask for more.
+    static Type Front(Type face) {
+        TypeBuilder t = AssemblyBuilder.DefineDynamicAssembly(new AssemblyName("BannerlordML.Turns"), AssemblyBuilderAccess.Run).DefineDynamicModule("Turns").DefineType("Turns", TypeAttributes.Public, typeof(object), new[] { face });
+        FieldBuilder theirs = t.DefineField("theirs", face, FieldAttributes.Private);
+        ILGenerator c = t.DefineConstructor(MethodAttributes.Public, CallingConventions.Standard, new[] { face }).GetILGenerator();
+        c.Emit(OpCodes.Ldarg_0); c.Emit(OpCodes.Call, typeof(object).GetConstructor(Type.EmptyTypes)); c.Emit(OpCodes.Ldarg_0); c.Emit(OpCodes.Ldarg_1); c.Emit(OpCodes.Stfld, theirs); c.Emit(OpCodes.Ret);
+        foreach (MethodInfo m in face.GetMethods()) {
+            Type[] p = Array.ConvertAll(m.GetParameters(), x => x.ParameterType);
+            ILGenerator g = t.DefineMethod(m.Name, MethodAttributes.Public | MethodAttributes.Virtual | MethodAttributes.Final | MethodAttributes.HideBySig | MethodAttributes.NewSlot, m.ReturnType, p).GetILGenerator();
+            // from, to, what to do with a part of it
+            MethodInfo work = p.Length > 2 && p[0] == typeof(int) && p[1] == typeof(int) && typeof(Delegate).IsAssignableFrom(p[2]) ? p[2].GetMethod("Invoke") : null;
+            if (m.ReturnType == typeof(void) && work != null && work.ReturnType == typeof(void) && Array.TrueForAll(work.GetParameters(), x => x.ParameterType == typeof(int)) && work.GetParameters().Length == 2) {
+                Label rest = g.DefineLabel(); g.Emit(OpCodes.Ldarg_3); g.Emit(OpCodes.Call, typeof(Start).GetMethod("Alone")); g.Emit(OpCodes.Brfalse, rest);
+                g.Emit(OpCodes.Ldarg_3); g.Emit(OpCodes.Ldarg_1); g.Emit(OpCodes.Ldarg_2); g.Emit(OpCodes.Callvirt, work); g.Emit(OpCodes.Ret); g.MarkLabel(rest);
+            }
+            g.Emit(OpCodes.Ldarg_0); g.Emit(OpCodes.Ldfld, theirs); for (int i = 1; i <= p.Length; i++) g.Emit(OpCodes.Ldarg, (short)i); g.Emit(OpCodes.Callvirt, m); g.Emit(OpCodes.Ret);
+        }
+        return t.CreateType();
+    }
+    static readonly ConcurrentDictionary<Type, bool> alone = new ConcurrentDictionary<Type, bool>();
+    public static bool Alone(Delegate work) {
+        object of = work.Target; return of != null && alone.GetOrAdd(of.GetType(), t => { while (t.DeclaringType != null) t = t.DeclaringType; return t.Name == "BattleWreckagesVisualManager"; });
+    }
+
     public static bool BeforeLoad(ref string assemblyFile, ref Assembly __result) {
         if (string.IsNullOrEmpty(assemblyFile)) return true;
         AssemblyName wanted = NameOf(assemblyFile); string folder = Path.GetDirectoryName(assemblyFile); if (wanted == null) return true;
@@ -118,7 +164,7 @@ public static class Start {
         AppDomain.CurrentDomain.UnhandledException += (s, e) => { Report(e.ExceptionObject as Exception, null); TerminateProcess(GetCurrentProcess(), 1); };
         var thread = new Thread(() => {
             while (true) {
-                Thread.Sleep(400); uint process, owner;
+                Thread.Sleep(400); uint process, owner; TakeTurns();
                 GetWindowThreadProcessId(GetForegroundWindow(), out process); bool now = process != GetCurrentProcessId();
                 if (now != behind) { behind = now; if (slows) Write(now ? "@behind\n" : "@front\n"); }      // PlaySession.swift leaves that time out
                 IntPtr box = FindWindow(null, "*_*"); if (box == IntPtr.Zero) continue;

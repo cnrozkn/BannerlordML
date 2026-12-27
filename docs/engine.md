@@ -29,6 +29,8 @@ In a battle of 1000 soldiers the fast engine ran at 121 FPS during the approach 
 - **Which build of a mod is right.** Mods can carry one folder for Steam (`Win64_Shipping_Client`) and one for Xbox (`Gaming.Desktop.x64_Shipping_Client`). If a file exists in both and the Xbox one is not older, the Xbox one is loaded. Harmony, ButterLib and UIExtenderEx have both. Mods with only a Steam folder are loaded from there. When two mods bring the same library, the first copy serves both; a line that starts with `@older` in the log says when that copy is the older one.
 - **Crashes.** The game's engine catches them and asks whether to send a report to TaleWorlds. `BannerlordML.Start.exe` writes the reason to the app's log instead and ends the game. If a mod had rewritten one of the methods where it happened, the log names that mod too.
 
+It also prevents one crash of the game itself, see below.
+
 Nothing of the game or of .NET is distributed with this app, and no file of the game is changed.
 
 ## When it does not work
@@ -40,6 +42,25 @@ Nothing of the game or of .NET is distributed with this app, and no file of the 
 - Without `coreclr.dll`, or with a Harmony that has no build for it, the standard engine is used.
 
 Saves made on either engine open on the other one.
+
+## A crash of the game that it prevents
+
+Bannerlord v1.5.7 can crash about a second after a campaign has loaded. No mod is involved, all of this is the game's own code:
+
+```
+System.ArgumentException: An item with the same key has already been added. Key: Mesh_BannerTableauLarge:…
+   at …BannerPersistentTextureCache.OnCreateTexture(…)
+   at …BattleWreckageVisual.AddFlagVisual()
+   at …BattleWreckagesVisualManager.<OnTick>…
+```
+
+The map shows what is left of recent battles, with the banners of both sides. It draws them on several threads at once, and each thread looks whether a banner is in the cache and adds it if it is not. When two of them add the same one, or trip over each other while the cache grows, the game ends. We read the game's code: of the five things the map does on several threads, this is the only one that gets to the banners. The others leave them for later.
+
+It depends on the save. One of ours, with several fresh battlefields near the player, crashed the fast engine in 4 of 6 starts and the standard one in 4 of 11.
+
+The game hands out all work for several threads through one object. `BannerlordML.Start.exe` puts its own in front of it, which does this one piece of work on a single thread and passes everything else on. `@turns` in the log says that it is in place. With it, the same save loaded 12 times out of 12. Battles of 300 soldiers ran as fast as without it (126 to 131 FPS in the melee against 121 to 126, two runs each).
+
+The standard engine starts without `BannerlordML.Start.exe`, so there the crash can still happen. Starting again helps.
 
 ## Tried and left out: compiling ahead
 
