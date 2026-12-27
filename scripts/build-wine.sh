@@ -9,7 +9,7 @@
 set -eu
 REPO="${0:A:h:h}"; W="${1:?a folder to work in}"; mkdir -p "$W"; W="${W:A}"
 [[ "$W" != *[[:space:]]* ]] || { echo "The folder's path must not contain spaces"; exit 2; }
-WINE_NAME="wine-11.0-2"
+WINE_NAME="wine-11.0-3"
 
 # NAME|URL|SHA256
 SOURCES=(

@@ -4,7 +4,7 @@ This repository contains none of the software below, only our patches to Wine. T
 
 | Component | Version | Licence | Source |
 |---|---|---|---|
-| Wine, our own build, with GnuTLS, Nettle, GMP, FreeType and SDL | 11.0, package 2 | LGPL-2.1-or-later (Wine); the others are listed in [`wine/README.md`](wine/README.md) | [Source, patches and package](https://github.com/cnrozkn/BannerlordML/releases/tag/wine-11.0-2), made from [CodeWeavers' source](https://media.codeweavers.com/pub/crossover/source/) |
+| Wine, our own build, with GnuTLS, Nettle, GMP, FreeType and SDL | 11.0, package 3 | LGPL-2.1-or-later (Wine); the others are listed in [`wine/README.md`](wine/README.md) | [Source, patches and package](https://github.com/cnrozkn/BannerlordML/releases/tag/wine-11.0-3), made from [CodeWeavers' source](https://media.codeweavers.com/pub/crossover/source/) |
 | Wine Mono | 10.4.1, the official release | mostly MIT and LGPL-2.1, see its own files | [WineHQ](https://dl.winehq.org/wine/wine-mono/10.4.1/) |
 | DXMT | 0.81, the official release | LGPL-2.1 | [3Shain/dxmt](https://github.com/3Shain/dxmt/releases/tag/v0.81) |
 | Steam for Windows | current | Valve's Steam Subscriber Agreement | [Valve](https://store.steampowered.com/about/) |

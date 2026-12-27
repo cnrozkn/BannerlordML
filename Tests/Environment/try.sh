@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Tries the environment in APP_HOME as far as that goes without an account: try.sh FOLDER
-#   programs   a 64-bit, a 32-bit and a .NET one
+#   programs   a 64-bit, a 32-bit and a .NET one, and one that is answered too late (wine/0004)
 #   drawing    Direct3D 11 through DXMT and Metal, checked by the colour of a pixel (only with Apple's graphics)
 #   Steam      installs it, lets it update itself (600 MB) and waits for the window to sign in
 # FOLDER gets a picture of each window. Run by .github/workflows/environment.yml, and by hand before a change to Wine or DXMT.
@@ -18,9 +18,15 @@ print 'class A { static void Main() { System.Console.WriteLine(".NET works for "
 cd "$OUT"; mcs=$(print -r -- "$RUNTIME"/share/wine/mono/wine-mono-*/lib/mono/4.5/mcs.exe)
 wine "Z:${mcs//\//\\}" /nologo /out:a.exe a.cs; wine a.exe | has ".NET works for $(id -un)"      # the saves are in a folder of that name
 
+windows_program() {  # windows_program NAME DLL=symbol,.. : like the app's own, see scripts/make-runtime.sh
+  clang --target=x86_64-pc-windows-msvc -O1 -ffreestanding -fasynchronous-unwind-tables -fno-builtin -mno-stack-arg-probe -fno-stack-protector -Wno-incompatible-library-redeclaration -c "$HERE/$1.c" -o "$1.obj"
+  python3 -I "${R:h}/scripts/link-runtime.py" "$1.obj" "$1.exe" "${@:2}"
+}
+windows_program late KERNEL32.dll=CreateNamedPipeA,CreateFileA,ReadFile,WriteFile,VirtualAlloc,VirtualFree,CreateThread,Sleep,GetStdHandle,ExitProcess,GetLastError
+wine late.exe | has 'Late answers do no harm'
+
 if [ "$(uname -m)" = arm64 ]; then
-  clang --target=x86_64-pc-windows-msvc -O1 -ffreestanding -fasynchronous-unwind-tables -fno-builtin -mno-stack-arg-probe -fno-stack-protector -Wno-incompatible-library-redeclaration -c "$HERE/draw.c" -o draw.obj
-  python3 -I "${R:h}/scripts/link-runtime.py" draw.obj draw.exe KERNEL32.dll=GetStdHandle,WriteFile,ExitProcess,Sleep USER32.dll=CreateWindowExA,PeekMessageA,DispatchMessageA d3d11.dll=D3D11CreateDeviceAndSwapChain
+  windows_program draw KERNEL32.dll=GetStdHandle,WriteFile,ExitProcess,Sleep USER32.dll=CreateWindowExA,PeekMessageA,DispatchMessageA d3d11.dll=D3D11CreateDeviceAndSwapChain
   wine draw.exe & drawing=$!; for i in {1..20}; do sleep 0.5; [ -z "$(window 700)" ] || break; done; sleep 1; shot drawing 700 || true; wait $drawing; echo "Direct3D draws"
 fi
 stop_wine; cd /

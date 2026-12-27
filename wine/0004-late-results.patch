@@ -1,0 +1,28 @@
+--- a/dlls/ntdll/unix/unix_private.h
++++ b/dlls/ntdll/unix/unix_private.h
+@@ -504,17 +504,21 @@
+      *                                   read Information
+      */
+ 
++    /* By now the program may have given this memory back, for example because the thread that asked is gone and its stack with it.
++     * Windows drops the result then. We may be on the signal stack, where a fault ends the process, so ask before writing. The lock
++     * this takes is what orders the two writes. */
+     if (in_wow64_call())
+     {
+         IO_STATUS_BLOCK32 *io = wine_server_get_ptr( iosb );
+-        io->Information = info;
+-        WriteRelease( &io->Status, status );
++        ULONG info32 = info;
++        if (!virtual_uninterrupted_write_memory( &io->Information, &info32, sizeof(info32) ))
++            virtual_uninterrupted_write_memory( &io->Status, &status, sizeof(status) );
+     }
+     else
+     {
+         IO_STATUS_BLOCK *io = wine_server_get_ptr( iosb );
+-        io->Information = info;
+-        WriteRelease( &io->Status, status );
++        if (!virtual_uninterrupted_write_memory( &io->Information, &info, sizeof(info) ))
++            virtual_uninterrupted_write_memory( &io->Status, &status, sizeof(status) );
+     }
+ }
+ 
