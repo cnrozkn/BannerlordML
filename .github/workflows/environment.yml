@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-latest]
+        os: [macos-15-intel, macos-15, macos-latest]      # the Intel one has no Rosetta to run this Wine, and needs none
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -24,7 +24,7 @@ jobs:
       - name: Set up
         run: |
           export APP_HOME="$RUNNER_TEMP/home" MIN_FREE_GB=5
-          for step in rosetta check runtime prefix; do zsh Resources/setup.sh $step; done
+          for step in rosetta $([ "$(uname -m)" = arm64 ] && echo check) runtime prefix; do zsh Resources/setup.sh $step; done
       - name: Run Windows programs
         run: |
           cat > try.sh <<'END'
