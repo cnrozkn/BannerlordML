@@ -27,3 +27,5 @@ The third one is about two compilers that disagree. A Windows program that passe
 It has no video codecs, no Vulkan library and nothing from Apple's Game Porting Toolkit. The app adds two parts it downloads from their own projects: [DXMT](https://github.com/3Shain/dxmt), which draws the game through Metal, and [Wine Mono](https://gitlab.winehq.org/mono/wine-mono), Wine's own .NET.
 
 The complete source code is in the file `BannerlordML-wine-…-source.tar` next to the package: every archive as we downloaded it, the patches and the script.
+
+Package 1 only runs on macOS 27. It was built with an Xcode that knows `pipe2`, a function no older macOS has, and Wine used it. No version of the app has downloaded it. The script now checks for such functions.

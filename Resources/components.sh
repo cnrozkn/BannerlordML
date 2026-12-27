@@ -1,8 +1,8 @@
 # What setup downloads. Every archive is pinned by SHA-256, so a changed file is refused.
 # Our own build of Wine, with its source next to it: scripts/build-wine.sh and wine/README.md
-RUNTIME_VERSION="wine-11.0-1"       # LGPL-2.1+
+RUNTIME_VERSION="wine-11.0-2"       # LGPL-2.1+
 RUNTIME_URL="https://github.com/cnrozkn/BannerlordML/releases/download/$RUNTIME_VERSION/BannerlordML-$RUNTIME_VERSION.tar.xz"
-RUNTIME_SHA256="aba7689248a951fb0622b1e16167846e284b65ef9800e07560d5a5916f83d3e2"
+RUNTIME_SHA256="cac30c0ecb049fcd7c0bd3196ab567bd64c28d71819d7afd3a8d8a508129da8c"
 MONO_URL="https://dl.winehq.org/wine/wine-mono/10.4.1/wine-mono-10.4.1-x86.tar.xz"   # the version this Wine asks for
 MONO_SHA256="a16606ef0724202e6a6848ece6e0cbba64d11e2f11aefe744af1d93c6d9f99bb"
 DXMT_VERSION="0.81"                 # official release, LGPL-2.1

@@ -40,4 +40,10 @@ jobs:
           APP_HOME="$RUNNER_TEMP/home" zsh try.sh
       - name: Show what went wrong
         if: failure()
-        run: tail -50 "$RUNNER_TEMP/home/logs/prefix.log" || true
+        run: |
+          tail -50 "$RUNNER_TEMP/home/logs/prefix.log" || true
+          cat > try.sh <<'END'
+          . Resources/env.sh; WINEDEBUG=err+all wine cmd /c ver; echo "exit code $?"
+          END
+          APP_HOME="$RUNNER_TEMP/home" zsh try.sh || true
+          sleep 5; for f in ~/Library/Logs/DiagnosticReports/wine*.ips; do [ -f "$f" ] && head -c 6000 "$f" && break; done || true

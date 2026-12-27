@@ -9,7 +9,7 @@
 set -eu
 REPO="${0:A:h:h}"; W="${1:?a folder to work in}"; mkdir -p "$W"; W="${W:A}"
 [[ "$W" != *[[:space:]]* ]] || { echo "The folder's path must not contain spaces"; exit 2; }
-WINE_NAME="wine-11.0-1"
+WINE_NAME="wine-11.0-2"
 
 # NAME|URL|SHA256
 SOURCES=(
@@ -66,6 +66,8 @@ do_configure() {
   mkdir -p "$B/wine"; cd "$B/wine"
   export ac_cv_lib_soname_freetype=libfreetype.6.dylib ac_cv_lib_soname_gnutls=libgnutls.30.dylib ac_cv_lib_soname_SDL2=libSDL2-2.0.0.dylib
   export ac_cv_lib_soname_vulkan= ac_cv_lib_soname_MoltenVK=libMoltenVK.dylib      # win32u does not compile without a name; the library is not in the package
+  # Only macOS 27 has pipe2. A newer Xcode finds it all the same, and Wine would then crash on every older macOS before it says a word.
+  export ac_cv_func_pipe2=no
   "$S/cx/configure" --quiet --prefix=/ --build=$H --host=$H \
     CC="/usr/bin/clang -arch x86_64" CXX="/usr/bin/clang++ -arch x86_64" OBJC="/usr/bin/clang -arch x86_64" BISON="$W/tools/bin/bison" \
     x86_64_CC=x86_64-w64-mingw32-clang i386_CC=i686-w64-mingw32-clang CFLAGS="-O2 -Wno-deprecated-declarations $clean" CROSSCFLAGS="-O2 $clean" \
@@ -98,6 +100,10 @@ do_pack() {
   cp "$S/freetype/LICENSE.TXT" "$S/freetype/docs/FTL.TXT" "$o/LICENSES/freetype/"; cp "$S/sdl2/LICENSE.txt" "$o/LICENSES/sdl2/"
   # Nothing in the package may point at this Mac
   if grep -rlE "$W|/opt/homebrew|/usr/local/(opt|Cellar)" "$o/bin" "$o/lib"; then echo "These files name folders of this Mac"; exit 3; fi
+  # Nor may it need a macOS newer than the oldest one we promise. Such functions are linked weakly: missing, and nobody says so.
+  # SDL and FreeType ask before they use one. Wine does not, except for the first of these; the others are old and only out of favour.
+  for f in "$o"/bin/* "$o"/lib/wine/x86_64-unix/*.so "$o"/lib/libgnutls*; do nm -m "$f" 2>/dev/null | grep '(undefined) weak' | sed "s#^ *#${f:t} #"; done | grep -vE '_(__ulock_wait2|cl[A-Z][A-Za-z0-9]+) ' \
+    && { echo "Not every macOS since $MACOSX_DEPLOYMENT_TARGET has these"; exit 3; } || true
   for f in "$o"/bin/* "$o"/lib/*.dylib "$o"/lib/wine/x86_64-unix/*.so; do otool -L "$f" | tail -n +2 | awk '{print $1}'; done | grep -vE '^(/usr/lib/|/System/|@rpath/|@loader_path/)' && { echo "Something is missing from the package"; exit 3; } || true
 }
 
