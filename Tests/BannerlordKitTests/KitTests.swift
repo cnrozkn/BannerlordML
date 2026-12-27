@@ -208,7 +208,7 @@ import Testing
     /// taken up is never touched; one it ignored makes room for the question. With a stand-in for Wine that notes its calls.
     @Test(.timeLimit(.minutes(1))) func gameIsRequestedBeforeSteamOpens() async throws {
         let s = Sandbox(), wine = s.paths.runtime.appending(path: "bin/wine"), calls = s.root.appending(path: "calls")
-        try write("#!/bin/sh\necho \"$*\" >> '\(calls.path)'\n", wine); try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: wine.path); try write("", s.paths.steam.appending(path: "steam.exe"))
+        try write("#!/bin/sh\necho \"$*\" >> '\(calls.path)'\n", wine); try s.standIn(wine); try write("", s.paths.steam.appending(path: "steam.exe"))
         let engine = Engine(paths: s.paths, script: URL(filePath: #filePath).appending(path: "../../../Resources/engine.sh").standardizedFileURL)
         func run(_ start: () throws -> Process) async throws -> String {
             try? FileManager.default.removeItem(at: calls); let p = try start(); while p.isRunning { try await Task.sleep(for: .milliseconds(20)) }
@@ -642,7 +642,7 @@ import Testing
           *steam.exe*) print '[2] [Logged On, 4, 3] ok' >> '\(log.path)' ;;
           *workshop.exe*) print -r -- "noise"; [[ "$*" == *" needs "* ]] && { print "@need 7\r\n@need 8\r"; exit }; [[ "$*" == *" 55" ]] && print "@failed 55 9\r" || print "@ok ${@[-1]} 1\r" ;;
         esac
-        """, wine); try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: wine.path)
+        """, wine); try s.standIn(wine)
         for f in [s.paths.steam.appending(path: "steam.exe"), s.paths.runtime.appending(path: "share/wine/mono/wine-mono-9.4.0/lib/mono/4.5/mcs.exe")] { try put("", f) }
         try put("[1] [Logged Off, 0, 0]\n", log)
         let engine = Engine(paths: s.paths, script: URL(filePath: #filePath).appending(path: "../../../Resources/engine.sh").standardizedFileURL)
@@ -665,7 +665,7 @@ import Testing
             [ $(wc -l < '\(starts.path)') -lt 2 ] || { echo "[2] STARTUP LoadEnd" >> '\(logs.path)/webhelper.txt'; echo '[2] [Logged On, 4, 3] ok' >> '\(logs.path)/connection_log.txt' } ;;
           *workshop.exe*) print "@ok ${@[-1]} 1" ;;
         esac
-        """, wine); try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: wine.path)
+        """, wine); try s.standIn(wine)
         for f in [s.paths.steam.appending(path: "steam.exe"), logs.appending(path: "webhelper.txt"), s.paths.gameBin.appending(path: "Steamworks.NET.dll"), s.paths.runtime.appending(path: "share/wine/mono/wine-mono-9.4.0/lib/mono/4.5/mcs.exe"), s.paths.home.appending(path: "run/workshop.exe")] { try put("", f) }
         try put("[1] [Logged Off, 0, 0]\n", logs.appending(path: "connection_log.txt"))
         let script = URL(filePath: #filePath).appending(path: "../../../Resources/engine.sh").standardizedFileURL, source = try Data(contentsOf: script.deletingLastPathComponent().appending(path: "Workshop.cs"))
@@ -677,7 +677,7 @@ import Testing
     @Test func whatWasPutAwayComesBack() async throws {
         let s = Sandbox(), fm = FileManager.default, cef = s.paths.steam.appending(path: "bin/cef/cef.win64"), videos = s.paths.modules.appending(path: "Native/Videos"), wine = s.paths.runtime.appending(path: "bin/wine")
         func put(_ t: String, _ u: URL) throws { try fm.createDirectory(at: u.deletingLastPathComponent(), withIntermediateDirectories: true); try t.write(to: u, atomically: true, encoding: .utf8) }
-        try put("#!/bin/sh\n", wine); try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: wine.path); try put("", s.paths.steam.appending(path: "steam.exe"))
+        try put("#!/bin/sh\n", wine); try s.standIn(wine); try put("", s.paths.steam.appending(path: "steam.exe"))
         try put("browser", cef.appending(path: "steamwebhelper.exe.away")); try put("old", videos.appending(path: "a.ivf.away")); try put("new", videos.appending(path: "a.ivf"))      // the Mac lost power, then Steam repaired one of them
         let p = try Engine(paths: s.paths, script: URL(filePath: #filePath).appending(path: "../../../Resources/engine.sh").standardizedFileURL).beginDownload(); while p.isRunning { try await Task.sleep(for: .milliseconds(20)) }
         #expect(try fm.contentsOfDirectory(atPath: cef.path) == ["steamwebhelper.exe"]); #expect(try fm.contentsOfDirectory(atPath: videos.path) == ["a.ivf"]); #expect(try String(contentsOf: videos.appending(path: "a.ivf"), encoding: .utf8) == "new")
@@ -686,7 +686,7 @@ import Testing
     @Test(.timeLimit(.minutes(1))) func nothingStartsWhileSteamIsClosing() async throws {
         let s = Sandbox(), wine = s.paths.runtime.appending(path: "bin/wine"), calls = s.root.appending(path: "calls"), run = s.paths.home.appending(path: "run"), fm = FileManager.default
         for d in [wine.deletingLastPathComponent(), s.paths.steam, run] { try fm.createDirectory(at: d, withIntermediateDirectories: true) }
-        try "#!/bin/sh\necho x >> '\(calls.path)'\n".write(to: wine, atomically: true, encoding: .utf8); try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: wine.path); try "".write(to: s.paths.steam.appending(path: "steam.exe"), atomically: true, encoding: .utf8)
+        try "#!/bin/sh\necho x >> '\(calls.path)'\n".write(to: wine, atomically: true, encoding: .utf8); try s.standIn(wine); try "".write(to: s.paths.steam.appending(path: "steam.exe"), atomically: true, encoding: .utf8)
         let other = s.root.appending(path: "engine.sh"); try "sleep 2; :".write(to: other, atomically: true, encoding: .utf8)
         let closing = Process(); closing.executableURL = URL(filePath: "/bin/zsh"); closing.arguments = [other.path]; try closing.run(); try "\(closing.processIdentifier)\n".write(to: run.appending(path: "closing"), atomically: true, encoding: .utf8)
         let p = try Engine(paths: s.paths, script: URL(filePath: #filePath).appending(path: "../../../Resources/engine.sh").standardizedFileURL).beginDownload()
@@ -852,7 +852,7 @@ import Testing
               *steam.exe*) print "[2] [Logged On, 4, 3] ok $DXMT_METALFX_SPATIAL_SWAPCHAIN" >> '\(log.path)' ;;
               *Bannerlord.exe*/singleplayer*) { grep max_framerate '\(s.paths.engineConfig.path)' | tr -d '\r'; print -r -- "$DXMT_CONFIG$DXMT_METALFX_SPATIAL_SWAPCHAIN" } > '\(seen.path)'; \(inTheGame) ;;
             esac
-            """, wine); try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: wine.path); try? fm.removeItem(at: seen); try put("[1] [Logged Off, 0, 0]\n", log)
+            """, wine); try s.standIn(wine); try? fm.removeItem(at: seen); try put("[1] [Logged Off, 0, 0]\n", log)
             let e = Engine(paths: s.paths, script: URL(filePath: #filePath).appending(path: "../../../Resources/engine.sh").standardizedFileURL), lib = Library.scan(s.paths)
             let run = try e.launch(plan: LoadPlan.make(library: lib, enabled: []), library: lib, withMods: false, stats: .off, keepSteam: true, pace: pace, sharpen: sharpen); while run.isRunning { try await Task.sleep(for: .milliseconds(50)) }
             #expect(run.terminationStatus == 0); return (try? String(contentsOf: seen, encoding: .utf8)) ?? "not started"
@@ -878,7 +878,7 @@ import Testing
     func launch(_ s: Sandbox, net: String, steam: String, offline: String? = nil, before: String = "[1] [Logged Off, 0, 0] [U:1:0]", flags: Int = 4, patience: Int = 45) async throws -> (code: Int32, out: String, users: String) {
         let fm = FileManager.default, wine = s.paths.runtime.appending(path: "bin/wine"), log = s.paths.steam.appending(path: "logs/connection_log.txt"), users = s.paths.steam.appending(path: "config/loginusers.vdf")
         func put(_ text: String, _ url: URL) throws { try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true); try text.write(to: url, atomically: true, encoding: .utf8) }
-        try put("#!/bin/zsh\ncase \"$*\" in *steam.exe*) if grep -q 'OfflineMode.*1' '\(users.path)'; then print -r -- '\(offline ?? steam)'; else print -r -- '\(steam)'; fi >> '\(log.path)' ;; *Bannerlord.exe*) print '@played' ;; esac\n", wine); try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: wine.path)
+        try put("#!/bin/zsh\ncase \"$*\" in *steam.exe*) if grep -q 'OfflineMode.*1' '\(users.path)'; then print -r -- '\(offline ?? steam)'; else print -r -- '\(steam)'; fi >> '\(log.path)' ;; *Bannerlord.exe*) print '@played' ;; esac\n", wine); try s.standIn(wine)
         for f in [s.paths.steam.appending(path: "steam.exe"), s.paths.gameBin.appending(path: "Bannerlord.exe")] { try put("", f) }
         if !fm.fileExists(atPath: users.path) { try put("\"users\"\n{\n\t\"76\"\n\t{\n\t\t\"WantsOfflineMode\"\t\t\"0\"\n\t\t\"SkipOfflineModeWarning\"\t\t\"0\"\n\t\t\"AutoLogin\"\t\t\"1\"\n\t}\n}\n", users) }
         try put(before + "\n", log); try put("\"AppState\"\n{\n\t\"StateFlags\"\t\t\"\(flags)\"\n}\n", s.paths.manifest)

@@ -32,4 +32,11 @@ final class Sandbox {
         try! data.write(to: paths.saves.appending(path: name))
     }
     static let harmonyExtra = #"<ModulesToLoadAfterThis><Module Id="Native"/><Module Id="Sandbox"/></ModulesToLoadAfterThis>"#
+    /// Makes a stand-in for Wine a program. The engine looks for a running game on the whole Mac, and the tests run side by side: the
+    /// pretend game of one of them, or a real one, is none of the others' business.
+    func standIn(_ wine: URL) throws {
+        let pgrep = wine.deletingLastPathComponent().appending(path: "pgrep")
+        try "#!/bin/zsh\n[[ \"$*\" != *Win64_Shipping_Client* ]] && exec /usr/bin/pgrep \"$@\"\n".write(to: pgrep, atomically: true, encoding: .utf8)
+        for f in [wine, pgrep] { try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: f.path) }
+    }
 }
