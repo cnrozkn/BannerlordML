@@ -1,1 +1,2 @@
 "NSDownloadsFolderUsageDescription" = "İndirdiğin modu hemen kurabilmek için.";
+"NSLocalNetworkUsageDescription" = "Steam, Steam kullanan diğer aygıtlarını arıyor. Oyunun buna ihtiyacı yok, izin vermeyebilirsin.";

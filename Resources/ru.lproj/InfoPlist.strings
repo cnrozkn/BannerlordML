@@ -1,1 +1,2 @@
 "NSDownloadsFolderUsageDescription" = "Чтобы установить мод, как только вы его загрузите.";
+"NSLocalNetworkUsageDescription" = "Steam ищет другие ваши устройства со Steam. Игре это не нужно, можно отказать.";

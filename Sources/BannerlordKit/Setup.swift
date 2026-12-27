@@ -88,6 +88,21 @@ public struct SetupState: Equatable, Sendable {
     }
 }
 
+/// Steam closes itself to finish an update and opens again a second later. Now and then it does not come back, and nobody would notice:
+/// there is no window yet, and nothing in its logs. Asked every few seconds, this says when to start it once more.
+public struct SteamWatch: Sendable {
+    /// Longer than the gap in the middle of an update, short enough for somebody who looks at the screen.
+    public static let patience: TimeInterval = 20
+    private var goneSince: Date?, left = 3
+    public init() {}
+    public mutating func shouldRestart(isRunning: Bool, now: Date = Date()) -> Bool {
+        if isRunning { goneSince = nil; return false }
+        guard let since = goneSince else { goneSince = now; return false }
+        guard left > 0, now.timeIntervalSince(since) >= Self.patience else { return false }
+        left -= 1; goneSince = nil; return true
+    }
+}
+
 /// Steam updates the game on its own as soon as it runs. Starting the game's program ourselves in the middle of that would
 /// mix old and new files, so the app looks here first.
 public enum GameUpdate: Equatable, Sendable {

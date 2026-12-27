@@ -1,1 +1,2 @@
 "NSDownloadsFolderUsageDescription" = "用于在你下载模组后立即安装。";
+"NSLocalNetworkUsageDescription" = "Steam 正在查找你其他装有 Steam 的设备。游戏不需要此权限，你可以拒绝。";

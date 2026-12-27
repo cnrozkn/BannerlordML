@@ -54,7 +54,7 @@ Bannerlord has no Mac version, and Steam on a Mac will not install it. Bannerlor
 
 1. Download `BannerlordML.dmg` from the [latest release](https://github.com/cnrozkn/BannerlordML/releases/latest), open it and drag the app to **Applications**.
 2. Open the app and press **Install**.
-3. Sign in to Steam in the window that opens. The app never sees your password.
+3. Sign in to Steam in the window that opens. The app never sees your password. If macOS asks whether BannerlordML may find devices on your network: that is Steam looking for your other devices, and you can decline.
 4. The download starts by itself, and Steam stays out of sight. Keep your Mac plugged in until it is done.
 
 ### Requirements

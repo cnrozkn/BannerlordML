@@ -1,1 +1,2 @@
 "NSDownloadsFolderUsageDescription" = "Para instalar um mod assim que você o baixar.";
+"NSLocalNetworkUsageDescription" = "O Steam procura seus outros dispositivos com Steam. O jogo não precisa disso, você pode recusar.";

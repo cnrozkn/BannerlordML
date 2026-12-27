@@ -1,12 +1,12 @@
 name: Game environment
 
-# Downloads Wine and builds the environment the game runs in, on the oldest macOS we support and on the newest there is.
-# Without Steam and the game: this is about whether Wine starts at all on a Mac that is not ours.
+# Downloads Wine and builds the environment the game runs in, on the oldest macOS we support and on the newest there is. Then it tries
+# everything that needs no account, up to Steam's sign-in window: whether all this works on a Mac that is not ours.
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [Resources/components.sh, Resources/setup.sh, Resources/env.sh, .github/workflows/environment.yml]
+    paths: [Resources/components.sh, Resources/setup.sh, Resources/env.sh, 'Tests/Environment/**', .github/workflows/environment.yml]
 
 permissions:
   contents: read
@@ -18,26 +18,22 @@ jobs:
       matrix:
         os: [macos-15-intel, macos-15, macos-latest]      # the Intel one has no Rosetta to run this Wine, and needs none
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up
         run: |
           export APP_HOME="$RUNNER_TEMP/home" MIN_FREE_GB=5
           for step in rosetta $([ "$(uname -m)" = arm64 ] && echo check) runtime prefix; do zsh Resources/setup.sh $step; done
-      - name: Run Windows programs
-        run: |
-          cat > try.sh <<'END'
-          . Resources/env.sh; set -e
-          wine --version
-          wine cmd /c 'echo 64-bit works' | grep '64-bit works'
-          wine 'C:\windows\syswow64\cmd.exe' /c 'echo 32-bit works' | grep '32-bit works'
-          print 'class A { static void Main() { System.Console.WriteLine(".NET works on " + System.Environment.UserName); } }' > "$APP_HOME/a.cs"
-          cd "$APP_HOME"; mcs=$(print -r -- "$RUNTIME"/share/wine/mono/wine-mono-*/lib/mono/4.5/mcs.exe)
-          wine "Z:${mcs//\//\\}" /nologo /out:a.exe a.cs; wine a.exe | tr -d '\r' | grep ".NET works on $(id -un)"
-          stop_wine
-          END
-          APP_HOME="$RUNNER_TEMP/home" zsh try.sh
+      - name: Programs, drawing and Steam
+        run: APP_HOME="$RUNNER_TEMP/home" zsh Tests/Environment/try.sh pictures
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: pictures-${{ matrix.os }}
+          path: pictures/*.png
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Show what went wrong
         if: failure()
         run: |

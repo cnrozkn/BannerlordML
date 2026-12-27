@@ -2,7 +2,7 @@
 # Builds dist/BannerlordML.app, signed for this Mac only.
 set -eu
 cd "${0:A:h}/.."
-VERSION="${VERSION:-0.10.0}"
+VERSION="${VERSION:-0.10.1}"
 swift build -c release --arch arm64
 app=dist/BannerlordML.app; rm -rf "$app"; mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$(swift build -c release --arch arm64 --show-bin-path)/BannerlordApp" "$app/Contents/MacOS/BannerlordML"
@@ -21,7 +21,8 @@ cat > "$app/Contents/Info.plist" <<P
 <key>CFBundleDevelopmentRegion</key><string>en</string><key>CFBundleLocalizations</key><array>$(printf "<string>%s</string>" $languages)</array>
 <key>UTExportedTypeDeclarations</key><array><dict><key>UTTypeIdentifier</key><string>io.github.cnrozkn.bannerlordml.modlist</string><key>UTTypeDescription</key><string>BannerlordML mod list</string><key>UTTypeConformsTo</key><array><string>public.json</string></array><key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>bannerlordml</string></array></dict></dict></array>
 <key>CFBundleDocumentTypes</key><array><dict><key>CFBundleTypeName</key><string>BannerlordML mod list</string><key>CFBundleTypeRole</key><string>Editor</string><key>LSHandlerRank</key><string>Owner</string><key>LSItemContentTypes</key><array><string>io.github.cnrozkn.bannerlordml.modlist</string></array></dict></array>
-<key>NSDownloadsFolderUsageDescription</key><string>To install a mod as soon as you have downloaded it.</string>$nexus
+<key>NSDownloadsFolderUsageDescription</key><string>To install a mod as soon as you have downloaded it.</string>
+<key>NSLocalNetworkUsageDescription</key><string>Steam looks for your other devices with Steam. The game does not need this, you can decline.</string>$nexus
 <key>LSMinimumSystemVersion</key><string>15.0</string><key>LSArchitecturePriority</key><array><string>arm64</string></array>
 <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
 </dict></plist>

@@ -110,7 +110,7 @@ final class SetupModel {
         try Task.checkCancellation()
         var browser = SetupState.browserLogSize(paths), blankSince: Date?, retries = 0
         if !open || !SetupState.signedIn(paths) { showSignIn() }
-        var asked = false
+        var asked = false, watch = SteamWatch(), round = 0
         while true {
             signedIn = SetupState.signedIn(paths, after: open ? 0 : size); if signedIn { return }
             progress = SetupState.steamUpdate(paths).flatMap { $0 < 1 ? $0 : nil }
@@ -119,7 +119,11 @@ final class SetupModel {
                 if blankSince == nil { blankSince = Date() } else if Date().timeIntervalSince(blankSince!) > 25 { blankSince = nil; retries += 1; browser = SetupState.browserLogSize(paths); _ = try? engine.beginDownload(again: true) }
             } else { blankSince = nil }
             if progress == nil, !asked, SetupState.signInLogSize(paths) > size { asked = true; call() }      // Steam has started talking, so its window is there
-            try await Task.sleep(for: .seconds(2))
+            try await Task.sleep(for: .seconds(2)); round += 1
+            if round % 4 == 0 {       // asking Wine takes a moment, so not every time
+                let isRunning = await Task.detached { e.isSteamRunning() }.value
+                try Task.checkCancellation(); if watch.shouldRestart(isRunning: isRunning) { _ = try? engine.beginDownload() }
+            }
         }
     }
 

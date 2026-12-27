@@ -51,7 +51,7 @@ Ekran görüntüleri [İngilizce sayfada](README.md).
 
 1. [Son sürümden](https://github.com/cnrozkn/BannerlordML/releases/latest) `BannerlordML.dmg` dosyasını indir, aç ve uygulamayı **Applications** klasörüne sürükle.
 2. Uygulamayı aç, **Kur**'a bas.
-3. Açılan pencerede Steam'e giriş yap. Uygulama parolanı hiç görmez.
+3. Açılan pencerede Steam'e giriş yap. Uygulama parolanı hiç görmez. macOS, BannerlordML'nin ağındaki aygıtları bulmasına izin isteyebilir: Steam diğer aygıtlarını arıyordur, izin vermeyebilirsin.
 4. İndirme kendiliğinden başlar, Steam ortada görünmez. Bitene kadar Mac'in prize takılı kalsın.
 
 ### Gerekenler

@@ -627,6 +627,12 @@ import Testing
         #expect(read("runtime/.version", s) == "old+dxmt-1"); #expect(read("prefix/.version", s) == "old+dxmt-1"); #expect(read("prefix/drive_c/windows/system32/kernelbase.dll", s) == "old"); #expect(read("prefix/system.reg", s) == "the registry of old\ntouched by old")
         for gone in ["runtime.old", "runtime/registry"] { #expect(!FileManager.default.fileExists(atPath: s.paths.home.appending(path: gone).path), "\(gone)") }
     }
+    /// The gap in the middle of Steam's own update is no reason to start it again; an end without a return is, but not for ever.
+    @Test func aSteamThatDoesNotComeBackIsStartedAgain() {
+        var w = SteamWatch(); let t = Date(timeIntervalSince1970: 0); func ask(_ running: Bool, _ second: Double) -> Bool { w.shouldRestart(isRunning: running, now: t.addingTimeInterval(second)) }
+        #expect(!ask(true, 0)); #expect(!ask(false, 8)); #expect(!ask(true, 16)); #expect(!ask(false, 24)); #expect(!ask(false, 32)); #expect(ask(false, 48)); #expect(!ask(false, 56)); #expect(!ask(true, 64))
+        #expect(!ask(false, 72)); #expect(ask(false, 100)); #expect(!ask(false, 108)); #expect(ask(false, 140)); #expect(!ask(false, 148)); #expect(!ask(false, 400))
+    }
     @Test func modsToWatchAfterAnUpdate() {
         let s = Sandbox(); s.module("Old", in: s.paths.modules, deps: ["Native"], native: "v1.5.7"); s.module("Ready", in: s.paths.modules, deps: ["Native"], native: "v1.5.7", dlls: ["Ready.1.5.8.dll"]); s.module("Silent", in: s.paths.modules); s.module("Bannerlord.Harmony", in: s.paths.modules)
         #expect(LoadPlan.unconfirmed(Library.scan(s.paths).mods, game: ModVersion("v1.5.8")!).map(\.id) == ["Old", "Silent"])

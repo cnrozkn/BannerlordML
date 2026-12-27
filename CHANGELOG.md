@@ -2,6 +2,13 @@
 
 This project follows [Semantic Versioning](https://semver.org). Dates are year-month-day.
 
+## 0.10.1 (not released yet)
+
+- Setup goes on when Steam does not come back from its own first update, which happens about once in ten times. It used to wait for ever at **Opening Steam**; now Steam is started again within half a minute
+- Says why macOS asks whether BannerlordML may find devices on your network: Steam looks for your other devices. The game does not need that, and you can decline
+
+Both came up when we ran the setup on GitHub's Macs with macOS 15 and 26, up to Steam's sign-in window. That is now done after every change to the game environment.
+
 ## 0.10.0 (2026-12-27)
 
 - A Wine of our own. Until now setup downloaded one from another project, whose changes to Wine are not published in full and which we could not pass on. This one is built from the source code CodeWeavers publishes, with three patches of ours, and anybody can build it again. [What the patches do](wine/README.md)

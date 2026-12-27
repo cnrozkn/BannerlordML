@@ -81,6 +81,7 @@ public struct Engine: Sendable {
 
     /// Steam's window mode is running. Asked before setup trusts what Steam's log says.
     public func isSteamOpen() -> Bool { status().contains("steam=window") }
+    public func isSteamRunning() -> Bool { !status().contains("steam=off") }
     /// Nobody has it on the screen: it is closed, or left over from the last game.
     public func isSteamUnseen() -> Bool { !isSteamOpen() }
     private func status() -> String {

@@ -1,1 +1,2 @@
 "NSDownloadsFolderUsageDescription" = "ダウンロードしたModをすぐにインストールするためです。";
+"NSLocalNetworkUsageDescription" = "SteamがほかのSteam機器を探しています。ゲームには必要ないので、許可しなくてもかまいません。";
