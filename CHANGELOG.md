@@ -2,6 +2,14 @@
 
 This project follows [Semantic Versioning](https://semver.org). Dates are year-month-day.
 
+## 0.10.0 (2026-12-27)
+
+- A Wine of our own. Until now setup downloaded one from another project, whose changes to Wine are not published in full and which we could not pass on. This one is built from the source code CodeWeavers publishes, with three patches of ours, and anybody can build it again. [What the patches do](wine/README.md)
+- Setup downloads less: 87 MB for Wine instead of 242
+- If a new game environment does not run on a Mac, the app puts the previous one back, with its registry, and says so
+
+After the update, the start page offers **A newer game environment**. Take it when you have a few minutes. The game, mods and saves stay as they are, and frame rates are the same: we compared both.
+
 ## 0.9.1 (2026-12-27)
 
 - Prevents a crash of the game right after a campaign has loaded, when there are fresh battlefields near you. It is a bug of Bannerlord 1.5.7 itself; with one of our saves it hit more than half of the starts. [What happens there](docs/engine.md#a-crash-of-the-game-that-it-prevents)

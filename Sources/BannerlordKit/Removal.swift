@@ -13,7 +13,7 @@ public enum Removal {
             try fm.moveItem(at: paths.documents, to: paths.kept)
         }
         // By name, never the folder itself: somebody may have chosen one with other things in it.
-        for name in ["prefix", "runtime", "runtime.new", "runtime.new.dx", "mods.new", "cache", "run", "logs", "mod-history", "translations"] {
+        for name in ["prefix", "runtime", "runtime.new", "runtime.new.dx", "runtime.old", "mods.new", "cache", "run", "logs", "mod-history", "translations"] {
             let item = paths.home.appending(path: name); if fm.fileExists(atPath: item.path) { try trash(item) }
         }
     }

@@ -1,0 +1,31 @@
+--- a/dlls/kernelbase/process.c
++++ b/dlls/kernelbase/process.c
+@@ -566,7 +566,28 @@
+             return FALSE;
+         }
+     }
++
++    /* Steam's browser draws nothing when it uses a separate process for the graphics card. CrossOver starts it with these
++     * switches from a part whose source is not published. */
++    {
++        static const WCHAR browser[] = L"steamwebhelper.exe", switches[] = L" --no-sandbox --in-process-gpu --disable-gpu";
++        SIZE_T len = lstrlenW( app_name );
+ 
++        if (len >= ARRAY_SIZE(browser) - 1 && !wcsicmp( app_name + len - (ARRAY_SIZE(browser) - 1), browser ) &&
++            !wcsstr( tidy_cmdline, L"--type=" ) && !wcsstr( tidy_cmdline, L"--in-process-gpu" ))
++        {
++            WCHAR *longer = RtlAllocateHeap( GetProcessHeap(), 0, lstrlenW( tidy_cmdline ) * sizeof(WCHAR) + sizeof(switches) );
++
++            if (longer)
++            {
++                lstrcpyW( longer, tidy_cmdline );
++                lstrcatW( longer, switches );
++                if (tidy_cmdline != cmd_line) RtlFreeHeap( GetProcessHeap(), 0, tidy_cmdline );
++                tidy_cmdline = longer;
++            }
++        }
++    }
++
+     /* Warn if unsupported features are used */
+ 
+     if (flags & (IDLE_PRIORITY_CLASS | HIGH_PRIORITY_CLASS | REALTIME_PRIORITY_CLASS |

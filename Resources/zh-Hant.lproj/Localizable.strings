@@ -415,6 +415,7 @@
 "The game needs 85 GB of free space. You can choose another disk below." = "遊戲需要 85 GB 可用空間。你可以在下方選擇其他磁碟。";
 "Rosetta could not be installed. Check your connection and try again." = "無法安裝 Rosetta。請檢查網路連線後再試一次。";
 "The Windows environment could not be prepared. Try again." = "無法準備 Windows 環境。請再試一次。";
+"The new game environment did not work on this Mac, so the previous one is back and you can play as before. Please report it from the Help page." = "新的遊戲環境無法在這台 Mac 上執行，因此已恢復原來的環境，你可以像以前一樣繼續玩。請在「輔助說明」頁面告訴我們。";
 "Steam could not be installed. Try again." = "無法安裝 Steam。請再試一次。";
 "The game's files were not found. Make sure the download finished in Steam." = "找不到遊戲檔案。請確認 Steam 中的下載已完成。";
 "Mod support could not be installed. Try again." = "無法安裝模組支援。請再試一次。";

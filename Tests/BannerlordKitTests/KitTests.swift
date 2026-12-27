@@ -529,6 +529,8 @@ import Testing
 
 @Suite struct Releases {
     func answer(_ tag: String, _ page: String = "https://github.com/x/y/releases/tag/v1") -> Data { Data(#"{"tag_name":"\#(tag)","html_url":"\#(page)","draft":false}"#.utf8) }
+    /// Our Wine packages are releases of the same project.
+    @Test func aWinePackageIsNoNewVersion() { #expect(AppRelease.parse(answer("wine-11.0-1"), newerThan: "0.10.0") == nil); #expect(AppRelease.parse(answer("v0.10.0"), newerThan: "0.9.1")?.version == "0.10.0") }
     @Test func onlyNewerOnesFromGitHub() {
         #expect(AppRelease.parse(answer("v1.10.0"), newerThan: "1.9.2")?.version == "1.10.0"); #expect(AppRelease.parse(answer("v1.9.2"), newerThan: "1.9.2") == nil); #expect(AppRelease.parse(answer("1.2"), newerThan: "1.2.0") == nil)
         #expect(AppRelease.parse(answer("v2.0", "https://example.com/x"), newerThan: "1.0") == nil); #expect(AppRelease.parse(answer("nightly"), newerThan: "1.0") == nil); #expect(AppRelease.parse(Data(#"{"message":"Not Found"}"#.utf8), newerThan: "1.0") == nil)
@@ -570,10 +572,60 @@ import Testing
         func put(_ text: String, _ path: String) throws { let f = s.paths.home.appending(path: path); try FileManager.default.createDirectory(at: f.deletingLastPathComponent(), withIntermediateDirectories: true); try text.write(to: f, atomically: true, encoding: .utf8) }
         func outdated() async throws -> Bool { for try await e in SetupRunner(paths: s.paths, script: script).run("outdated") where e == .outdated { return true }; return false }
         let now = try pinned("RUNTIME_VERSION") + "+dxmt-" + pinned("DXMT_VERSION") + "\n"
-        for f in ["runtime/lib/wine/x86_64-windows/d3d11.dll", "prefix/drive_c/windows/system32/d3d11.dll", "prefix/drive_c/windows/syswow64/kernel32.dll", "prefix/system.reg"] { try put("x", f) }
+        for f in ["runtime/lib/wine/x86_64-windows/d3d11.dll", "prefix/drive_c/windows/system32/d3d11.dll", "runtime/lib/wine/x86_64-windows/kernelbase.dll", "prefix/drive_c/windows/system32/kernelbase.dll", "prefix/drive_c/windows/syswow64/kernel32.dll", "prefix/system.reg"] { try put("x", f) }
         try put("older", "runtime/.version"); try put("older", "prefix/.version"); #expect(try await outdated())
         try put(now, "runtime/.version"); #expect(try await outdated())   // stopped halfway
         try put(now, "prefix/.version"); #expect(try await !outdated())
+    }
+    /// The real setup.sh with small archives in place of the real ones. `works`: whether the new Wine runs on this Mac.
+    func updateWine(works: Bool, _ s: Sandbox) async throws -> SetupFailure? {
+        let resources = URL(filePath: #filePath).appending(path: "../../../Resources").standardizedFileURL, shop = s.root.appending(path: "shop"), fm = FileManager.default
+        func put(_ text: String, _ url: URL) throws { try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true); try text.write(to: url, atomically: true, encoding: .utf8) }
+        func wine(_ folder: URL, _ name: String, runs: Bool) throws {
+            for f in ["i386-windows/x.dll", "x86_64-unix/x.so", "x86_64-windows/kernelbase.dll", "x86_64-windows/d3d11.dll"] { try put(f.contains("d3d11") ? "graphics" : name, folder.appending(path: "lib/wine/\(f)")) }
+            try put("""
+            #!/bin/zsh
+            case "$*" in
+              "wineboot --init") print "touched by \(name)" >> "$WINEPREFIX/system.reg"; \(runs ? "" : "exit 1;") cp "${0:A:h:h}/lib/wine/x86_64-windows/"*.dll "$WINEPREFIX/drive_c/windows/system32/" ;;
+              "cmd /c exit 7") exit \(runs ? 7 : 1) ;;
+            esac
+            """, folder.appending(path: "bin/wine"))
+            try s.standIn(folder.appending(path: "bin/wine"))
+        }
+        func pack(_ folder: String, _ name: String) throws -> String {
+            let p = Process(); p.executableURL = URL(filePath: "/usr/bin/tar"); p.arguments = ["-czf", shop.appending(path: name).path, "-C", shop.path, folder]; try p.run(); p.waitUntilExit()
+            return SHA256.hash(data: try Data(contentsOf: shop.appending(path: name))).map { String(format: "%02x", $0) }.joined()
+        }
+        // What is installed: an older Wine that works
+        try wine(s.paths.runtime, "old", runs: true); try put("old+dxmt-1\n", s.paths.runtime.appending(path: ".version"))
+        let prefix = s.paths.home.appending(path: "prefix"), system = prefix.appending(path: "drive_c/windows/system32")
+        for (f, text) in ["kernelbase.dll": "old", "d3d11.dll": "graphics"] { try put(text, system.appending(path: f)) }
+        try put("x", prefix.appending(path: "drive_c/windows/syswow64/kernel32.dll")); try put("the registry of old\n", prefix.appending(path: "system.reg")); try put("old+dxmt-1\n", prefix.appending(path: ".version"))
+        try put("x", s.paths.home.appending(path: "cache/tf2mt-runtime-1.tar.xz"))
+        // What the update brings
+        try wine(shop.appending(path: "wine"), "new", runs: works); try put("x", shop.appending(path: "wine-mono-9/lib/x"))
+        for f in ["i386-windows/x.dll", "x86_64-windows/d3d11.dll", "x86_64-unix/winemetal.so"] { try put("graphics", shop.appending(path: "v1/\(f)")) }
+        let sums = try [pack("wine", "BannerlordML-wine-2.tar.xz"), pack("wine-mono-9", "wine-mono-9.tar.xz"), pack("v1", "dxmt-v1.tar.gz")], scripts = s.root.appending(path: "scripts"); try fm.createDirectory(at: scripts, withIntermediateDirectories: true)
+        for f in ["setup.sh", "env.sh"] { try fm.copyItem(at: resources.appending(path: f), to: scripts.appending(path: f)) }
+        try put("""
+        RUNTIME_VERSION=new RUNTIME_URL="file://\(shop.path)/BannerlordML-wine-2.tar.xz" RUNTIME_SHA256=\(sums[0]) MONO_URL="file://\(shop.path)/wine-mono-9.tar.xz" MONO_SHA256=\(sums[1])
+        DXMT_VERSION=1 DXMT_URL="file://\(shop.path)/dxmt-v1.tar.gz" DXMT_SHA256=\(sums[2])
+        """, scripts.appending(path: "components.sh"))
+        let runner = SetupRunner(paths: s.paths, script: scripts.appending(path: "setup.sh"))
+        do { for step in ["runtime", "prefix"] { for try await _ in runner.run(step) {} } } catch let e as SetupFailure { return e }
+        return nil
+    }
+    func read(_ path: String, _ s: Sandbox) -> String? { try? String(contentsOf: s.paths.home.appending(path: path), encoding: .utf8).trimmingCharacters(in: .newlines) }
+    @Test(.timeLimit(.minutes(1))) func aNewWineTakesOver() async throws {
+        let s = Sandbox(); #expect(try await updateWine(works: true, s) == nil)
+        #expect(read("runtime/.version", s) == "new+dxmt-1"); #expect(read("prefix/.version", s) == "new+dxmt-1"); #expect(read("prefix/drive_c/windows/system32/kernelbase.dll", s) == "new"); #expect(read("runtime/share/wine/mono/wine-mono-9/lib/x", s) == "x")
+        for gone in ["runtime.old", "runtime.new", "cache/tf2mt-runtime-1.tar.xz"] { #expect(!FileManager.default.fileExists(atPath: s.paths.home.appending(path: gone).path), "\(gone)") }
+    }
+    /// It must not cost anybody their game: the old Wine comes back, with the registry as it was.
+    @Test(.timeLimit(.minutes(1))) func aWineThatDoesNotRunGoesAway() async throws {
+        let s = Sandbox(); #expect(try await updateWine(works: false, s) == .wentBack)
+        #expect(read("runtime/.version", s) == "old+dxmt-1"); #expect(read("prefix/.version", s) == "old+dxmt-1"); #expect(read("prefix/drive_c/windows/system32/kernelbase.dll", s) == "old"); #expect(read("prefix/system.reg", s) == "the registry of old\ntouched by old")
+        for gone in ["runtime.old", "runtime/registry"] { #expect(!FileManager.default.fileExists(atPath: s.paths.home.appending(path: gone).path), "\(gone)") }
     }
     @Test func modsToWatchAfterAnUpdate() {
         let s = Sandbox(); s.module("Old", in: s.paths.modules, deps: ["Native"], native: "v1.5.7"); s.module("Ready", in: s.paths.modules, deps: ["Native"], native: "v1.5.7", dlls: ["Ready.1.5.8.dll"]); s.module("Silent", in: s.paths.modules); s.module("Bannerlord.Harmony", in: s.paths.modules)

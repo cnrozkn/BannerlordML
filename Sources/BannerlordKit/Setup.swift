@@ -4,6 +4,8 @@ public enum SetupFailure: Int32, Error, Sendable {
     case download = 20, wrongFile = 21, unpack = 22, wineBusy = 23, alreadyRunning = 24, stopped = 25
     case notAppleSilicon = 30, oldMacOS = 31, diskFull = 32, noRosetta = 33, rosettaFailed = 34
     case prefix = 40, steam = 41, gameMissing = 42, modSupport = 43, unknown = -1
+    /// The new Wine did not get along with this Mac, and the old one is back in its place.
+    case wentBack = 44
 }
 
 /// What is already in place. Read from disk every time, so a half-finished setup resumes where it stopped.

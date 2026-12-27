@@ -110,6 +110,7 @@ swift test
 - `Sources/BannerlordKit`: setup state, mods, load order, saves, settings, crash reports. No interface code.
 - `Sources/BannerlordApp`: the SwiftUI app.
 - `Resources/setup.sh`: downloads and installs. Every archive is checked against a fixed SHA-256; Steam's installer comes straight from Valve.
+- `scripts/build-wine.sh` and `wine/`: build the Wine the game runs on, from source. The app does not need this; it downloads the finished package.
 - `Resources/Runtime.c` and `Runtime.cs`: start the game on its own .NET. [docs/engine.md](docs/engine.md) explains why and how.
 - `Resources/engine.sh`: runs Steam and the game. Each workaround is explained next to its line.
 
@@ -130,13 +131,15 @@ swift test
 | Slow loading | The game's code runs on Wine Mono | Start it on the .NET 6 in its own `Microsoft.NETCore.App` folder ([how](docs/engine.md)) |
 | Now and then nothing appears after the start, and the game's log ends after four lines | Two threads of the game's engine block each other | End the game and start it again |
 | A still picture shakes | SMAA x2 shifts every other frame and the two are not blended | Use SMAA |
+| Steam's window stays black or at its loading picture with a Wine you built yourself | Its browser tries to use the graphics card from a process of its own | Start `steamwebhelper.exe` with `--in-process-gpu --disable-gpu --no-sandbox` ([our patch](wine/0002-steam-browser.patch)) |
+| Steam and `wineserver` keep a processor core busy | Wine built with clang for both sides reads a yes or no as four bytes instead of one | [Our patch](wine/0003-small-parameters.patch), or GCC for the Windows side ([why](wine/README.md)) |
 | Steam's window has no text | Starting Wine through `nohup` drops `DYLD_*`, and Wine loses FreeType | Start Wine directly |
 
 </details>
 
 ## Credits
 
-[Wine](https://www.winehq.org) and the [Sikarugir](https://github.com/Sikarugir-App) builds, [DXMT](https://github.com/3Shain/dxmt), the [BUTR](https://github.com/BUTR) team's modding tools, and [bottled-bannerlord](https://github.com/allbutgold/bottled-bannerlord), which documented the dynamic resolution freeze. What the app downloads, from where and under which licenses, is in [THIRD_PARTY.md](THIRD_PARTY.md).
+[Wine](https://www.winehq.org), and [CodeWeavers](https://www.codeweavers.com), who write much of it and publish the source of the version in CrossOver; [GabLeRoux](https://github.com/GabLeRoux/macos-crossover-wine-cloud-builder) and [Unbound](https://github.com/unfresh25/Unbound), whose build recipes showed us the way; the [Sikarugir](https://github.com/Sikarugir-App) builds, on which this app began; [DXMT](https://github.com/3Shain/dxmt), the [BUTR](https://github.com/BUTR) team's modding tools, and [bottled-bannerlord](https://github.com/allbutgold/bottled-bannerlord), which documented the dynamic resolution freeze. What the app downloads, from where and under which licenses, is in [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ## License
 

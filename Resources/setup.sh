@@ -54,6 +54,21 @@ do_rosetta() {  # only after the person agreed to Apple's licence in the app
 
 clear_the_way() { if game_running || ! stop_wine; then exit 23; fi; }   # Steam may close, a running game never
 
+# An update replaces what a working game stands on. Until the Windows environment has taken to the new Wine, the old one waits here
+# with a copy of the registry, and comes back if that fails. Nobody should lose their game to an update.
+OLD="$APP_HOME/runtime.old"
+keep_old() {
+  [ -x "$RUNTIME/bin/wine" ] && prefix_ready || return 0      # half a setup is nothing to go back to
+  rm -rf "$OLD"; cp -Rcp "$RUNTIME" "$OLD" && mkdir -p "$OLD/registry" && cp -cp "$WINEPREFIX/"*.reg "$OLD/registry/" && cp -p "$WINEPREFIX/.version" "$OLD/registry/" || rm -rf "$OLD"
+}
+go_back() {
+  [ -d "$OLD/registry" ] || return 1
+  stop_wine || return 1
+  rm -rf "$RUNTIME"; mv "$OLD" "$RUNTIME"; cp -p "$RUNTIME/registry/"*.reg "$WINEPREFIX/"; rm -f "$WINEPREFIX/.update-timestamp"
+  wine wineboot --init >>"$LOGS/prefix.log" 2>&1 || true; settle
+  prefix_built && cp -p "$RUNTIME/registry/.version" "$WINEPREFIX/.version"; rm -rf "$RUNTIME/registry"; prefix_ready && wine_runs && settle
+}
+
 do_runtime() {
   local want="$RUNTIME_VERSION+dxmt-$DXMT_VERSION" stage="$APP_HOME/runtime.new" have dx a
   have=$(cat "$RUNTIME/.version" 2>/dev/null || true)
@@ -61,10 +76,12 @@ do_runtime() {
   [ "${have%%+*}" = "$RUNTIME_VERSION" ] && have=same       # only the graphics layer is new: no need to download Wine again
   echo "@step runtime"
   [ "$have" = same ] || fetch "$RUNTIME_URL" "$CACHE/${RUNTIME_URL:t}" "$RUNTIME_SHA256" || exit $?
+  [ "$have" = same ] || fetch "$MONO_URL" "$CACHE/${MONO_URL:t}" "$MONO_SHA256" || exit $?
   fetch "$DXMT_URL" "$CACHE/${DXMT_URL:t}" "$DXMT_SHA256" || exit $?
   echo "@step unpack"
   rm -rf "$stage" "$stage.dx"; mkdir -p "$stage" "$stage.dx"
-  if [ "$have" = same ]; then cp -Rcp "$RUNTIME" "$stage/wine" || exit 22; else tar -xJf "$CACHE/${RUNTIME_URL:t}" -C "$stage" || exit 22; fi
+  if [ "$have" = same ]; then cp -Rcp "$RUNTIME" "$stage/wine" || exit 22
+  else tar -xJf "$CACHE/${RUNTIME_URL:t}" -C "$stage" && mkdir -p "$stage/wine/share/wine/mono" && tar -xJf "$CACHE/${MONO_URL:t}" -C "$stage/wine/share/wine/mono" || exit 22; fi
   tar -xzf "$CACHE/${DXMT_URL:t}" -C "$stage.dx" || exit 22
   dx=$(print -r -- "$stage.dx"/*/x86_64-windows(N[1])); dx="${dx:h}"
   [ -x "$stage/wine/bin/wine" ] && [ -f "$dx/x86_64-unix/winemetal.so" ] || exit 22
@@ -72,13 +89,19 @@ do_runtime() {
   xattr -dr com.apple.quarantine "$stage/wine" 2>/dev/null || true
   print -r -- "$want" > "$stage/wine/.version"
   clear_the_way
+  keep_old
   rm -rf "$RUNTIME"; mv "$stage/wine" "$RUNTIME"; rm -rf "$stage" "$stage.dx"
-  for a in "$CACHE"/dxmt-*(N); do [ "${a:t}" = "${DXMT_URL:t}" ] || rm -f "$a"; done
+  for a in "$CACHE"/(dxmt-*|tf2mt-runtime-*|BannerlordML-wine-*|wine-mono-*)(N); do [[ "${a:t}" == (${DXMT_URL:t}|${RUNTIME_URL:t}|${MONO_URL:t}) ]] || rm -f "$a"; done
   no_backup "$RUNTIME"
 }
 
-prefix_built() { [ -f "$WINEPREFIX/system.reg" ] && [ -f "$WINEPREFIX/drive_c/windows/syswow64/kernel32.dll" ] && cmp -s "$RUNTIME/lib/wine/x86_64-windows/d3d11.dll" "$WINEPREFIX/drive_c/windows/system32/d3d11.dll"; }
+# Wine copies its own files into the environment. Two of them tell whether it was this Wine, with this graphics layer.
+prefix_built() {
+  local f; [ -f "$WINEPREFIX/system.reg" ] && [ -f "$WINEPREFIX/drive_c/windows/syswow64/kernel32.dll" ] || return 1
+  for f in kernelbase d3d11; do cmp -s "$RUNTIME/lib/wine/x86_64-windows/$f.dll" "$WINEPREFIX/drive_c/windows/system32/$f.dll" || return 1; done
+}
 prefix_ready() { prefix_built && cmp -s "$RUNTIME/.version" "$WINEPREFIX/.version"; }   # .version comes last, so a half-finished update is done again
+wine_runs() { local code=0; wine cmd /c "exit 7" >>"$LOGS/prefix.log" 2>&1 || code=$?; [ $code = 7 ]; }
 
 settle() {  # lets Wine finish writing. A program that stays open must not hold setup for ever
   local w i; wineserver -w & w=$!
@@ -93,9 +116,10 @@ do_prefix() {
     rm -f "$WINEPREFIX/.update-timestamp"      # makes Wine build or update the environment again
     # --init, not -u: -u also starts what is set to start with Windows. That is Steam, and setup would wait for it to quit.
     wine wineboot --init >"$LOGS/prefix.log" 2>&1 || true; settle
-    prefix_built || exit 40
+    if ! prefix_built || ! wine_runs; then go_back && exit 44; exit 40; fi
     wine winecfg /v win10 >>"$LOGS/prefix.log" 2>&1 || true; settle
     cp -f "$RUNTIME/.version" "$WINEPREFIX/.version"
+    rm -rf "$OLD"
   else echo "@skip prefix"; fi
   # Wine points Documents and friends at the Mac's own folders. Real folders keep saves here, and need no permission.
   local u="$DOCS:h" d; u="${DOCS:h}"

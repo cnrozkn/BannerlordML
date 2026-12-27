@@ -1,7 +1,10 @@
 # What setup downloads. Every archive is pinned by SHA-256, so a changed file is refused.
-RUNTIME_VERSION="wine10.0-0.6.11"   # Wine 10.0 (Sikarugir build), LGPL-2.1+
-RUNTIME_URL="https://github.com/HorrorPills/tf2mt/releases/download/v0.1.0/tf2mt-runtime-wine10.0-0.6.11.tar.xz"
-RUNTIME_SHA256="dab53cd358deb93aae42106a847f1b8a721312394910134c08f88331aa9b2100"
+# Our own build of Wine, with its source next to it: scripts/build-wine.sh and wine/README.md
+RUNTIME_VERSION="wine-11.0-1"       # LGPL-2.1+
+RUNTIME_URL="https://github.com/cnrozkn/BannerlordML/releases/download/$RUNTIME_VERSION/BannerlordML-$RUNTIME_VERSION.tar.xz"
+RUNTIME_SHA256="aba7689248a951fb0622b1e16167846e284b65ef9800e07560d5a5916f83d3e2"
+MONO_URL="https://dl.winehq.org/wine/wine-mono/10.4.1/wine-mono-10.4.1-x86.tar.xz"   # the version this Wine asks for
+MONO_SHA256="a16606ef0724202e6a6848ece6e0cbba64d11e2f11aefe744af1d93c6d9f99bb"
 DXMT_VERSION="0.81"                 # official release, LGPL-2.1
 DXMT_URL="https://github.com/3Shain/dxmt/releases/download/v0.81/dxmt-v0.81.tar.gz"
 DXMT_SHA256="476e59eccd974c3dc74510ea8a9d8d923684414ff1a67c3c76d919cc05eccbe3"

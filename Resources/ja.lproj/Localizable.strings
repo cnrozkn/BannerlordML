@@ -415,6 +415,7 @@
 "The game needs 85 GB of free space. You can choose another disk below." = "ゲームには85 GBの空き容量が必要です。下で別のディスクを選択できます。";
 "Rosetta could not be installed. Check your connection and try again." = "Rosettaをインストールできませんでした。インターネット接続を確認して、やり直してください。";
 "The Windows environment could not be prepared. Try again." = "Windows環境を準備できませんでした。やり直してください。";
+"The new game environment did not work on this Mac, so the previous one is back and you can play as before. Please report it from the Help page." = "新しいゲーム環境がこのMacで動作しなかったため、以前の環境に戻しました。これまでどおり遊べます。ヘルプのページから報告をお願いします。";
 "Steam could not be installed. Try again." = "Steamをインストールできませんでした。やり直してください。";
 "The game's files were not found. Make sure the download finished in Steam." = "ゲームのファイルが見つかりませんでした。Steamでダウンロードが完了していることを確認してください。";
 "Mod support could not be installed. Try again." = "MODサポートをインストールできませんでした。やり直してください。";

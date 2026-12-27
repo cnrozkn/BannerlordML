@@ -104,7 +104,7 @@ Kodun düzeni, karşılaştığımız Wine sorunları ve çözümleri [İngilizc
 
 ## Teşekkür
 
-[Wine](https://www.winehq.org) ve [Sikarugir](https://github.com/Sikarugir-App) derlemeleri, [DXMT](https://github.com/3Shain/dxmt), [BUTR](https://github.com/BUTR) ekibinin mod araçları ve dinamik çözünürlük donmasını belgeleyen [bottled-bannerlord](https://github.com/allbutgold/bottled-bannerlord). Uygulamanın neyi, nereden, hangi lisansla indirdiği [THIRD_PARTY.md](THIRD_PARTY.md) dosyasında.
+[Wine](https://www.winehq.org); büyük bölümünü yazan ve CrossOver'daki sürümün kaynağını yayımlayan [CodeWeavers](https://www.codeweavers.com); derleme tarifleriyle yol gösteren [GabLeRoux](https://github.com/GabLeRoux/macos-crossover-wine-cloud-builder) ve [Unbound](https://github.com/unfresh25/Unbound); uygulamanın ilk günlerini borçlu olduğu [Sikarugir](https://github.com/Sikarugir-App) derlemeleri; [DXMT](https://github.com/3Shain/dxmt), [BUTR](https://github.com/BUTR) ekibinin mod araçları ve dinamik çözünürlük donmasını belgeleyen [bottled-bannerlord](https://github.com/allbutgold/bottled-bannerlord). Uygulamanın neyi, nereden, hangi lisansla indirdiği [THIRD_PARTY.md](THIRD_PARTY.md) dosyasında.
 
 ## Lisans
 

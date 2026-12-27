@@ -2,7 +2,7 @@
 # Builds dist/BannerlordML.app, signed for this Mac only.
 set -eu
 cd "${0:A:h}/.."
-VERSION="${VERSION:-0.9.1}"
+VERSION="${VERSION:-0.10.0}"
 swift build -c release --arch arm64
 app=dist/BannerlordML.app; rm -rf "$app"; mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$(swift build -c release --arch arm64 --show-bin-path)/BannerlordApp" "$app/Contents/MacOS/BannerlordML"

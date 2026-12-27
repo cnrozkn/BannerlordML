@@ -415,6 +415,7 @@
 "The game needs 85 GB of free space. You can choose another disk below." = "Il gioco richiede 85 GB di spazio libero. Puoi scegliere un altro disco qui sotto.";
 "Rosetta could not be installed. Check your connection and try again." = "Impossibile installare Rosetta. Controlla la connessione e riprova.";
 "The Windows environment could not be prepared. Try again." = "Impossibile preparare l’ambiente Windows. Riprova.";
+"The new game environment did not work on this Mac, so the previous one is back and you can play as before. Please report it from the Help page." = "Il nuovo ambiente di gioco non ha funzionato su questo Mac, quindi è stato ripristinato quello precedente e puoi giocare come prima. Segnalacelo dalla pagina Aiuto.";
 "Steam could not be installed. Try again." = "Impossibile installare Steam. Riprova.";
 "The game's files were not found. Make sure the download finished in Steam." = "I file del gioco non sono stati trovati. Assicurati che il download sia terminato in Steam.";
 "Mod support could not be installed. Try again." = "Impossibile installare il supporto per le mod. Riprova.";

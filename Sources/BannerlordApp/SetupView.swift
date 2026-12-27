@@ -289,7 +289,7 @@ private struct StepRow: View {
         .accessibilityElement(children: .combine)
     }
     private var title: String { switch step { case .environment: L("Game environment"); case .signIn: L("Steam sign-in"); case .game: "Bannerlord"; case .mods: L("Mod support") } }
-    private var size: String { switch step { case .environment: L("%lld MB", 280); case .signIn: L("%lld MB the first time", 590); case .game: L("about %lld GB", 65); case .mods: L("%lld MB", 20) } }
+    private var size: String { switch step { case .environment: L("%lld MB", 125); case .signIn: L("%lld MB the first time", 590); case .game: L("about %lld GB", 65); case .mods: L("%lld MB", 20) } }
 }
 
 private struct ProblemView: View {
@@ -329,6 +329,7 @@ private struct ProblemView: View {
             case .diskFull: free.map { L("The game needs 85 GB of free space, and this disk has %lld GB. You can choose another disk below.", $0) } ?? L("The game needs 85 GB of free space. You can choose another disk below.")
             case .rosettaFailed: L("Rosetta could not be installed. Check your connection and try again.")
             case .prefix: L("The Windows environment could not be prepared. Try again.")
+            case .wentBack: L("The new game environment did not work on this Mac, so the previous one is back and you can play as before. Please report it from the Help page.")
             case .steam: L("Steam could not be installed. Try again.")
             case .gameMissing: L("The game's files were not found. Make sure the download finished in Steam.")
             case .modSupport: L("Mod support could not be installed. Try again.")
