@@ -1,0 +1,29 @@
+name: Oldest macOS
+
+# Opens the app CI has just built on the oldest macOS it promises to run on. A workflow of its own, because it can wait long for
+# a Mac: SwiftUI cannot draw on GitHub's Intel Macs with macOS 15 ("Target device architecture is nil", in Apple's RenderBox).
+on:
+  workflow_run:
+    workflows: [CI]
+    branches: [main]
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  open:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: app
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - run: tar -xf BannerlordML.tar
+      - run: scripts/open-app.sh BannerlordML.app
+      - run: KIT_ONLY=1 swift test
