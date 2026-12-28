@@ -25,6 +25,14 @@ jobs:
           path: BannerlordML.tar
           retention-days: 7
 
+  # GitHub sometimes has no Apple silicon Mac to spare for a while, and then the two other jobs never start. An Intel one is
+  # there at once, so whatever needs no interface always gets tested.
+  intel:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: KIT_ONLY=1 swift test
+
   # The oldest macOS the app promises to run on. Its Xcode is too old to build the interface, so this
   # tests everything else there and then opens the app that was built above.
   oldest:
