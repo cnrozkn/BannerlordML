@@ -2,7 +2,7 @@
 
 This project follows [Semantic Versioning](https://semver.org). Dates are year-month-day.
 
-## 0.10.1 (not released yet)
+## 0.10.1 (2026-12-28)
 
 - Setup no longer gets stuck at **Opening Steam**. Steam updates itself before you can sign in, and sometimes it did not come back from that: in three of eight first starts on GitHub's Apple silicon Macs. The cause we found is a crash in Wine, and [a fourth patch of ours](wine/README.md) prevents it. It could end any Windows program, not just Steam
 - Should Steam still not come back, the app notices and starts it again after about a minute
