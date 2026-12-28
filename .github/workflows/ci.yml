@@ -9,8 +9,10 @@ permissions:
   contents: read
 
 jobs:
+  # On an Intel Mac: GitHub often has no Apple silicon one with this macOS to spare, and then the job never starts. The app itself
+  # is built for Apple silicon all the same. Tests that need such a Mac run in the job below.
   test:
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Check the shell scripts
@@ -24,14 +26,6 @@ jobs:
           name: app
           path: BannerlordML.tar
           retention-days: 7
-
-  # GitHub sometimes has no Apple silicon Mac to spare for a while, and then the two other jobs never start. An Intel one is
-  # there at once, so whatever needs no interface always gets tested.
-  intel:
-    runs-on: macos-15-intel
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: KIT_ONLY=1 swift test
 
   # The oldest macOS the app promises to run on. Its Xcode is too old to build the interface, so this
   # tests everything else there and then opens the app that was built above.
