@@ -857,7 +857,7 @@ import Testing
         try put("[1] [Logged Off, 0, 0]\n", logs.appending(path: "connection_log.txt"))
         let script = URL(filePath: #filePath).appending(path: "../../../Resources/engine.sh").standardizedFileURL, source = try Data(contentsOf: script.deletingLastPathComponent().appending(path: "Workshop.cs"))
         try put(SHA256.hash(data: source).map { String(format: "%02x", $0) }.joined(), s.paths.home.appending(path: "run/workshop.stamp"))       // already compiled
-        let p = Process(); p.executableURL = URL(filePath: "/bin/zsh"); p.arguments = [script.path, "workshop", "add", "7"]; p.environment = ["APP_HOME": s.paths.home.path, "FREEZE_SECONDS": "2", "PATH": "/usr/bin:/bin"]; p.standardOutput = FileHandle.nullDevice; p.standardError = FileHandle.nullDevice
+        let p = Process(); p.executableURL = URL(filePath: "/bin/zsh"); p.arguments = [script.path, "workshop", "add", "7"]; p.environment = ["APP_HOME": s.paths.home.path, "FREEZE_SECONDS": "2", "STEAM_NET": "up", "PATH": "/usr/bin:/bin"]; p.standardOutput = FileHandle.nullDevice; p.standardError = FileHandle.nullDevice
         try p.run(); while p.isRunning { try await Task.sleep(for: .milliseconds(50)) }; #expect(p.terminationStatus == 0); #expect(try String(contentsOf: starts, encoding: .utf8) == "x\nx\n")
     }
     /// The browser and the opening video are out of the way during a game. They must be back whatever happened in between.
