@@ -2,7 +2,7 @@
 
 This project follows [Semantic Versioning](https://semver.org). Dates are year-month-day.
 
-## 0.10.2 (not released yet)
+## 0.10.2 (2026-12-28)
 
 - Mods in `.rar` archives: tried with archives of the old and the new format, and they install. If one cannot be opened, the app now says what to do: unpack it with another app and drop the folder on the window
 - A single part of a split `.rar` is refused. It could have installed a mod with most of its files missing
