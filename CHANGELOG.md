@@ -4,10 +4,13 @@ This project follows [Semantic Versioning](https://semver.org). Dates are year-m
 
 ## 0.10.1 (not released yet)
 
-- Setup goes on when Steam does not come back from its own first update, which happens about once in ten times. It used to wait for ever at **Opening Steam**; now Steam is started again within half a minute
+- Setup no longer gets stuck at **Opening Steam**. Steam updates itself before you can sign in, and sometimes it did not come back from that: in three of eight first starts on GitHub's Apple silicon Macs. The cause we found is a crash in Wine, and [a fourth patch of ours](wine/README.md) prevents it. It could end any Windows program, not just Steam
+- Should Steam still not come back, the app notices and starts it again after about a minute
 - Says why macOS asks whether BannerlordML may find devices on your network: Steam looks for your other devices. The game does not need that, and you can decline
 
-Both came up when we ran the setup on GitHub's Macs with macOS 15 and 26, up to Steam's sign-in window. That is now done after every change to the game environment.
+If the game is installed already, the start page offers **A newer game environment** after this update. The game, mods and saves stay as they are.
+
+All this came up when we ran the setup on GitHub's Macs with macOS 15 and 26, up to Steam's sign-in window. That is now done after every change to the game environment.
 
 ## 0.10.0 (2026-12-27)
 

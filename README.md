@@ -133,6 +133,7 @@ swift test
 | A still picture shakes | SMAA x2 shifts every other frame and the two are not blended | Use SMAA |
 | Steam's window stays black or at its loading picture with a Wine you built yourself | Its browser tries to use the graphics card from a process of its own | Start `steamwebhelper.exe` with `--in-process-gpu --disable-gpu --no-sandbox` ([our patch](wine/0002-steam-browser.patch)) |
 | Steam and `wineserver` keep a processor core busy | Wine built with clang for both sides reads a yes or no as four bytes instead of one | [Our patch](wine/0003-small-parameters.patch), or GCC for the Windows side ([why](wine/README.md)) |
+| Steam does not come back from its first update, and `WINEDEBUG=err+all` shows `nested exception on signal stack` | Wine writes the result of a finished request into memory the program has given back already | [Our patch](wine/0004-late-results.patch) ([why](wine/README.md)) |
 | Steam's window has no text | Starting Wine through `nohup` drops `DYLD_*`, and Wine loses FreeType | Start Wine directly |
 
 </details>
