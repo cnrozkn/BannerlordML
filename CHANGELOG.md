@@ -2,6 +2,11 @@
 
 This project follows [Semantic Versioning](https://semver.org). Dates are year-month-day.
 
+## Unreleased
+
+- A disk that is too full no longer looks like a download that is running. Steam only counts what is empty right now, while macOS also counts files it would clear later, so Steam could refuse although the app saw room enough. Setup now checks both before it begins
+- If Steam stops for want of space, the app says so within half a minute, with the numbers. Once there is room the download goes on by itself. Until now it stayed stopped, even after **Restart the download**
+
 ## 0.10.2 (2026-12-28)
 
 - Mods in `.rar` archives: tried with archives of the old and the new format, and they install. If one cannot be opened, the app now says what to do: unpack it with another app and drop the folder on the window

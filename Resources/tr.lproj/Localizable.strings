@@ -413,6 +413,10 @@
 "Another copy of this app is setting up the game. Wait for it to finish." = "Bu uygulamanın başka bir kopyası oyunu kuruyor. Bitmesini bekle.";
 "This app only works on Macs with Apple silicon." = "Bu uygulama yalnız Apple silikonlu Mac'lerde çalışır.";
 "macOS 15 or later is required." = "macOS 15 ya da sonrası gerekli.";
+"Steam needs %1$lld GB of free space, and this disk has %2$lld GB. Your Mac may show more, because it also counts files it would clear later. Steam does not." = "Steam %1$lld GB boş alan istiyor, bu diskte %2$lld GB var. Mac'in daha fazla gösterebilir, çünkü ileride sileceği dosyaları da boş sayar. Steam saymaz.";
+"Empty the Trash or delete something large. The download then goes on by itself." = "Çöp Sepeti'ni boşalt ya da büyük bir şey sil. İndirme sonra kendiliğinden sürer.";
+"Empty the Trash or delete something large, then try again. You can also choose another disk below." = "Çöp Sepeti'ni boşalt ya da büyük bir şey sil, sonra yeniden dene. Aşağıdan başka bir disk de seçebilirsin.";
+"Waiting for free space" = "Boş alan bekleniyor";
 "The game needs 85 GB of free space, and this disk has %lld GB. You can choose another disk below." = "Oyun 85 GB boş alan istiyor, bu diskte %lld GB var. Aşağıdan başka bir disk seçebilirsin.";
 "The game needs 85 GB of free space. You can choose another disk below." = "Oyun 85 GB boş alan istiyor. Aşağıdan başka bir disk seçebilirsin.";
 "Rosetta could not be installed. Check your connection and try again." = "Rosetta kurulamadı. Bağlantını kontrol edip yeniden dene.";
@@ -509,6 +513,7 @@
 "Stay at this version" = "Bu sürümde kal";
 "Stays at this version until you allow an update" = "Sen izin verene kadar bu sürümde kalır";
 "Steam updates Bannerlord on its own, and a new version can break mods and campaigns. With this on, an update waits until you ask for it." = "Steam Bannerlord'u kendiliğinden günceller, yeni sürüm modları ve seferleri bozabilir. Bu açıkken güncelleme sen isteyene kadar bekler.";
+"Not enough space for the update" = "Güncelleme için yer yetmiyor";
 "The update does not start" = "Güncelleme başlamıyor";
 "Update now" = "Şimdi güncelle";
 "Not arrived: %@" = "Gelmedi: %@";

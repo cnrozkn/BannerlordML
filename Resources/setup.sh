@@ -14,6 +14,7 @@ trap 'rm -f "$RUN/setup.pid"' EXIT
 trap 'pkill -P $$ 2>/dev/null; rm -f "$RUN/setup.pid"; exit 25' TERM INT HUP
 trap '' PIPE   # when the app is gone, writing to it fails instead of ending the script without its traps
 NEED_GB=85   # the game is about 65 GB; Steam needs room to unpack it
+EMPTY_GB=70   # of that must be empty right now: Steam reserves 64 GB before it begins, and Wine and Steam itself take 4
 
 fetch() {  # fetch URL FILE [SHA256]; resumes, reports progress, refuses a wrong file
   local url="$1" file="$2" sum="${3:-}" total size pid
@@ -42,6 +43,9 @@ do_check() {
   if [ ! -d "$GAME/bin" ]; then
     local free="${FREE_GB:-$(( $(df -k "$APP_HOME" | tail -1 | awk '{print $4}') / 1048576 ))}"   # the app passes macOS's own figure, which counts purgeable space
     [ "$free" -ge "${MIN_FREE_GB:-$NEED_GB}" ] || { echo "@free $free"; exit 32; }
+    # macOS counts files it would clear later as free. Steam does not, and refuses to begin.
+    free=$(( $(df -k "$APP_HOME" | tail -1 | awk '{print $4}') * 1024 / 1000000000 )); free="${EMPTY_NOW_GB:-$free}"
+    [ "$free" -ge "${MIN_FREE_GB:-$EMPTY_GB}" ] || { echo "@free $free"; exit 35; }
   fi
   arch -x86_64 /usr/bin/true 2>/dev/null || exit 33
   # 65 GB that can be downloaded again does not belong in Time Machine. Saves and profiles stay in.

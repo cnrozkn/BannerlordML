@@ -413,6 +413,10 @@
 "Another copy of this app is setting up the game. Wait for it to finish." = "Un’altra copia di questa app sta configurando il gioco. Aspetta che finisca.";
 "This app only works on Macs with Apple silicon." = "Questa app funziona solo sui Mac con chip Apple.";
 "macOS 15 or later is required." = "È richiesto macOS 15 o successivo.";
+"Steam needs %1$lld GB of free space, and this disk has %2$lld GB. Your Mac may show more, because it also counts files it would clear later. Steam does not." = "Steam richiede %1$lld GB di spazio libero e questo disco ne ha %2$lld GB. Il Mac potrebbe mostrarne di più, perché conta anche i file che cancellerebbe più avanti. Steam no.";
+"Empty the Trash or delete something large. The download then goes on by itself." = "Vuota il Cestino o elimina qualcosa di grande. Il download poi prosegue da solo.";
+"Empty the Trash or delete something large, then try again. You can also choose another disk below." = "Vuota il Cestino o elimina qualcosa di grande, poi riprova. Puoi anche scegliere un altro disco qui sotto.";
+"Waiting for free space" = "In attesa di spazio libero";
 "The game needs 85 GB of free space, and this disk has %lld GB. You can choose another disk below." = "Il gioco richiede 85 GB di spazio libero e questo disco ne ha %lld GB. Puoi scegliere un altro disco qui sotto.";
 "The game needs 85 GB of free space. You can choose another disk below." = "Il gioco richiede 85 GB di spazio libero. Puoi scegliere un altro disco qui sotto.";
 "Rosetta could not be installed. Check your connection and try again." = "Impossibile installare Rosetta. Controlla la connessione e riprova.";
@@ -509,6 +513,7 @@
 "Stay at this version" = "Resta a questa versione";
 "Stays at this version until you allow an update" = "Resta a questa versione finché non consenti un aggiornamento";
 "Steam updates Bannerlord on its own, and a new version can break mods and campaigns. With this on, an update waits until you ask for it." = "Steam aggiorna Bannerlord da solo, e una nuova versione può rompere mod e campagne. Con questa opzione l’aggiornamento aspetta che lo chieda tu.";
+"Not enough space for the update" = "Spazio insufficiente per l’aggiornamento";
 "The update does not start" = "L’aggiornamento non parte";
 "Update now" = "Aggiorna ora";
 "Not arrived: %@" = "Non arrivate: %@";

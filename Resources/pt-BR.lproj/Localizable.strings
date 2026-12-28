@@ -413,6 +413,10 @@
 "Another copy of this app is setting up the game. Wait for it to finish." = "Outra cópia deste app está preparando o jogo. Espere terminar.";
 "This app only works on Macs with Apple silicon." = "Este app só funciona em computadores Mac com Apple Silicon.";
 "macOS 15 or later is required." = "É necessário o macOS 15 ou posterior.";
+"Steam needs %1$lld GB of free space, and this disk has %2$lld GB. Your Mac may show more, because it also counts files it would clear later. Steam does not." = "O Steam precisa de %1$lld GB livres, e este disco tem %2$lld GB. Seu Mac pode mostrar mais, porque também conta arquivos que apagaria depois. O Steam não conta.";
+"Empty the Trash or delete something large. The download then goes on by itself." = "Esvazie o Lixo ou apague algo grande. Depois disso, o download continua sozinho.";
+"Empty the Trash or delete something large, then try again. You can also choose another disk below." = "Esvazie o Lixo ou apague algo grande e tente de novo. Você também pode escolher outro disco abaixo.";
+"Waiting for free space" = "Aguardando espaço livre";
 "The game needs 85 GB of free space, and this disk has %lld GB. You can choose another disk below." = "O jogo precisa de 85 GB livres, e este disco tem %lld GB. Você pode escolher outro disco abaixo.";
 "The game needs 85 GB of free space. You can choose another disk below." = "O jogo precisa de 85 GB livres. Você pode escolher outro disco abaixo.";
 "Rosetta could not be installed. Check your connection and try again." = "Não foi possível instalar o Rosetta. Verifique a conexão e tente novamente.";
@@ -509,6 +513,7 @@
 "Stay at this version" = "Ficar nesta versão";
 "Stays at this version until you allow an update" = "Fica nesta versão até você permitir uma atualização";
 "Steam updates Bannerlord on its own, and a new version can break mods and campaigns. With this on, an update waits until you ask for it." = "O Steam atualiza o Bannerlord sozinho, e uma versão nova pode quebrar mods e campanhas. Com isto ativado, a atualização espera você pedir.";
+"Not enough space for the update" = "Não há espaço suficiente para a atualização";
 "The update does not start" = "A atualização não começa";
 "Update now" = "Atualizar agora";
 "Not arrived: %@" = "Não chegou: %@";

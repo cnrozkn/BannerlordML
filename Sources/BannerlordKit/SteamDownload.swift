@@ -22,6 +22,12 @@ public struct SteamDownload: Equatable, Sendable {
         return add(up: log, to: manifest["BytesDownloaded"] ?? 0, savedAt: saved, total: total, now: now)
     }
 
+    /// What Steam wants to have free, if it stopped for want of room. It pauses then (512) and notes the reason (12) at once.
+    public static func roomNeeded(_ paths: Paths) -> Int? {
+        guard let m = Manifest(contentsOf: paths.manifest), m["UpdateResult"] == 12, (m["StateFlags"] ?? 0) & 512 != 0 else { return nil }
+        return max(0, (m["BytesToStage"] ?? 0) - (m["BytesStaged"] ?? 0))
+    }
+
     static func add(up log: String, to saved: Int, savedAt: Date, total: Int, now: Date) -> SteamDownload {
         let clock = DateFormatter(); clock.locale = Locale(identifier: "en_US_POSIX"); clock.dateFormat = "yyyy-MM-dd HH:mm:ss"
         var bytes = Double(saved), at = savedAt, sign: Date? = saved > 0 ? savedAt : nil, recent: [Double] = []

@@ -58,7 +58,7 @@ Ekran görüntüleri [İngilizce sayfada](README.md).
 
 - Apple silikonlu bir Mac, macOS 15 ya da sonrası
 - Steam hesabında Bannerlord
-- Seçeceğin APFS biçimli bir diskte 85 GB boş yer
+- Seçeceğin APFS biçimli bir diskte 85 GB boş yer. En az 70 GB'ı şu anda gerçekten boş olmalı: Steam, macOS'in ileride sileceği dosyaları boş saymaz
 
 Yalnız tek bir Mac'te oynandı: MacBook Air M4 (24 GB), macOS 27.2.1, Bannerlord v1.5.7.
 

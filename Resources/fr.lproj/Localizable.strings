@@ -413,6 +413,10 @@
 "Another copy of this app is setting up the game. Wait for it to finish." = "Une autre copie de cette app installe le jeu. Attendez qu’elle ait terminé.";
 "This app only works on Macs with Apple silicon." = "Cette app fonctionne uniquement sur les Mac avec puce Apple.";
 "macOS 15 or later is required." = "macOS 15 ou ultérieur est requis.";
+"Steam needs %1$lld GB of free space, and this disk has %2$lld GB. Your Mac may show more, because it also counts files it would clear later. Steam does not." = "Steam a besoin de %1$lld Go d’espace libre et ce disque en a %2$lld Go. Votre Mac en affiche peut-être davantage, car il compte aussi des fichiers qu’il effacerait plus tard. Steam ne les compte pas.";
+"Empty the Trash or delete something large. The download then goes on by itself." = "Videz la corbeille ou supprimez un élément volumineux. Le téléchargement reprendra ensuite tout seul.";
+"Empty the Trash or delete something large, then try again. You can also choose another disk below." = "Videz la corbeille ou supprimez un élément volumineux, puis réessayez. Vous pouvez aussi choisir un autre disque ci-dessous.";
+"Waiting for free space" = "En attente d’espace libre";
 "The game needs 85 GB of free space, and this disk has %lld GB. You can choose another disk below." = "Le jeu nécessite 85 Go d’espace libre et ce disque en a %lld Go. Vous pouvez choisir un autre disque ci-dessous.";
 "The game needs 85 GB of free space. You can choose another disk below." = "Le jeu nécessite 85 Go d’espace libre. Vous pouvez choisir un autre disque ci-dessous.";
 "Rosetta could not be installed. Check your connection and try again." = "Impossible d’installer Rosetta. Vérifiez votre connexion et réessayez.";
@@ -509,6 +513,7 @@
 "Stay at this version" = "Rester à cette version";
 "Stays at this version until you allow an update" = "Reste à cette version jusqu’à ce que vous autorisiez une mise à jour";
 "Steam updates Bannerlord on its own, and a new version can break mods and campaigns. With this on, an update waits until you ask for it." = "Steam met Bannerlord à jour tout seul, et une nouvelle version peut casser des mods et des campagnes. Avec cette option, la mise à jour attend votre demande.";
+"Not enough space for the update" = "Pas assez d’espace pour la mise à jour";
 "The update does not start" = "La mise à jour ne démarre pas";
 "Update now" = "Mettre à jour maintenant";
 "Not arrived: %@" = "Pas arrivé : %@";

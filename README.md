@@ -61,7 +61,7 @@ Bannerlord has no Mac version, and Steam on a Mac will not install it. Bannerlor
 
 - A Mac with Apple silicon and macOS 15 or later
 - Bannerlord in your Steam account
-- 85 GB of free space, on an APFS disk of your choice
+- 85 GB of free space, on an APFS disk of your choice. At least 70 GB of it must be empty right now: Steam does not count what macOS would clear later
 
 Played on one Mac only: MacBook Air M4 (24 GB), macOS 27.2.1, Bannerlord v1.5.7.
 

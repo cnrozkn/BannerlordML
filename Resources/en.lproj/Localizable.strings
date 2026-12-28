@@ -51,6 +51,7 @@
 "Your saves could not be backed up" = "Your saves could not be backed up";
 "The game did not start" = "The game did not start";
 "Steam did not open" = "Steam did not open";
+"Not enough space for the update" = "Not enough space for the update";
 "The update does not start" = "The update does not start";
 "Check your connection and free space, and see what Steam says about it." = "Check your connection and free space, and see what Steam says about it.";
 "Quit Steam, then try again." = "Quit Steam, then try again.";
@@ -456,6 +457,7 @@
 "Sign in to your account in the Steam window. The download then starts by itself." = "Sign in to your account in the Steam window. The download then starts by itself.";
 "%@ per second" = "%@ per second";
 "%1$@ per second, about %2$@ left" = "%1$@ per second, about %2$@ left";
+"Waiting for free space" = "Waiting for free space";
 "Steam is offline. Check your connection, or sign in again in its window." = "Steam is offline. Check your connection, or sign in again in its window.";
 "Steam downloads the game in the background. Keep your Mac plugged in and its lid open." = "Steam downloads the game in the background. Keep your Mac plugged in and its lid open.";
 "Press Install in the Steam window" = "Press Install in the Steam window";
@@ -467,6 +469,7 @@
 "Preparing the Windows environment" = "Preparing the Windows environment";
 "Installing Steam" = "Installing Steam";
 "Installing BLSE and the mod libraries" = "Installing BLSE and the mod libraries";
+"Steam needs %1$lld GB of free space, and this disk has %2$lld GB. Your Mac may show more, because it also counts files it would clear later. Steam does not." = "Steam needs %1$lld GB of free space, and this disk has %2$lld GB. Your Mac may show more, because it also counts files it would clear later. Steam does not.";
 "Bring Bannerlord to your Mac" = "Bring Bannerlord to your Mac";
 "You need the game in your Steam account. This app takes care of the rest." = "You need the game in your Steam account. This app takes care of the rest.";
 "Location: %@" = "Location: %@";
@@ -491,6 +494,7 @@
 "The game needs Apple's Rosetta. Installing it means you accept Apple's software license agreement." = "The game needs Apple's Rosetta. Installing it means you accept Apple's software license agreement.";
 "Steam for Mac is open. If it uses the same account, it can cut this download off. Quit it first." = "Steam for Mac is open. If it uses the same account, it can cut this download off. Quit it first.";
 "Steam has not downloaded anything for 5 minutes. Check your connection and free space, then restart the download. Nothing is lost." = "Steam has not downloaded anything for 5 minutes. Check your connection and free space, then restart the download. Nothing is lost.";
+"Empty the Trash or delete something large. The download then goes on by itself." = "Empty the Trash or delete something large. The download then goes on by itself.";
 "The game is on the disk %@, which is not connected. Connect it, then try again." = "The game is on the disk %@, which is not connected. Connect it, then try again.";
 "Steam is installing the game in %@, where this app cannot use it. Uninstall it there in Steam, then install it again in the folder Steam suggests." = "Steam is installing the game in %@, where this app cannot use it. Uninstall it there in Steam, then install it again in the folder Steam suggests.";
 "The download stopped. Check your connection and try again; it continues where it left off." = "The download stopped. Check your connection and try again; it continues where it left off.";
@@ -502,6 +506,7 @@
 "macOS 15 or later is required." = "macOS 15 or later is required.";
 "The game needs 85 GB of free space, and this disk has %lld GB. You can choose another disk below." = "The game needs 85 GB of free space, and this disk has %lld GB. You can choose another disk below.";
 "The game needs 85 GB of free space. You can choose another disk below." = "The game needs 85 GB of free space. You can choose another disk below.";
+"Empty the Trash or delete something large, then try again. You can also choose another disk below." = "Empty the Trash or delete something large, then try again. You can also choose another disk below.";
 "Rosetta could not be installed. Check your connection and try again." = "Rosetta could not be installed. Check your connection and try again.";
 "The Windows environment could not be prepared. Try again." = "The Windows environment could not be prepared. Try again.";
 "The new game environment did not work on this Mac, so the previous one is back and you can play as before. Please report it from the Help page." = "The new game environment did not work on this Mac, so the previous one is back and you can play as before. Please report it from the Help page.";

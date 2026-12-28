@@ -224,6 +224,28 @@ import Testing
         let s = Sandbox(); #expect(!SetupState.read(s.paths).gameStarted); try write("\t\"StateFlags\"\t\t\"1026\"\n\t\"buildid\"\t\t\"0\"\n\t\"BytesToDownload\"\t\t\"0\"", s.paths.manifest)
         let state = SetupState.read(s.paths); #expect(state.gameStarted); #expect(!state.gameRequested); #expect(state.download == nil)
     }
+    /// Steam's own record from 28 December 2026, on a disk with 46 GB left.
+    @Test func saysWhenSteamHasNoRoom() throws {
+        let s = Sandbox()
+        func needed(_ flags: Int, _ result: Int) throws -> Int? {
+            try write("\t\"StateFlags\"\t\t\"\(flags)\"\n\t\"buildid\"\t\t\"0\"\n\t\"UpdateResult\"\t\t\"\(result)\"\n\t\"BytesToDownload\"\t\t\"49705253952\"\n\t\"BytesDownloaded\"\t\t\"0\"\n\t\"BytesToStage\"\t\t\"64261488525\"\n\t\"BytesStaged\"\t\t\"1000\"", s.paths.manifest)
+            return SetupState.read(s.paths).roomNeeded
+        }
+        #expect(try needed(1554, 12) == 64_261_487_525); #expect(try needed(1042, 12) == nil); #expect(try needed(1554, 0) == nil); #expect(try needed(1042, 0) == nil)
+    }
+    #if arch(arm64)
+    @Test func setupAsksForRoomSteamCanUse() throws {
+        func check(macOS: Int, empty: Int) throws -> (Int32, String) {
+            let s = Sandbox(), p = Process(), out = Pipe(); p.executableURL = URL(fileURLWithPath: "/bin/zsh"); p.standardOutput = out
+            p.arguments = [URL(filePath: #filePath).appending(path: "../../../Resources/setup.sh").standardizedFileURL.path, "check"]
+            p.environment = ["PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "APP_HOME": s.paths.home.path, "FREE_GB": "\(macOS)", "EMPTY_NOW_GB": "\(empty)"]
+            try p.run(); let text = String(decoding: out.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self); p.waitUntilExit(); return (p.terminationStatus, text)
+        }
+        let full = try check(macOS: 50, empty: 40); #expect(full.0 == SetupFailure.diskFull.rawValue); #expect(full.1.contains("@free 50"))
+        let later = try check(macOS: 100, empty: 46); #expect(later.0 == SetupFailure.notEmptyEnough.rawValue); #expect(later.1.contains("@free 46"))
+        let room = try check(macOS: 100, empty: 90).0; #expect(room == 0 || room == SetupFailure.noRosetta.rawValue)
+    }
+    #endif
     /// The download starts without Steam's question because the game is on its list before Steam opens. A record Steam has
     /// taken up is never touched; one it ignored makes room for the question. With a stand-in for Wine that notes its calls.
     @Test(.timeLimit(.minutes(1))) func gameIsRequestedBeforeSteamOpens() async throws {
@@ -240,6 +262,10 @@ import Testing
         #expect(try await run(engine.installGame).contains("steam://install/261550")); #expect(!FileManager.default.fileExists(atPath: s.paths.manifest.path))
         let steams = ours.replacingOccurrences(of: "1026", with: "1042").replacingOccurrences(of: "}", with: "\t\"buildid\"\t\t\"0\"\n}"); try write(steams, s.paths.manifest)
         _ = try await run { try engine.beginDownload() }; _ = try await run { try engine.beginDownload(again: true) }; _ = try await run(engine.installGame); #expect(try String(contentsOf: s.paths.manifest, encoding: .utf8) == steams); state = SetupState.read(s.paths); #expect(state.gameStarted)
+        // Paused for want of room: Steam would never go on by itself
+        let paused = steams.replacingOccurrences(of: "1042", with: "1554").replacingOccurrences(of: "}", with: "\t\"UpdateResult\"\t\t\"12\"\n}"); try write(paused, s.paths.manifest)
+        _ = try await run { try engine.beginDownload(again: true) }
+        #expect(try String(contentsOf: s.paths.manifest, encoding: .utf8) == paused.replacingOccurrences(of: "1554", with: "1042").replacingOccurrences(of: "\"12\"", with: "\"0\""))
     }
     @Test func aMissingDiskIsNamed() {
         #expect(Paths(home: URL(fileURLWithPath: "/Volumes/No Such Disk 9/BannerlordML")).missingDisk == "No Such Disk 9"); #expect(Paths(home: URL(fileURLWithPath: "/Users/x/BannerlordML")).missingDisk == nil)

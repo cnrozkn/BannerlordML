@@ -6,7 +6,7 @@ import BannerlordKit
 @MainActor @Observable
 final class SetupModel {
     enum Step: Int, CaseIterable { case environment, signIn, game, mods }
-    enum Problem: Equatable { case rosetta, steamForMac, stalled, diskMissing(String), elsewhere(String), failure(SetupFailure, free: Int?) }
+    enum Problem: Equatable { case rosetta, steamForMac, stalled, noRoom(needed: Int, empty: Int), diskMissing(String), elsewhere(String), failure(SetupFailure, free: Int?) }
 
     private(set) var state: SetupState
     private(set) var isReady: Bool
@@ -30,6 +30,7 @@ final class SetupModel {
     @ObservationIgnored private var rosettaAgreed = false
     @ObservationIgnored private var steamAsked = false
     @ObservationIgnored private var watchedSince = Date()
+    @ObservationIgnored private var restarted = Date.distantPast
     /// Steam did not begin by itself, so its own install question is open.
     private(set) var questionShown = false
     /// Steam dropped the account in the middle of the download.
@@ -80,7 +81,7 @@ final class SetupModel {
     func skipRepair() { repairing = false; problem = nil; isReady = true; lookForNewerParts() }
     func showSignIn() { _ = try? SetupState.otherLibrary(paths) == nil ? engine.beginDownload() : engine.showSteam() }
     func askSteamToInstall() { _ = try? engine.installGame() }
-    func restartDownload() { watchedSince = Date(); problem = nil; _ = try? engine.beginDownload(again: true) }
+    func restartDownload() { watchedSince = Date(); restarted = watchedSince; problem = nil; _ = try? engine.beginDownload(again: true) }
     private func lookForNewerParts() { Task { do { for try await event in runner.run("outdated") where event == .outdated { isOutdated = true } } catch {} } }   // a failed check only means no offer
 
     private func work() async throws {
@@ -140,6 +141,13 @@ final class SetupModel {
             let quiet = Date().timeIntervalSince(max(d?.lastSign ?? watchedSince, watchedSince)) > 300
             if state.gameStarted {
                 questionShown = false
+                // Steam says so at once and then waits for ever. A restart takes a few seconds, and until then its old word still stands.
+                if let bytes = state.roomNeeded {
+                    let waited = Date().timeIntervalSince(restarted), empty = emptySpace(paths.home)
+                    if waited > 120, empty > bytes { restartDownload() }
+                    else if waited > 25 { if case .noRoom = problem {} else { call() }; problem = .noRoom(needed: gigabytes(bytes, up: true), empty: gigabytes(empty)); detail = L("Waiting for free space") }
+                    try await Task.sleep(for: .seconds(4)); await refresh(); continue
+                } else if case .noRoom = problem { problem = nil }
                 if quiet { if problem == nil { problem = .stalled } } else if problem == .stalled { problem = nil }     // only says so; goes on by itself when Steam does
                 // Signed out for a while, not just a short gap in the connection: its sign-in window is open then
                 if SetupState.signedIn(paths) { offlineSince = nil } else if offlineSince == nil { offlineSince = Date() }
@@ -194,6 +202,11 @@ final class SetupModel {
     }
 }
 
+/// What is empty right now. Steam looks at this number.
+func emptySpace(_ folder: URL) -> Int { (try? folder.resourceValues(forKeys: [.volumeAvailableCapacityKey]))?.volumeAvailableCapacity ?? 0 }
+func gigabytes(_ bytes: Int, up: Bool = false) -> Int { (bytes + (up ? 999_999_999 : 0)) / 1_000_000_000 }
+func notEmptyEnough(_ needed: Int, _ empty: Int) -> String { L("Steam needs %1$lld GB of free space, and this disk has %2$lld GB. Your Mac may show more, because it also counts files it would clear later. Steam does not.", needed, empty) }
+
 /// What macOS would really give us, purgeable space included.
 func freeSpace(_ folder: URL) -> Int {
     var u = folder; while !FileManager.default.fileExists(atPath: u.path), u.path != "/" { u.deleteLastPathComponent() }
@@ -245,7 +258,7 @@ struct SetupView: View {
         switch setup.problem {
         case .rosetta: L("Install Rosetta and continue")
         case .steamForMac: L("Continue anyway")
-        case .stalled, .elsewhere: L("Continue")
+        case .stalled, .noRoom, .elsewhere: L("Continue")
         case .failure, .diskMissing: L("Try again")
         case nil: setup.state.environment ? L("Continue") : L("Install")
         }
@@ -306,7 +319,7 @@ private struct ProblemView: View {
                 Text(text).fixedSize(horizontal: false, vertical: true)
                 switch problem {
                 case .steamForMac: Button(L("Quit Steam for Mac")) { SteamForMac.quit() }
-                case .stalled: Button(L("Restart the download")) { setup.restartDownload() }
+                case .stalled, .noRoom: Button(L("Restart the download")) { setup.restartDownload() }
                 case .failure: Button(L("Copy report")) { model.copyReport() }
                 case .rosetta, .diskMissing, .elsewhere: EmptyView()
                 }
@@ -319,6 +332,7 @@ private struct ProblemView: View {
         case .rosetta: return L("The game needs Apple's Rosetta. Installing it means you accept Apple's software license agreement.")
         case .steamForMac: return L("Steam for Mac is open. If it uses the same account, it can cut this download off. Quit it first.")
         case .stalled: return L("Steam has not downloaded anything for 5 minutes. Check your connection and free space, then restart the download. Nothing is lost.")
+        case let .noRoom(needed, empty): return notEmptyEnough(needed, empty) + "\n" + L("Empty the Trash or delete something large. The download then goes on by itself.")
         case let .diskMissing(name): return L("The game is on the disk %@, which is not connected. Connect it, then try again.", name)
         case let .elsewhere(folder): return L("Steam is installing the game in %@, where this app cannot use it. Uninstall it there in Steam, then install it again in the folder Steam suggests.", folder)
         case let .failure(f, free):
@@ -331,6 +345,7 @@ private struct ProblemView: View {
             case .notAppleSilicon: L("This app only works on Macs with Apple silicon.")
             case .oldMacOS: L("macOS 15 or later is required.")
             case .diskFull: free.map { L("The game needs 85 GB of free space, and this disk has %lld GB. You can choose another disk below.", $0) } ?? L("The game needs 85 GB of free space. You can choose another disk below.")
+            case .notEmptyEnough: notEmptyEnough(70, free ?? 0) + "\n" + L("Empty the Trash or delete something large, then try again. You can also choose another disk below.")
             case .rosettaFailed: L("Rosetta could not be installed. Check your connection and try again.")
             case .prefix: L("The Windows environment could not be prepared. Try again.")
             case .wentBack: L("The new game environment did not work on this Mac, so the previous one is back and you can play as before. Please report it from the Help page.")

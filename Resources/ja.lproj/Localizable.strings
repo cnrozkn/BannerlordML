@@ -413,6 +413,10 @@
 "Another copy of this app is setting up the game. Wait for it to finish." = "このアプリの別のコピーがゲームをセットアップしています。完了するまでお待ちください。";
 "This app only works on Macs with Apple silicon." = "このアプリはAppleシリコン搭載のMacでのみ動作します。";
 "macOS 15 or later is required." = "macOS 15以降が必要です。";
+"Steam needs %1$lld GB of free space, and this disk has %2$lld GB. Your Mac may show more, because it also counts files it would clear later. Steam does not." = "Steamには%1$lld GBの空き容量が必要ですが、このディスクの空きは%2$lld GBです。Macは後で消去できるファイルも空きとして数えるため、これより多く表示されることがあります。Steamは数えません。";
+"Empty the Trash or delete something large. The download then goes on by itself." = "ゴミ箱を空にするか、大きなファイルを削除してください。その後、ダウンロードは自動的に再開します。";
+"Empty the Trash or delete something large, then try again. You can also choose another disk below." = "ゴミ箱を空にするか、大きなファイルを削除してから、もう一度お試しください。下で別のディスクを選択することもできます。";
+"Waiting for free space" = "空き容量を待っています";
 "The game needs 85 GB of free space, and this disk has %lld GB. You can choose another disk below." = "ゲームには85 GBの空き容量が必要ですが、このディスクの空きは%lld GBです。下で別のディスクを選択できます。";
 "The game needs 85 GB of free space. You can choose another disk below." = "ゲームには85 GBの空き容量が必要です。下で別のディスクを選択できます。";
 "Rosetta could not be installed. Check your connection and try again." = "Rosettaをインストールできませんでした。インターネット接続を確認して、やり直してください。";
@@ -509,6 +513,7 @@
 "Stay at this version" = "このバージョンのままにする";
 "Stays at this version until you allow an update" = "アップデートを許可するまで、このバージョンのままです";
 "Steam updates Bannerlord on its own, and a new version can break mods and campaigns. With this on, an update waits until you ask for it." = "SteamはBannerlordを自動でアップデートし、新しいバージョンでModやキャンペーンが壊れることがあります。オンにすると、あなたが求めるまでアップデートを待ちます。";
+"Not enough space for the update" = "アップデートに必要な空き容量がありません";
 "The update does not start" = "アップデートが始まりません";
 "Update now" = "今すぐアップデート";
 "Not arrived: %@" = "届いていません: %@";

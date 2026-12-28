@@ -95,6 +95,9 @@ from_manifest() { tr -d '\r' < "$MANIFEST" 2>/dev/null | awk -F'"' -v k="$1" '$2
 # Steam's own setting for each game: 0 keeps it up to date, 1 updates it only when Steam itself starts it, which this app never
 # does, 2 puts it before everything else. Steam writes the file when it quits, so it is only changed while Steam is closed.
 updates() { [ -f "$MANIFEST" ] && N=$1 perl -i -pe 's/^(\s*"AutoUpdateBehavior"\s+")\d+/$1$ENV{N}/' "$MANIFEST"; }
+# A download Steam has no room for is paused, and Steam never takes it up again by itself, not even after a restart with room
+# enough (seen on 28 December 2026). 512 is its mark for "paused", 12 the reason. Like "updates", only while Steam is closed.
+unpause() { [ ! -f "$MANIFEST" ] || perl -i -pe 's/^(\s*"StateFlags"\s+")(\d+)/$1.($2 & ~512)/e; s/^(\s*"UpdateResult"\s+")12"/${1}0"/' "$MANIFEST"; }
 
 # Closing takes a while. Whoever wants Steam meanwhile waits for it: a new Steam started now would be closed along with the old one.
 closing() {
@@ -291,7 +294,7 @@ case "${1:-}" in
     [ "$what" = needs ] && exit 0      # a mod that needs nothing has nothing to say
     exit $code ;;
   steam)   game_running && exit 10; start_steam window "${@:2}" ;;
-  update)  game_running && exit 10; quit_steam || exit 14; updates 2; start_steam window -silent ;;
+  update)  game_running && exit 10; quit_steam || exit 14; updates 2; unpause; start_steam window -silent ;;
   hold)    game_running && exit 10; quit_steam || exit 14; [ "${2:-}" = off ] && updates 0 || updates 1 ;;
   downloads) game_running && exit 10; start_steam window "steam://open/downloads" ;;
   verify)  game_running && exit 10; start_steam window "steam://validate/$APPID" ;;
@@ -299,7 +302,7 @@ case "${1:-}" in
     game_running && exit 10
     if [ "${2:-}" = again ] || { steam_running && [ "$(mode)" != window ]; }; then quit_steam || exit 14; fi
     if ! steam_running || ! signed_in; then request_game; fi      # Steam reads its records at the sign-in, later ones go unseen
-    if steam_running; then start_steam window; else start_steam window -silent; fi ;;
+    if steam_running; then start_steam window; else unpause; start_steam window -silent; fi ;;
   install)
     game_running && exit 10
     if request_ignored; then stop_wine || exit 14; rm -f "$MANIFEST"; fi      # or Steam believes the game is there and does not ask

@@ -413,6 +413,10 @@
 "Another copy of this app is setting up the game. Wait for it to finish." = "Другая копия этого приложения уже устанавливает игру. Дождитесь, пока она закончит.";
 "This app only works on Macs with Apple silicon." = "Это приложение работает только на компьютерах Mac с чипом Apple.";
 "macOS 15 or later is required." = "Требуется macOS 15 или новее.";
+"Steam needs %1$lld GB of free space, and this disk has %2$lld GB. Your Mac may show more, because it also counts files it would clear later. Steam does not." = "Steam нужно %1$lld ГБ свободного места, а на этом диске свободно %2$lld ГБ. Mac может показывать больше, потому что учитывает и файлы, которые удалил бы позже. Steam их не учитывает.";
+"Empty the Trash or delete something large. The download then goes on by itself." = "Очистите Корзину или удалите что-нибудь большое. После этого загрузка продолжится сама.";
+"Empty the Trash or delete something large, then try again. You can also choose another disk below." = "Очистите Корзину или удалите что-нибудь большое и попробуйте ещё раз. Ниже можно выбрать и другой диск.";
+"Waiting for free space" = "Ожидание свободного места";
 "The game needs 85 GB of free space, and this disk has %lld GB. You can choose another disk below." = "Игре нужно 85 ГБ свободного места, а на этом диске свободно %lld ГБ. Ниже можно выбрать другой диск.";
 "The game needs 85 GB of free space. You can choose another disk below." = "Игре нужно 85 ГБ свободного места. Ниже можно выбрать другой диск.";
 "Rosetta could not be installed. Check your connection and try again." = "Не удалось установить Rosetta. Проверьте подключение к интернету и повторите попытку.";
@@ -509,6 +513,7 @@
 "Stay at this version" = "Оставаться на этой версии";
 "Stays at this version until you allow an update" = "Остаётся на этой версии, пока вы не разрешите обновление";
 "Steam updates Bannerlord on its own, and a new version can break mods and campaigns. With this on, an update waits until you ask for it." = "Steam сам обновляет Bannerlord, а новая версия может сломать моды и кампании. Если включить, обновление подождёт, пока вы о нём не попросите.";
+"Not enough space for the update" = "Недостаточно места для обновления";
 "The update does not start" = "Обновление не начинается";
 "Update now" = "Обновить сейчас";
 "Not arrived: %@" = "Не прибыло: %@";

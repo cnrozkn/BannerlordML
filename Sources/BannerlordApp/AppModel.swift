@@ -532,6 +532,9 @@ final class AppModel {
                     if held { holdUpdates(true) } else { restSoon() }      // this update was wanted, the next one is not
                     return
                 }
+                if Date().timeIntervalSince(begun) > 25, let bytes = SteamDownload.roomNeeded(paths) {
+                    notice = Notice(title: L("Not enough space for the update"), text: notEmptyEnough(gigabytes(bytes, up: true), gigabytes(emptySpace(paths.home)))); return
+                }
                 if Date().timeIntervalSince(moved) > 120 { notice = Notice(title: L("The update does not start"), text: L("Check your connection and free space, and see what Steam says about it."), fix: .downloads); return }
             }
         }

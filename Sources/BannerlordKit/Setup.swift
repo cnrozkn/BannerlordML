@@ -3,6 +3,8 @@ import Foundation
 public enum SetupFailure: Int32, Error, Sendable {
     case download = 20, wrongFile = 21, unpack = 22, wineBusy = 23, alreadyRunning = 24, stopped = 25
     case notAppleSilicon = 30, oldMacOS = 31, diskFull = 32, noRosetta = 33, rosettaFailed = 34
+    /// macOS says there is room, but only after it has cleared files that Steam does not wait for.
+    case notEmptyEnough = 35
     case prefix = 40, steam = 41, gameMissing = 42, modSupport = 43, unknown = -1
     /// The new Wine did not get along with this Mac, and the old one is back in its place.
     case wentBack = 44
@@ -20,6 +22,8 @@ public struct SetupState: Equatable, Sendable {
     public var gameStarted = false
     /// While Steam downloads the game. Nil until it has said how large it is.
     public var download: SteamDownload?
+    /// Steam has stopped because the disk is too full, and wants this many bytes.
+    public var roomNeeded: Int?
     public var isComplete: Bool { environment && game && modSupport }
 
     public static func read(_ paths: Paths) -> SetupState {
@@ -30,7 +34,7 @@ public struct SetupState: Equatable, Sendable {
         // Bit 4 means installed and stays set while an update waits, so an update never sends people back to setup.
         s.game = (manifest?["StateFlags"] ?? 0) & 4 != 0 && fm.fileExists(atPath: paths.gameBin.appending(path: "Bannerlord.exe").path)
         if !s.game, let manifest {
-            if manifest["buildid"] == nil { s.gameRequested = true } else { s.gameStarted = true; s.download = SteamDownload.read(paths) }      // Steam's own records always have one
+            if manifest["buildid"] == nil { s.gameRequested = true } else { s.gameStarted = true; s.download = SteamDownload.read(paths); s.roomNeeded = SteamDownload.roomNeeded(paths) }      // Steam's own records always have one
         }
         s.modSupport = fm.fileExists(atPath: paths.blse.path) && Set(ModInfo.libraries).isSubset(of: Library.scan(paths).mods.map(\.id))
         return s
