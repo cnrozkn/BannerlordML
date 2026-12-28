@@ -20,7 +20,7 @@ Bannerlord'un Mac sürümü yok, Mac'teki Steam de onu kurmuyor. BannerlordML, W
 
 **[BannerlordML'yi indir](https://github.com/cnrozkn/BannerlordML/releases/latest)** · ücretsiz, açık kaynak, Apple onaylı
 
-> **Erken sürüm.** Yazıldığı Mac'te (MacBook Air M4, macOS 27) çalışıyor: 65 GB'lık indirme dahil sıfırdan modlu sefere kadar. Başka bir Mac'te henüz denemedik. Denersen [nasıl gittiğini yaz](https://github.com/cnrozkn/BannerlordML/issues/new/choose).
+> **Erken sürüm.** Yazıldığı Mac'te (MacBook Air M4, macOS 27) çalışıyor: 65 GB'lık indirme dahil sıfırdan modlu sefere kadar. Oyun başka bir Mac'te henüz oynanmadı. Başka Mac'lerde yalnız kurulumu denedik: GitHub'ın macOS 15 ve 26 yüklü Mac'lerinde, Steam'in giriş penceresine kadar. Sen denersen [nasıl gittiğini yaz](https://github.com/cnrozkn/BannerlordML/issues/new/choose).
 
 ## Ne yapar
 
@@ -60,7 +60,7 @@ Ekran görüntüleri [İngilizce sayfada](README.md).
 - Steam hesabında Bannerlord
 - Seçeceğin APFS biçimli bir diskte 85 GB boş yer
 
-Yalnız tek bir Mac'te denendi: MacBook Air M4 (24 GB), macOS 27.2.1, Bannerlord v1.5.7.
+Yalnız tek bir Mac'te oynandı: MacBook Air M4 (24 GB), macOS 27.2.1, Bannerlord v1.5.7.
 
 ## Steam ve hesabın
 

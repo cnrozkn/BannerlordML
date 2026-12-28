@@ -20,7 +20,7 @@ Bannerlord has no Mac version, and Steam on a Mac will not install it. Bannerlor
 
 **[Download BannerlordML](https://github.com/cnrozkn/BannerlordML/releases/latest)** · free, open source, notarized by Apple
 
-> **An early version.** It works on the Mac it was written on, a MacBook Air M4 with macOS 27: from nothing to a modded campaign, including the 65 GB download. We have not tried any other Mac yet. If you do, [tell us how it went](https://github.com/cnrozkn/BannerlordML/issues/new/choose).
+> **An early version.** It works on the Mac it was written on, a MacBook Air M4 with macOS 27: from nothing to a modded campaign, including the 65 GB download. The game has not been played on any other Mac yet. There we have only run the setup, on GitHub's Macs with macOS 15 and 26, as far as Steam's sign-in window. If you try it, [tell us how it went](https://github.com/cnrozkn/BannerlordML/issues/new/choose).
 
 ## What it does
 
@@ -63,7 +63,7 @@ Bannerlord has no Mac version, and Steam on a Mac will not install it. Bannerlor
 - Bannerlord in your Steam account
 - 85 GB of free space, on an APFS disk of your choice
 
-Tested on one Mac only: MacBook Air M4 (24 GB), macOS 27.2.1, Bannerlord v1.5.7.
+Played on one Mac only: MacBook Air M4 (24 GB), macOS 27.2.1, Bannerlord v1.5.7.
 
 ## Steam and your account
 
