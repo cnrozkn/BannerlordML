@@ -43,6 +43,7 @@ Bannerlord'un Mac sürümü yok, Mac'teki Steam de onu kurmuyor. BannerlordML, W
 - **Seferini korur.** Steam modları sormadan günceller. Uygulama son sorunsuz oturumundaki sürümleri saklar, neyin değiştiğini söyler ve tek tıkla önceki sürüme döner. Kayıtlarının kullandığı bir modu kaldırmadan önce sorar. İstersen Bannerlord'un kendisini de seferin bitene kadar aynı sürümde tutar; güncellemeyi istediğinde Steam ortada görünmeden kurar.
 - **Sefer günlüğü tutar.** Her seferin altını, askeri ve tımarı gün gün; paylaşmak için resmi de var.
 - **Çökmeleri açıklar.** Oyunun günlüğünü okur, sorumlu görünen modun adını verir. Günlük bir şey söylemiyorsa **Yardım → Bul**, oyunu giderek daha az modla başlatıp suçluyu bulur.
+- **Kendini günceller.** Uygulamanın yeni sürümü çıkınca ana sayfada yazar. **Güncelle**'ye bas, birkaç saniye sonra yenisi açılır. Uygulama yalnız kendisini imzalayan Apple geliştiricisinin imzaladığı sürümü kabul eder.
 - **Mac tarafını bilir.** Düşük Güç Modu oyunu yavaşlattığında ve F1–F9 emir vermek yerine parlaklığı değiştirdiğinde söyler.
 
 Ekran görüntüleri [İngilizce sayfada](README.md).

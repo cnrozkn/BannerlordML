@@ -43,6 +43,7 @@ Bannerlord has no Mac version, and Steam on a Mac will not install it. Bannerlor
 - **Protects your campaign.** Steam updates mods without asking. The app keeps the versions your last good session ran with, says what changed, and goes back to the earlier one with a click. It asks before you remove a mod your saves use. And it can hold Bannerlord itself at its version until your campaign is over; when you want the update, Steam installs it out of sight.
 - **Keeps a chronicle.** Gold, troops and fiefs of each campaign, day by day, with a picture of it to share.
 - **Explains crashes.** It reads the game's log and names the mod that looks responsible. If the log says nothing, **Help → Find it** starts the game with fewer and fewer mods until it knows which one stops it.
+- **Updates itself.** When a new version of the app is out, the start page says so. Press **Update**, and a few seconds later the new one is open. The app only accepts a version signed by the same Apple developer as itself.
 - **Knows the Mac side.** It tells you when Low Power Mode slows the game down and why F1 to F9 change the brightness instead of giving orders.
 
 | | |

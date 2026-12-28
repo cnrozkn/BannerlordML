@@ -216,6 +216,7 @@ func freeSpace(_ folder: URL) -> Int {
 
 struct SetupView: View {
     @Environment(Root.self) private var root
+    @Environment(AppModel.self) private var model
     let setup: SetupModel, paths: Paths
     @State private var badFolder = false
 
@@ -234,6 +235,8 @@ struct SetupView: View {
                     VStack(spacing: 0) { ForEach(SetupModel.Step.allCases, id: \.self) { StepRow(step: $0, setup: setup) } }
                         .background(Color.panel, in: RoundedRectangle(cornerRadius: 10)).overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color.line))
                     if let p = setup.problem { ProblemView(problem: p, setup: setup) }
+                    // Whatever stops a setup here may be fixed there.
+                    if let new = model.release, !setup.isRunning { ReleaseRow(release: new, last: true).background(Color.panel, in: RoundedRectangle(cornerRadius: 10)).overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color.line)) }
                 }.padding(.horizontal, 40).padding(.top, 24).frame(maxWidth: 900).frame(maxWidth: .infinity)
             }
             HStack(spacing: 14) {

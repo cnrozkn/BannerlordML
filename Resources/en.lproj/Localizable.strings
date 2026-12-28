@@ -5,6 +5,7 @@
 "The next time you open the app it goes on from here. Until then nothing keeps your Mac awake for the download." = "The next time you open the app it goes on from here. Until then nothing keeps your Mac awake for the download.";
 "Keep going" = "Keep going";
 "Quit" = "Quit";
+"Check for Updates…" = "Check for Updates…";
 "Install Mod…" = "Install Mod…";
 "Play" = "Play";
 "Copy Report" = "Copy Report";
@@ -60,6 +61,9 @@
 "Start the game once first" = "Start the game once first";
 "Bannerlord creates its settings file the first time it runs." = "Bannerlord creates its settings file the first time it runs.";
 "The game could not be removed" = "The game could not be removed";
+"BannerlordML is up to date" = "BannerlordML is up to date";
+"Version %@ is the newest one." = "Version %@ is the newest one.";
+"GitHub did not answer" = "GitHub did not answer";
 "The game closed before it reached the menu" = "The game closed before it reached the menu";
 "Try once without mods. If it happens again, copy the report and open an issue." = "Try once without mods. If it happens again, copy the report and open an issue.";
 "The game is already running" = "The game is already running";
@@ -241,9 +245,8 @@
 "%@. If something breaks, go back to the earlier version in Mods." = "%@. If something breaks, go back to the earlier version in Mods.";
 "Low Power Mode is on" = "Low Power Mode is on";
 "It slows the game down a lot. Turn it off while you play." = "It slows the game down a lot. Turn it off while you play.";
-"BannerlordML %@ is available" = "BannerlordML %@ is available";
-"Fixes after a game update come this way." = "Fixes after a game update come this way.";
-"Download" = "Download";
+"BannerlordML is now at version %@" = "BannerlordML is now at version %@";
+"What's new" = "What's new";
 "A newer game environment is available" = "A newer game environment is available";
 "Came with an update of this app." = "Came with an update of this app.";
 "Update" = "Update";
@@ -264,6 +267,14 @@
 "Your own graphics settings" = "Your own graphics settings";
 "%1$lld%% resolution, up to %2$lld FPS" = "%1$lld%% resolution, up to %2$lld FPS";
 "Change" = "Change";
+"BannerlordML %@ is available" = "BannerlordML %@ is available";
+"Download" = "Download";
+"The download did not finish. Check your connection and try again." = "The download did not finish. Check your connection and try again.";
+"The downloaded file is not the expected one, so it was not used. Try again." = "The downloaded file is not the expected one, so it was not used. Try again.";
+"It needs macOS %@ or later." = "It needs macOS %@ or later.";
+"The app could not replace itself. Download the new version and drag it to Applications." = "The app could not replace itself. Download the new version and drag it to Applications.";
+"Takes a few seconds. The app closes and opens again." = "Takes a few seconds. The app closes and opens again.";
+"Fixes after a game update come this way." = "Fixes after a game update come this way.";
 "Use" = "Use";
 "The map ran at %lld FPS" = "The map ran at %lld FPS";
 "Battles ran at %lld FPS" = "Battles ran at %lld FPS";
@@ -498,7 +509,6 @@
 "The game is on the disk %@, which is not connected. Connect it, then try again." = "The game is on the disk %@, which is not connected. Connect it, then try again.";
 "Steam is installing the game in %@, where this app cannot use it. Uninstall it there in Steam, then install it again in the folder Steam suggests." = "Steam is installing the game in %@, where this app cannot use it. Uninstall it there in Steam, then install it again in the folder Steam suggests.";
 "The download stopped. Check your connection and try again; it continues where it left off." = "The download stopped. Check your connection and try again; it continues where it left off.";
-"The downloaded file is not the expected one, so it was not used. Try again." = "The downloaded file is not the expected one, so it was not used. Try again.";
 "The files could not be unpacked. Make sure there is disk space, then try again." = "The files could not be unpacked. Make sure there is disk space, then try again.";
 "The old environment is still running. Quit the game and Steam, then try again." = "The old environment is still running. Quit the game and Steam, then try again.";
 "Another copy of this app is setting up the game. Wait for it to finish." = "Another copy of this app is setting up the game. Wait for it to finish.";

@@ -576,6 +576,57 @@ import Testing
         #expect(AppRelease.parse(answer("v1.10.0"), newerThan: "1.9.2")?.version == "1.10.0"); #expect(AppRelease.parse(answer("v1.9.2"), newerThan: "1.9.2") == nil); #expect(AppRelease.parse(answer("1.2"), newerThan: "1.2.0") == nil)
         #expect(AppRelease.parse(answer("v2.0", "https://example.com/x"), newerThan: "1.0") == nil); #expect(AppRelease.parse(answer("nightly"), newerThan: "1.0") == nil); #expect(AppRelease.parse(Data(#"{"message":"Not Found"}"#.utf8), newerThan: "1.0") == nil)
     }
+    @Test func theFileComesFromGitHubToo() {
+        func answer(_ file: String) -> AppRelease? { AppRelease.parse(Data(#"{"tag_name":"v2.0","html_url":"https://github.com/x/y/releases/tag/v2.0","assets":[{"name":"BannerlordML.dmg.sha256","browser_download_url":"https://github.com/x/y/sum","digest":"sha256:bb"},{"name":"BannerlordML.dmg","browser_download_url":"\#(file)","digest":"sha256:aa"}]}"#.utf8), newerThan: "1.0") }
+        #expect(answer("https://github.com/x/y/app.dmg")?.file?.absoluteString == "https://github.com/x/y/app.dmg"); #expect(answer("https://github.com/x/y/app.dmg")?.sha256 == "aa")
+        #expect(answer("https://example.com/app.dmg")?.version == "2.0"); #expect(answer("https://example.com/app.dmg")?.file == nil)       // still worth telling, but not worth fetching
+    }
+}
+
+/// With small apps that carry a signature without a signer, so the rule names their identifier instead of a developer.
+@Suite struct ReplacingTheApp {
+    let folder = FileManager.default.temporaryDirectory.appending(path: "bmtest-" + UUID().uuidString), fm = FileManager.default
+    var app: URL { folder.appending(path: "Applications/BannerlordML.app") }
+    var update: AppUpdate { AppUpdate(app: app, sameApp: #"identifier "test.app""#) }
+    func run(_ tool: String, _ arguments: String...) throws { let p = Process(); p.executableURL = URL(fileURLWithPath: tool); p.arguments = arguments; p.standardOutput = FileHandle.nullDevice; p.standardError = FileHandle.nullDevice; #expect(try Ending(starting: p).wait() == 0) }
+    func make(_ at: URL, _ version: String, identifier: String = "test.app", macOS: String = "15.0") throws {
+        try fm.createDirectory(at: at.appending(path: "Contents/MacOS"), withIntermediateDirectories: true); try fm.createDirectory(at: at.appending(path: "Contents/Resources"), withIntermediateDirectories: true)
+        try fm.copyItem(atPath: "/usr/bin/true", toPath: at.appending(path: "Contents/MacOS/BannerlordML").path); try version.write(to: at.appending(path: "Contents/Resources/engine.sh"), atomically: true, encoding: .utf8)
+        try PropertyListSerialization.data(fromPropertyList: ["CFBundleExecutable": "BannerlordML", "CFBundleIdentifier": identifier, "CFBundleShortVersionString": version, "LSMinimumSystemVersion": macOS], format: .xml, options: 0).write(to: at.appending(path: "Contents/Info.plist"))
+        try run("/usr/bin/codesign", "--force", "-s", "-", at.path)
+    }
+    /// A disk image as the releases have it. `after` changes the signed app.
+    func image(_ version: String, identifier: String = "test.app", macOS: String = "15.0", after: (URL) throws -> Void = { _ in }) throws -> URL {
+        let source = folder.appending(path: UUID().uuidString), new = source.appending(path: "BannerlordML.app"), image = source.appendingPathExtension("dmg")
+        try make(new, version, identifier: identifier, macOS: macOS); try after(new); try run("/usr/bin/hdiutil", "makehybrid", "-hfs", "-o", image.path, source.path); return image
+    }
+    func release(_ version: String, sha256: String? = nil) -> AppRelease { AppRelease(version: version, page: URL(string: "https://github.com")!, sha256: sha256) }
+    func here() -> String? { try? String(contentsOf: app.appending(path: "Contents/Resources/engine.sh"), encoding: .utf8) }
+
+    @Test func theNewOneTakesThePlaceOfTheOld() throws {
+        try make(app, "1.0"); defer { try? fm.removeItem(at: folder) }
+        let file = try image("1.1"), sum = SHA256.hash(data: try Data(contentsOf: file)).map { String(format: "%02x", $0) }.joined()
+        if #available(macOS 26, *) { var later = update; later.withoutHdiutil = true; let new = try later.unpack(file, release("1.1")); #expect(AppUpdate.isValid(new.app, later.sameApp)); later.drop(new) }
+        let new = try update.unpack(file, release("1.1", sha256: sum)); #expect(here() == "1.0")       // nothing happens before `put`
+        var old: String?; try update.put(new) { old = try? String(contentsOf: $0.appending(path: "Contents/Resources/engine.sh"), encoding: .utf8) }
+        #expect(here() == "1.1"); #expect(old == "1.0"); #expect(!fm.fileExists(atPath: new.folder.path)); #expect(AppUpdate.isValid(app, update.sameApp)); #expect(fm.fileExists(atPath: file.path))
+    }
+    @Test func nothingElseDoes() throws {
+        try make(app, "1.0"); defer { try? fm.removeItem(at: folder) }
+        func refuses(_ file: URL, _ r: AppRelease, _ why: AppUpdate.Failure) { #expect(throws: why) { try update.unpack(file, r) } }
+        refuses(try image("1.1", identifier: "somebody.else"), release("1.1"), .wrongFile)
+        refuses(try image("1.1") { try "changed".write(to: $0.appending(path: "Contents/Resources/engine.sh"), atomically: true, encoding: .utf8) }, release("1.1"), .wrongFile)
+        refuses(try image("0.9"), release("1.1"), .wrongFile)        // an old one of ours, with holes we have closed since
+        refuses(try image("1.1", macOS: "99.0"), release("1.1"), .needsMacOS("99.0"))
+        refuses(try image("1.1"), release("1.1", sha256: "00"), .wrongFile)
+        let text = folder.appending(path: "page.dmg"); try "<html>".write(to: text, atomically: true, encoding: .utf8); refuses(text, release("1.1"), .wrongFile)
+        #expect(here() == "1.0")
+    }
+    @Test func aCopyThatCannotSaysSo() throws {
+        try make(app, "1.0"); defer { try? fm.removeItem(at: folder) }
+        #expect(AppUpdate(app: app) == nil)          // no signer to compare with
+        #expect(AppUpdate(app: URL(fileURLWithPath: "/private/var/folders/x/AppTranslocation/y/d/BannerlordML.app")) == nil); #expect(AppUpdate(app: URL(fileURLWithPath: "/System/Applications/Chess.app")) == nil)
+    }
 }
 
 @Suite struct Removing {

@@ -43,6 +43,7 @@ struct BannerlordMLApp: App {
         }
         .defaultSize(width: 1080, height: 740).windowStyle(.hiddenTitleBar)
         .commands {
+            CommandGroup(after: .appInfo) { Button(L("Check for Updates…")) { Task { await root.model.checkForRelease() } }.disabled(!root.model.setup.isReady) }
             CommandGroup(replacing: .newItem) {
                 Button(L("Install Mod…")) { root.model.chooseArchive() }.keyboardShortcut("o").disabled(!root.model.setup.isReady)
                 Button(L("Play")) { root.model.launch(withMods: true) }.keyboardShortcut("r").disabled(root.model.phase != .idle || !root.model.setup.isReady)
@@ -58,6 +59,7 @@ struct BannerlordMLApp: App {
 
 enum Links {
     static let project = URL(string: "https://github.com/cnrozkn/BannerlordML")!
+    static func release(_ version: String) -> URL { project.appending(path: "releases/tag/v\(version)") }
     static let sponsors = URL(string: "https://github.com/sponsors/cnrozkn")!
     static let issues = URL(string: "https://github.com/cnrozkn/BannerlordML/issues/new/choose")!
     static let batterySettings = URL(string: "x-apple.systempreferences:com.apple.Battery-Settings.extension")!

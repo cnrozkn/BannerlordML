@@ -2,7 +2,7 @@
 # Builds dist/BannerlordML.app, signed for this Mac only. ARCH=x86_64 makes one that opens on GitHub's Intel Macs. It cannot run the game.
 set -eu
 cd "${0:A:h}/.."
-VERSION="${VERSION:-0.10.3}"
+VERSION="${VERSION:-0.11.0}"
 ARCH="${ARCH:-arm64}"
 swift build -c release --arch $ARCH
 app=dist/BannerlordML.app; rm -rf "$app"; mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"

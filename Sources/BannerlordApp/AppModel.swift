@@ -28,6 +28,17 @@ final class AppModel {
     var advice: Advice? { Advice.make(session, now: settings) }
     var lookForReleases = UserDefaults.standard.object(forKey: "lookForReleases") as? Bool ?? true { didSet { UserDefaults.standard.set(lookForReleases, forKey: "lookForReleases"); if !lookForReleases { release = nil } } }
     private(set) var release: AppRelease?
+    /// Putting that version in place of this one. Nil in `updater`: this copy cannot do it, so there is only the page on GitHub.
+    enum AppChange: Equatable { case none, working, failed(AppUpdate.Failure) }
+    private(set) var appChange = AppChange.none
+    @ObservationIgnored private lazy var updater = AppUpdate()
+    var canUpdateApp: Bool { release?.file != nil && updater != nil }
+    var mayUpdateApp: Bool { phase == .idle && !setup.isRunning && hunt == nil && !isRemoving }
+    /// The first run of a newer version.
+    static let isFresh: Bool = {
+        let before = UserDefaults.standard.string(forKey: "lastVersion"); UserDefaults.standard.set(version, forKey: "lastVersion")
+        return before.map { AppRelease.isNewer(version, than: $0) } ?? false
+    }()
     private(set) var cheats: Bool?
     private(set) var isLowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
     @ObservationIgnored private var bannerColors: [Int: UInt32] = [:]
@@ -629,9 +640,30 @@ final class AppModel {
     /// Asks once when the app opens, then once a day.
     func watchReleases() async {
         while !Task.isCancelled {
+            if lookForReleases, let answer = try? await AppRelease.look(Links.latestRelease, newerThan: Self.version) { release = answer }
+            if UserDefaults.standard.bool(forKey: "updateApp") { updateApp() }       // `-updateApp YES`, `-checkForUpdates YES`
+            if UserDefaults.standard.bool(forKey: "checkForUpdates") { await checkForRelease() }
             await lookForModUpdates()
-            if lookForReleases { release = await AppRelease.latest(Links.latestRelease, newerThan: Self.version) }
             try? await Task.sleep(for: .seconds(86_400))
+        }
+    }
+    /// From the menu, so it always has an answer.
+    func checkForRelease() async {
+        do {
+            release = try await AppRelease.look(Links.latestRelease, newerThan: Self.version); if appChange != .working { appChange = .none }
+            if release != nil { page = .home } else { notice = Notice(title: L("BannerlordML is up to date"), text: L("Version %@ is the newest one.", Self.version)) }
+        } catch { notice = Notice(title: L("GitHub did not answer"), text: L("Check your connection, then try again.")) }
+    }
+    /// Gets the new version, puts it here and opens it. A game or a setup that began in the meantime comes first.
+    func updateApp() {
+        guard let release, let updater, appChange != .working, mayUpdateApp else { return }
+        appChange = .working
+        Task {
+            do {
+                let new = try await updater.fetch(release)
+                guard mayUpdateApp else { updater.drop(new); appChange = .none; return }
+                try updater.put(new); updater.openAgain(); NSApp.terminate(nil)
+            } catch { appChange = .failed(error as? AppUpdate.Failure ?? .place) }
         }
     }
 

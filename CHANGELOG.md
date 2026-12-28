@@ -2,6 +2,15 @@
 
 This project follows [Semantic Versioning](https://semver.org). Dates are year-month-day.
 
+## 0.11.0 (2026-12-28)
+
+- The app updates itself. When a new version is out, press **Update** on the start page: it downloads the new version, checks it, takes its place and opens again. That takes a few seconds, and the earlier version goes to the Trash
+- It only accepts a complete, unchanged app with the same developer signature as its own, in the version GitHub announced
+- The setup page says when a new version is out too. What stops a setup may be fixed in it
+- **Check for Updates…** in the app's menu
+
+A copy you built yourself, or one that still runs from the disk image, shows the download page as before.
+
 ## 0.10.3 (2026-12-28)
 
 - A disk that is too full no longer looks like a download that is running. Steam only counts what is empty right now, while macOS also counts files it would clear later, so Steam could refuse although the app saw room enough. Setup now checks both before it begins

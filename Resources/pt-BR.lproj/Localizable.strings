@@ -551,3 +551,13 @@
 "On battery, 30 takes half the processor power of 60." = "Na bateria, 30 usa metade da potência do processador de 60.";
 "Sharper on Retina" = "Mais nítido em Retina";
 "Apple's MetalFX fills every pixel of your display. The graphics chip works a little more for it." = "O MetalFX da Apple preenche cada pixel da sua tela. O chip gráfico trabalha um pouco mais.";
+"Takes a few seconds. The app closes and opens again." = "Leva alguns segundos. O app fecha e abre de novo.";
+"The download did not finish. Check your connection and try again." = "O download não terminou. Verifique sua conexão e tente novamente.";
+"It needs macOS %@ or later." = "Precisa do macOS %@ ou posterior.";
+"The app could not replace itself. Download the new version and drag it to Applications." = "O app não conseguiu se substituir. Baixe a nova versão e arraste-a para Aplicativos.";
+"BannerlordML is now at version %@" = "O BannerlordML agora está na versão %@";
+"What's new" = "Novidades";
+"Check for Updates…" = "Buscar Atualizações…";
+"BannerlordML is up to date" = "O BannerlordML está atualizado";
+"Version %@ is the newest one." = "A versão %@ é a mais recente.";
+"GitHub did not answer" = "O GitHub não respondeu";

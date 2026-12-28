@@ -551,3 +551,13 @@
 "On battery, 30 takes half the processor power of 60." = "Pilde oynarken 30, 60'ın yarısı kadar işlemci gücü harcar.";
 "Sharper on Retina" = "Retina'da daha keskin";
 "Apple's MetalFX fills every pixel of your display. The graphics chip works a little more for it." = "Apple'ın MetalFX'i ekranının her pikselini doldurur. Ekran kartı bunun için biraz daha çalışır.";
+"Takes a few seconds. The app closes and opens again." = "Birkaç saniye sürer. Uygulama kapanıp yeniden açılır.";
+"The download did not finish. Check your connection and try again." = "İndirme tamamlanmadı. Bağlantını kontrol edip yeniden dene.";
+"It needs macOS %@ or later." = "macOS %@ ya da sonrası gerekiyor.";
+"The app could not replace itself. Download the new version and drag it to Applications." = "Uygulama kendini değiştiremedi. Yeni sürümü indirip Uygulamalar klasörüne sürükle.";
+"BannerlordML is now at version %@" = "BannerlordML artık %@ sürümünde";
+"What's new" = "Yenilikler";
+"Check for Updates…" = "Güncellemeleri Denetle…";
+"BannerlordML is up to date" = "BannerlordML güncel";
+"Version %@ is the newest one." = "En yeni sürüm %@.";
+"GitHub did not answer" = "GitHub yanıt vermedi";

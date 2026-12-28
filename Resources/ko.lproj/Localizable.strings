@@ -551,3 +551,13 @@
 "On battery, 30 takes half the processor power of 60." = "배터리 사용 시 30은 60의 절반 정도 프로세서 전력을 씁니다.";
 "Sharper on Retina" = "Retina에서 더 선명하게";
 "Apple's MetalFX fills every pixel of your display. The graphics chip works a little more for it." = "Apple의 MetalFX가 디스플레이의 모든 픽셀을 채웁니다. 그래픽 칩이 조금 더 일합니다.";
+"Takes a few seconds. The app closes and opens again." = "몇 초면 됩니다. 앱이 닫혔다가 다시 열립니다.";
+"The download did not finish. Check your connection and try again." = "다운로드가 끝나지 않았습니다. 연결을 확인하고 다시 시도하세요.";
+"It needs macOS %@ or later." = "macOS %@ 이상이 필요합니다.";
+"The app could not replace itself. Download the new version and drag it to Applications." = "앱이 스스로 교체하지 못했습니다. 새 버전을 다운로드해 응용 프로그램 폴더로 드래그하세요.";
+"BannerlordML is now at version %@" = "BannerlordML이 %@ 버전이 되었습니다";
+"What's new" = "새로운 기능";
+"Check for Updates…" = "업데이트 확인…";
+"BannerlordML is up to date" = "BannerlordML이 최신 상태입니다";
+"Version %@ is the newest one." = "%@ 버전이 최신입니다.";
+"GitHub did not answer" = "GitHub가 응답하지 않았습니다";

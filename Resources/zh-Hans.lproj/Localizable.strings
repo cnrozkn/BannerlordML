@@ -551,3 +551,13 @@
 "On battery, 30 takes half the processor power of 60." = "使用电池时，30 帧只需 60 帧一半的处理器功耗。";
 "Sharper on Retina" = "在 Retina 上更清晰";
 "Apple's MetalFX fills every pixel of your display. The graphics chip works a little more for it." = "Apple 的 MetalFX 会用上显示器的每个像素。图形芯片的负担会略有增加。";
+"Takes a few seconds. The app closes and opens again." = "只需几秒钟。应用会关闭并重新打开。";
+"The download did not finish. Check your connection and try again." = "下载未完成。请检查网络连接后重试。";
+"It needs macOS %@ or later." = "需要 macOS %@ 或更高版本。";
+"The app could not replace itself. Download the new version and drag it to Applications." = "应用无法自行替换。请下载新版本并将其拖到“应用程序”。";
+"BannerlordML is now at version %@" = "BannerlordML 现已更新到 %@ 版";
+"What's new" = "新功能";
+"Check for Updates…" = "检查更新…";
+"BannerlordML is up to date" = "BannerlordML 已是最新版本";
+"Version %@ is the newest one." = "%@ 是最新版本。";
+"GitHub did not answer" = "GitHub 没有响应";

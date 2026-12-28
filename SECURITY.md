@@ -4,7 +4,7 @@
 
 Please do not open a public issue for a security problem. Report it privately on GitHub instead: open the repository's **Security** tab and choose **Report a vulnerability**. Include the steps to reproduce it and the version or commit you tested.
 
-Of particular interest: anything that makes setup accept a changed download, a mod archive that writes outside its own folder, or a report that contains account data.
+Of particular interest: anything that makes setup accept a changed download or the app accept an update that is not ours, a mod archive that writes outside its own folder, or a report that contains account data.
 
 ## Supported versions
 

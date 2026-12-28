@@ -82,7 +82,8 @@ struct HomeView: View {
             let new = model.active.filter { model.updated[$0.id] != nil }
             if !new.isEmpty { Row(icon: "arrow.triangle.2.circlepath", tint: .brass, title: L("Mods updated by Steam: %lld", new.count), detail: L("%@. If something breaks, go back to the earlier version in Mods.", new.map(\.name).joined(separator: ", "))) { Button(L("Show")) { model.page = .mods } } }
             if model.isLowPower { Row(icon: "battery.25percent", tint: .caution, title: L("Low Power Mode is on"), detail: L("It slows the game down a lot. Turn it off while you play.")) { Button(L("Settings")) { NSWorkspace.shared.open(Links.batterySettings) } } }
-            if let new = model.release { Row(icon: "arrow.down.circle.fill", tint: .brass, title: L("BannerlordML %@ is available", new.version), detail: L("Fixes after a game update come this way.")) { Link(L("Download"), destination: new.page).foregroundStyle(Color.brass) } }
+            if let new = model.release { ReleaseRow(release: new) }
+            else if AppModel.isFresh { Row(icon: "sparkles", tint: .brass, title: L("BannerlordML is now at version %@", AppModel.version)) { Link(L("What's new"), destination: Links.release(AppModel.version)).foregroundStyle(Color.brass) } }
             if model.setup.isOutdated { Row(icon: "arrow.down.circle.fill", tint: .brass, title: L("A newer game environment is available"), detail: L("Came with an update of this app.")) { Button(L("Update")) { model.setup.repair() }.disabled(model.phase != .idle) } }
             if let a = model.advice, !a.isOptional, !model.isLowPower { AdviceRow(advice: a, last: false) }
             performanceRow
@@ -117,6 +118,31 @@ struct HomeView: View {
     @ViewBuilder private var performanceRow: some View {
         let best = GameSettings.recommended(.balanced, for: model.mac), tuned = model.settings.map { s in GameSettings.Preset.allCases.contains { GameSettings.recommended($0, for: model.mac) == s } } ?? false
         Row(icon: "gauge.with.dots.needle.67percent", tint: tuned ? .good : .muted, title: tuned ? L("Tuned for this Mac") : L("Your own graphics settings"), detail: model.settings.map { L("%1$lld%% resolution, up to %2$lld FPS", $0.resolutionScale, $0.frameCap) } ?? L("%1$lld%% resolution, up to %2$lld FPS", best.resolutionScale, best.frameCap), last: true) { Button(L("Change")) { model.page = .performance } }
+    }
+}
+
+/// A newer version of this app: a button where the app can put it in place itself, else the page to get it from.
+struct ReleaseRow: View {
+    @Environment(AppModel.self) private var model
+    let release: AppRelease
+    var last = false
+    var body: some View {
+        Row(icon: "arrow.down.circle.fill", tint: .brass, title: L("BannerlordML %@ is available", release.version), detail: detail, last: last) {
+            if model.appChange == .working { ProgressView().controlSize(.small) }
+            else if model.canUpdateApp, !isHopeless { Button(L("Update")) { model.updateApp() }.disabled(!model.mayUpdateApp) }
+            else { Link(L("Download"), destination: release.page).foregroundStyle(Color.brass) }
+        }
+    }
+    private var failure: AppUpdate.Failure? { if case let .failed(f) = model.appChange { f } else { nil } }
+    private var isHopeless: Bool { switch failure { case .place, .needsMacOS: true; default: false } }
+    private var detail: String {
+        switch failure {
+        case .download: L("The download did not finish. Check your connection and try again.")
+        case .wrongFile: L("The downloaded file is not the expected one, so it was not used. Try again.")
+        case let .needsMacOS(v): L("It needs macOS %@ or later.", v)
+        case .place: L("The app could not replace itself. Download the new version and drag it to Applications.")
+        case nil: model.canUpdateApp ? L("Takes a few seconds. The app closes and opens again.") : L("Fixes after a game update come this way.")
+        }
     }
 }
 
