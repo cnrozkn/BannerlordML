@@ -28,7 +28,7 @@
 "Some files were not installed" = "Bazı dosyalar kurulamadı";
 "Installed and turned on" = "Kuruldu ve açıldı";
 "Could not remove it" = "Kaldırılamadı";
-"The archive could not be opened; the download may be incomplete." = "Arşiv açılamadı; indirme yarım kalmış olabilir.";
+"The archive could not be opened. The download may be incomplete. If it is not, unpack it with another app and drop the folder on this window." = "Arşiv açılamadı. İndirme yarım kalmış olabilir. Yarım değilse başka bir uygulamayla aç, çıkan klasörü bu pencereye bırak.";
 "It contains no Bannerlord module." = "İçinde Bannerlord modülü yok.";
 "The archive tries to write outside its folder. Not installed." = "Arşiv kendi klasörünün dışına yazmaya çalışıyor. Kurulmadı.";
 "It replaces the game's own module (%@). Not installed." = "Oyunun kendi modülünün (%@) yerine geçiyor. Kurulmadı.";
@@ -158,6 +158,8 @@
 "Change…" = "Değiştir…";
 "About" = "Hakkında";
 "An independent fan project, not affiliated with TaleWorlds Entertainment or Valve. Mount & Blade and Bannerlord are trademarks of TaleWorlds Entertainment." = "Bağımsız bir hayran projesidir; TaleWorlds Entertainment ya da Valve ile bağlantısı yoktur. Mount & Blade ve Bannerlord, TaleWorlds Entertainment'ın ticari markalarıdır.";
+"Support the project" = "Projeye destek ol";
+"The app is free, and nothing in it is locked. If you like it, you can support it on GitHub Sponsors." = "Uygulama ücretsiz, kilitli hiçbir özelliği yok. Beğendiysen GitHub Sponsors üzerinden destek olabilirsin.";
 "Remove" = "Kaldır";
 "Remove the game" = "Oyunu kaldır";
 "Moves the game, Steam and everything else this app downloaded to the Trash. Your saves and profiles stay." = "Oyunu, Steam'i ve bu uygulamanın indirdiği diğer her şeyi Çöp Sepeti'ne taşır. Kayıtların ve profillerin kalır.";

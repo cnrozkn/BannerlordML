@@ -82,9 +82,10 @@ struct SettingsView: View {
                 Row(title: L("Downloads"), detail: (model.downloadsFolder.path as NSString).abbreviatingWithTildeInPath + "\n" + L("Where your browser saves files. Mods from Nexus are picked up here."), last: true) { Button(L("Change…")) { chooseDownloads() }.disabled(!model.awaited.isEmpty) }
             }
             Group2(title: L("About")) {
-                Row(title: "BannerlordML", detail: L("An independent fan project, not affiliated with TaleWorlds Entertainment or Valve. Mount & Blade and Bannerlord are trademarks of TaleWorlds Entertainment."), last: true) {
+                Row(title: "BannerlordML", detail: L("An independent fan project, not affiliated with TaleWorlds Entertainment or Valve. Mount & Blade and Bannerlord are trademarks of TaleWorlds Entertainment.")) {
                     Text(AppModel.version).foregroundStyle(Color.muted); Link("GitHub", destination: Links.project).foregroundStyle(Color.brass)
                 }
+                Row(title: L("Support the project"), detail: L("The app is free, and nothing in it is locked. If you like it, you can support it on GitHub Sponsors."), last: true) { Link("GitHub Sponsors", destination: Links.sponsors).foregroundStyle(Color.brass) }
             }
             Group2(title: L("Remove")) {
                 Row(title: L("Remove the game"), detail: L("Moves the game, Steam and everything else this app downloaded to the Trash. Your saves and profiles stay."), last: true) {

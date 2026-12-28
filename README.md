@@ -88,7 +88,7 @@ A MacBook Air has no fan, so it slows down once it is warm. In a session of an h
 - Multiplayer is untested. It uses BattlEye anti-cheat, so do not count on it.
 - One Steam account cannot be online twice. Quit Steam for Mac before you play.
 - More Trait Info v1.3.1.1 crashes the game at startup when the fast engine is off.
-- `.rar` archives are read with macOS's own tool, and we have not tested them.
+- A `.rar` archive with a password, one split into parts, and the old format's "solid" kind have to be unpacked with another app. Then drop the folder on the window.
 
 ## Languages
 

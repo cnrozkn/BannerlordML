@@ -85,7 +85,7 @@ MacBook Air'de fan yok, ısınınca yavaşlar. 11 modla ve 60 FPS sınırıyla b
 - Çok oyunculu mod denenmedi. BattlEye hile koruması kullanıyor, çalışacağına güvenme.
 - Bir Steam hesabı iki yerde birden çevrimiçi kalamaz. Oynamadan önce Mac için Steam'i kapat.
 - More Trait Info v1.3.1.1, hızlı motor kapalıyken oyunu açılışta çökertiyor.
-- `.rar` arşivleri macOS'un kendi aracıyla açılıyor, bunu denemedik.
+- Parolalı ya da parçalara bölünmüş `.rar` arşivleri ile eski biçimin "solid" türü uygulamada açılmıyor. Onları başka bir uygulamayla açıp çıkan klasörü pencereye bırak.
 
 ## Kaldırma
 

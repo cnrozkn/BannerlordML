@@ -28,7 +28,7 @@
 "Some files were not installed" = "Niektórych plików nie zainstalowano";
 "Installed and turned on" = "Zainstalowano i włączono";
 "Could not remove it" = "Nie udało się usunąć";
-"The archive could not be opened; the download may be incomplete." = "Nie udało się otworzyć archiwum; pobieranie mogło się nie dokończyć.";
+"The archive could not be opened. The download may be incomplete. If it is not, unpack it with another app and drop the folder on this window." = "Nie udało się otworzyć archiwum. Pobieranie mogło się nie dokończyć. Jeśli plik jest pełny, rozpakuj go inną aplikacją i upuść folder na to okno.";
 "It contains no Bannerlord module." = "Nie zawiera żadnego modułu Bannerlord.";
 "The archive tries to write outside its folder. Not installed." = "Archiwum próbuje zapisywać poza swoim folderem. Nie zainstalowano.";
 "It replaces the game's own module (%@). Not installed." = "Zastępuje moduł samej gry (%@). Nie zainstalowano.";
@@ -158,6 +158,8 @@
 "Change…" = "Zmień…";
 "About" = "Informacje";
 "An independent fan project, not affiliated with TaleWorlds Entertainment or Valve. Mount & Blade and Bannerlord are trademarks of TaleWorlds Entertainment." = "Niezależny projekt fanowski, niezwiązany z TaleWorlds Entertainment ani Valve. Mount & Blade i Bannerlord to znaki towarowe TaleWorlds Entertainment.";
+"Support the project" = "Wesprzyj projekt";
+"The app is free, and nothing in it is locked. If you like it, you can support it on GitHub Sponsors." = "Aplikacja jest darmowa i nic w niej nie jest zablokowane. Jeśli ci się podoba, możesz ją wesprzeć w GitHub Sponsors.";
 "Remove" = "Usuń";
 "Remove the game" = "Usuń grę";
 "Moves the game, Steam and everything else this app downloaded to the Trash. Your saves and profiles stay." = "Przenosi do Kosza grę, Steam i wszystko inne, co pobrała ta aplikacja. Zapisy i profile zostają.";

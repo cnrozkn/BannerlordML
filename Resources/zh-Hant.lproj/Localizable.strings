@@ -28,7 +28,7 @@
 "Some files were not installed" = "部分檔案未安裝";
 "Installed and turned on" = "已安裝並啟用";
 "Could not remove it" = "無法移除";
-"The archive could not be opened; the download may be incomplete." = "無法打開壓縮檔，下載可能不完整。";
+"The archive could not be opened. The download may be incomplete. If it is not, unpack it with another app and drop the folder on this window." = "無法打開壓縮檔。下載可能不完整。如果下載完整，請用其他 App 解壓縮，再將檔案夾拖到此視窗。";
 "It contains no Bannerlord module." = "其中沒有 Bannerlord 模組。";
 "The archive tries to write outside its folder. Not installed." = "此壓縮檔試圖寫入自身檔案夾以外的位置，因此未安裝。";
 "It replaces the game's own module (%@). Not installed." = "它會取代遊戲內建的模組（%@），因此未安裝。";
@@ -158,6 +158,8 @@
 "Change…" = "更改⋯";
 "About" = "關於";
 "An independent fan project, not affiliated with TaleWorlds Entertainment or Valve. Mount & Blade and Bannerlord are trademarks of TaleWorlds Entertainment." = "獨立的玩家自製專案，與 TaleWorlds Entertainment 及 Valve 無任何關係。Mount & Blade 和 Bannerlord 是 TaleWorlds Entertainment 的商標。";
+"Support the project" = "支持本專案";
+"The app is free, and nothing in it is locked. If you like it, you can support it on GitHub Sponsors." = "本 App 免費，沒有任何鎖定的功能。如果你喜歡它，可以在 GitHub Sponsors 上支持。";
 "Remove" = "移除";
 "Remove the game" = "移除遊戲";
 "Moves the game, Steam and everything else this app downloaded to the Trash. Your saves and profiles stay." = "將遊戲、Steam 和此 App 下載的其他內容全部移到垃圾桶。存檔和設定檔會保留。";

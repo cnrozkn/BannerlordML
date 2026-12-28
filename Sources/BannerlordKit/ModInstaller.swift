@@ -26,6 +26,8 @@ public struct ModInstaller: Sendable {
         if fm.fileExists(atPath: archive.path, isDirectory: &isFolder), isFolder.boolValue {
             try fm.copyItem(at: archive, to: temp.appending(path: archive.lastPathComponent))
         } else {
+            // The later parts of a split archive open without an error, and only what happens to be in them would be installed.
+            guard !archive.lastPathComponent.contains(#/\.part\d+\.rar$/#.ignoresCase()) else { throw Failure.unreadableArchive }
             let names = try run("/usr/bin/bsdtar", ["-tf", archive.path])
             guard !names.split(whereSeparator: \.isNewline).contains(where: { $0.hasPrefix("/") || $0.split(whereSeparator: { "/\\".contains($0) }).contains("..") })
             else { throw Failure.unsafeArchive }

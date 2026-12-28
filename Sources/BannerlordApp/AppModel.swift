@@ -433,7 +433,7 @@ final class AppModel {
 
     private func explain(_ error: Error) -> String {
         switch error as? ModInstaller.Failure {
-        case .unreadableArchive: L("The archive could not be opened; the download may be incomplete.")
+        case .unreadableArchive: L("The archive could not be opened. The download may be incomplete. If it is not, unpack it with another app and drop the folder on this window.")
         case .noModule: L("It contains no Bannerlord module.")
         case .unsafeArchive: L("The archive tries to write outside its folder. Not installed.")
         case let .officialModule(id): L("It replaces the game's own module (%@). Not installed.", id)

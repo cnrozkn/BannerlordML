@@ -2,6 +2,12 @@
 
 This project follows [Semantic Versioning](https://semver.org). Dates are year-month-day.
 
+## 0.10.2 (not released yet)
+
+- Mods in `.rar` archives: tried with archives of the old and the new format, and they install. If one cannot be opened, the app now says what to do: unpack it with another app and drop the folder on the window
+- A single part of a split `.rar` is refused. It could have installed a mod with most of its files missing
+- **Settings → About** has a link to support the project. The app stays free, and nothing in it is locked
+
 ## 0.10.1 (2026-12-28)
 
 - Setup no longer gets stuck at **Opening Steam**. Steam updates itself before you can sign in, and sometimes it did not come back from that: in three of eight first starts on GitHub's Apple silicon Macs. The cause we found is a crash in Wine, and [a fourth patch of ours](wine/README.md) prevents it. It could end any Windows program, not just Steam

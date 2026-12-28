@@ -58,6 +58,7 @@ struct BannerlordMLApp: App {
 
 enum Links {
     static let project = URL(string: "https://github.com/cnrozkn/BannerlordML")!
+    static let sponsors = URL(string: "https://github.com/sponsors/cnrozkn")!
     static let issues = URL(string: "https://github.com/cnrozkn/BannerlordML/issues/new/choose")!
     static let batterySettings = URL(string: "x-apple.systempreferences:com.apple.Battery-Settings.extension")!
     static let keyboardSettings = URL(string: "x-apple.systempreferences:com.apple.Keyboard-Settings.extension")!
