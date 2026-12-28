@@ -108,6 +108,6 @@ Kodun düzeni, karşılaştığımız Wine sorunları ve çözümleri [İngilizc
 
 ## Lisans
 
-[Apache License 2.0](LICENSE). Uygulama ücretsizdir: ücretli sürümü, reklamı, kilitli özelliği yok.
+[Apache License 2.0](LICENSE). Uygulama ücretsizdir: ücretli sürümü, reklamı, kilitli özelliği yok. Destek olmak istersen [GitHub Sponsors](https://github.com/sponsors/cnrozkn) sayfası var.
 
 BannerlordML bağımsız bir hayran projesidir; TaleWorlds Entertainment ya da Valve ile bağlantısı yoktur, onlar tarafından onaylanmamıştır. Mount & Blade ve Bannerlord, TaleWorlds Entertainment'ın ticari markalarıdır. Oyunun kendi kopyan olmalı.

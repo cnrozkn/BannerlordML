@@ -144,6 +144,6 @@ swift test
 
 ## License
 
-[Apache License 2.0](LICENSE). The app is free: no paid version, no ads, nothing locked.
+[Apache License 2.0](LICENSE). The app is free: no paid version, no ads, nothing locked. If you would like to support it, you can do that on [GitHub Sponsors](https://github.com/sponsors/cnrozkn).
 
 BannerlordML is an independent fan project. It is not affiliated with or endorsed by TaleWorlds Entertainment or Valve. Mount & Blade and Bannerlord are trademarks of TaleWorlds Entertainment. You need your own copy of the game.
