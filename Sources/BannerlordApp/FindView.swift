@@ -23,7 +23,7 @@ struct FindView: View {
                         SearchField(text: $model.findText, prompt: model.findSite == .workshop ? L("Search the Steam Workshop") : L("Search Nexus Mods"))
                         if model.findSite == .workshop { Choice(label: L("Order"), values: Workshop.Order.allCases, text: name, value: $workshopOrder) } else { Choice(label: L("Order"), values: Nexus.Order.allCases, text: name, value: $nexusOrder) }
                     }
-                    Text(model.findSite == .workshop ? L("Add a mod and Steam downloads it in the background. It turns on by itself once it is there.") : L("Choose a mod and press download on its Nexus page. As soon as the file is in your Downloads folder, the app installs it.")).foregroundStyle(Color.muted).fixedSize(horizontal: false, vertical: true)
+                    Text(model.findSite == .workshop ? L("Add a mod and Steam downloads it in the background. It turns on by itself once it is there.") : model.desk.owner != nil && model.desk.opensLinks ? L("Choose a mod and press “Mod manager download” on its Nexus page. The app then downloads and installs it.") : L("Choose a mod and press download on its Nexus page. As soon as the file is in your Downloads folder, the app installs it.")).foregroundStyle(Color.muted).fixedSize(horizontal: false, vertical: true)
                 }.padding(.bottom, 18)
                 switch model.findSite {
                 case .workshop:

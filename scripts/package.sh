@@ -4,9 +4,10 @@
 # It must be the Account Holder of a paid team. For a team of your own: TEAM=ABCDE12345 scripts/package.sh
 set -eu
 cd "${0:A:h}/.."
-[ "${NEXUS_TEST:-0}" = 0 ] || { echo "Not with NEXUS_TEST: see docs/nexus.md" >&2; exit 1; }
+[ -z "${NEXUS_SERVER:-}" ] || { echo "Not with NEXUS_SERVER: that one is for this Mac" >&2; exit 1; }
 TEAM="${TEAM:-77N364HGJ9}"
-app=dist/BannerlordML.app; dmg=dist/BannerlordML.dmg; stage=$(mktemp -d); trap 'rm -rf "$stage"' EXIT
+app=dist/BannerlordML.app; name=BannerlordML; [ "${NEXUS_TEST:-0}" = 1 ] && name=BannerlordML-nexus-test; dmg=dist/$name.dmg      # the second is for Nexus, never for a release: docs/nexus.md
+stage=$(mktemp -d); trap 'rm -rf "$stage"' EXIT
 archive="$stage/BannerlordML.xcarchive"; log="$stage/xcode.log"
 plist() { print -r -- '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict>'"$1"'</dict></plist>'; }
 of_app() { plutil -extract "$1" raw -o - "$app/Contents/Info.plist"; }
@@ -37,4 +38,4 @@ xcrun stapler validate -q "$app"; spctl --assess --type execute -v "$app"
 # The disk image has no signature of its own: macOS checks the app in it.
 mkdir "$stage/disk"; ditto "$app" "$stage/disk/BannerlordML.app"; ln -s /Applications "$stage/disk/Applications"
 hdiutil create -volname BannerlordML -srcfolder "$stage/disk" -format UDZO -ov "$dmg" >/dev/null 2>&1
-(cd dist && shasum -a 256 BannerlordML.dmg | tee BannerlordML.dmg.sha256)
+(cd dist && shasum -a 256 $name.dmg | tee $name.dmg.sha256)

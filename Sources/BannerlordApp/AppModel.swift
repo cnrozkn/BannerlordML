@@ -6,7 +6,7 @@ import BannerlordKit
 final class AppModel {
     enum Phase: Equatable { case idle, starting(Engine.Step?), running }
     enum Page: String, Hashable, CaseIterable { case home, mods, find, saves, performance, help, settings }
-    enum Fix { case steam, quitSteamForMac, downloads, update, report, standard }
+    enum Fix { case steam, quitSteamForMac, downloads, update, report, standard, nexus }
     struct Notice: Identifiable { let id = UUID(); var title: String; var text = ""; var fix: Fix? }
 
     let paths = Paths.standard
@@ -49,7 +49,7 @@ final class AppModel {
     var watchNexus = UserDefaults.standard.object(forKey: "watchNexus") as? Bool ?? true { didSet { UserDefaults.standard.set(watchNexus, forKey: "watchNexus"); if !watchNexus { modUpdates = [:] } else { Task { await lookForModUpdates() } } } }
     /// Where the browser saves files.
     var downloadsFolder = UserDefaults.standard.string(forKey: "downloadsFolder").map { URL(fileURLWithPath: $0) } ?? FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0] { didSet { UserDefaults.standard.set(downloadsFolder.path, forKey: "downloadsFolder") } }
-    let nexus = Nexus(appVersion: AppModel.version), workshop = Workshop(appVersion: AppModel.version)
+    let nexus = Nexus(appVersion: AppModel.version), workshop = Workshop(appVersion: AppModel.version), desk = NexusDesk()
     /// What the Find page shows. Other pages send people there with a search of their own.
     var findSite = UserDefaults.standard.string(forKey: "startSite").flatMap(ModSite.init) ?? .workshop
     var findText = UserDefaults.standard.string(forKey: "startSearch") ?? ""
@@ -413,11 +413,11 @@ final class AppModel {
         if panel.runModal() == .OK { install(panel.urls) }
     }
 
-    func install(_ dropped: [URL]) {
+    @discardableResult func install(_ dropped: [URL]) -> Task<Void, Never>? {
         let lists = dropped.filter { $0.pathExtension.lowercased() == SharedList.fileExtension }, files = dropped.filter { !lists.contains($0) }
-        lists.forEach(openList); guard !files.isEmpty else { return }
-        guard phase == .idle, installing == nil else { notice = Notice(title: L("Quit the game first"), text: L("Mods cannot be installed while the game runs.")); return }
-        Task {
+        lists.forEach(openList); guard !files.isEmpty else { return nil }
+        guard phase == .idle, installing == nil else { notice = Notice(title: L("Quit the game first"), text: L("Mods cannot be installed while the game runs.")); return nil }
+        return Task {
             var done: [String] = [], failed: [String] = []
             for file in files {
                 installing = file.lastPathComponent

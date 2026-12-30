@@ -11,7 +11,8 @@ cp -R Resources/*.sh Resources/Workshop.cs Resources/Runtime.cs Resources/*.lpro
 scripts/make-runtime.sh "$app/Contents/Resources/BannerlordML.exe"
 languages=(Resources/*.lproj(:t:r))
 # Test builds also take "Mod manager download" links from Nexus. Release builds must not until Nexus has registered the app: docs/nexus.md
-nexus=""; [ "${NEXUS_TEST:-0}" = 1 ] && nexus='<key>NexusTest</key><true/><key>CFBundleURLTypes</key><array><dict><key>CFBundleURLName</key><string>Nexus Mods download</string><key>CFBundleTypeRole</key><string>Viewer</string><key>CFBundleURLSchemes</key><array><string>nxm</string></array></dict></array>'
+# NEXUS_SERVER=http://127.0.0.1:8000 makes one that talks to Tests/StandIns/nexus.py instead of Nexus.
+nexus=""; [ "${NEXUS_TEST:-0}" = 1 ] && nexus='<key>NexusTest</key><true/>'"${NEXUS_SERVER:+<key>NexusServer</key><string>$NEXUS_SERVER</string>}"'<key>CFBundleURLTypes</key><array><dict><key>CFBundleURLName</key><string>Nexus Mods download</string><key>CFBundleTypeRole</key><string>Viewer</string><key>CFBundleURLSchemes</key><array><string>nxm</string></array></dict></array>'
 cat > "$app/Contents/Info.plist" <<P
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

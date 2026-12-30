@@ -14,7 +14,7 @@ struct ModsView: View {
         HStack(spacing: 0) {
             VStack(spacing: 0) {
                 header
-                TranslationCard()
+                TranslationCard(); NexusFetching()
                 if model.library.mods.allSatisfy(\.isLibrary) { empty }
                 else {
                     List(selection: $selection) {

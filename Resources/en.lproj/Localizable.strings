@@ -103,6 +103,7 @@
 "Search Nexus Mods" = "Search Nexus Mods";
 "Order" = "Order";
 "Add a mod and Steam downloads it in the background. It turns on by itself once it is there." = "Add a mod and Steam downloads it in the background. It turns on by itself once it is there.";
+"Choose a mod and press “Mod manager download” on its Nexus page. The app then downloads and installs it." = "Choose a mod and press “Mod manager download” on its Nexus page. The app then downloads and installs it.";
 "Choose a mod and press download on its Nexus page. As soon as the file is in your Downloads folder, the app installs it." = "Choose a mod and press download on its Nexus page. As soon as the file is in your Downloads folder, the app installs it.";
 "The Steam Workshop did not answer" = "The Steam Workshop did not answer";
 "Open the Workshop in Steam" = "Open the Workshop in Steam";
@@ -323,6 +324,7 @@
 "Remove %@?" = "Remove %@?";
 "Saves made with this mod: %1$lld, the newest from %2$@. They may not open without it." = "Saves made with this mod: %1$lld, the newest from %2$@. They may not open without it.";
 "Show downloads in Steam" = "Show downloads in Steam";
+"Sign in" = "Sign in";
 "Quit Steam and play" = "Quit Steam and play";
 "Play anyway" = "Play anyway";
 "OK" = "OK";
@@ -393,6 +395,22 @@
 "The ordering rules of your mods contradict each other." = "The ordering rules of your mods contradict each other.";
 "Built for game version %@. It may work, without any guarantee." = "Built for game version %@. It may work, without any guarantee.";
 "This version crashes the game at startup on the standard engine. The fast engine runs it." = "This version crashes the game at startup on the standard engine. The fast engine runs it.";
+
+/* NexusDesk */
+"The sign-in did not work" = "The sign-in did not work";
+"Sign in to Nexus Mods to get this mod" = "Sign in to Nexus Mods to get this mod";
+"It then downloads and installs by itself." = "It then downloads and installs by itself.";
+"Nexus Mods did not hand out the file" = "Nexus Mods did not hand out the file";
+"The link has expired. Press the button on the mod's page again." = "The link has expired. Press the button on the mod's page again.";
+"Your browser is signed in to another Nexus account than this app. Use the same one in both." = "Your browser is signed in to another Nexus account than this app. Use the same one in both.";
+"You downloaded a lot in a short time, and Nexus asks you to wait. Try again in an hour." = "You downloaded a lot in a short time, and Nexus asks you to wait. Try again in an hour.";
+"Nexus account" = "Nexus account";
+"Signed in as %@." = "Signed in as %@.";
+"Once you are signed in, “Mod manager download” on a mod's Nexus page installs it right here. You sign in on their site, in your browser." = "Once you are signed in, “Mod manager download” on a mod's Nexus page installs it right here. You sign in on their site, in your browser.";
+"Sign out" = "Sign out";
+"Open Nexus links with this app" = "Open Nexus links with this app";
+"“Mod manager download” then comes here. Links for other games still go to %@." = "“Mod manager download” then comes here. Links for other games still go to %@.";
+"Downloading %@" = "Downloading %@";
 
 /* PerformanceView */
 "%1$@, graphics cores: %2$lld, memory: %3$lld GB, display: %4$@" = "%1$@, graphics cores: %2$lld, memory: %3$lld GB, display: %4$@";

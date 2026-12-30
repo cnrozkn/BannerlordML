@@ -26,6 +26,9 @@ public struct Nexus: Sendable {
     public static func page(_ mod: Int) -> URL { URL(string: "https://www.nexusmods.com/\(game)/mods/\(mod)")! }
     public static func filesPage(_ mod: Int) -> URL { URL(string: "https://www.nexusmods.com/\(game)/mods/\(mod)?tab=files")! }
 
+    /// Nexus asks every application to say what it is.
+    static func headers(_ appVersion: String) -> [String: String] { ["Application-Name": "BannerlordML", "Application-Version": appVersion, "User-Agent": "BannerlordML/\(appVersion)"] }
+
     // MARK: Questions
 
     public func search(_ text: String, order: Order, offset: Int = 0, count: Int = 20) async throws -> (total: Int, mods: [Mod]) {
@@ -59,8 +62,7 @@ public struct Nexus: Sendable {
     private struct Envelope<D: Decodable>: Decodable { var data: D? }
     private func ask<T: Decodable>(_ query: String, _ variables: [String: Any] = [:]) async throws -> T {
         var r = URLRequest(url: address, timeoutInterval: 20); r.httpMethod = "POST"; r.httpBody = try JSONSerialization.data(withJSONObject: ["query": query, "variables": variables])
-        // Nexus asks every application to say what it is
-        for (k, v) in ["Content-Type": "application/json", "Application-Name": "BannerlordML", "Application-Version": appVersion, "User-Agent": "BannerlordML/\(appVersion)"] { r.setValue(v, forHTTPHeaderField: k) }
+        for (k, v) in Self.headers(appVersion).merging(["Content-Type": "application/json"], uniquingKeysWith: { $1 }) { r.setValue(v, forHTTPHeaderField: k) }
         let (data, response) = try await URLSession(configuration: .ephemeral).data(for: r)
         let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601
         guard (response as? HTTPURLResponse)?.statusCode == 200, let answer = try decoder.decode(Envelope<T>.self, from: data).data else { throw Failure() }

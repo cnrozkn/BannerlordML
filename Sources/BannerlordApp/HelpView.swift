@@ -74,7 +74,7 @@ struct SettingsView: View {
                 Row(title: L("Look for new versions"), detail: L("When the app opens, it asks GitHub for the number of the newest version. Nothing else.")) { Toggle(L("Look for new versions"), isOn: $model.lookForReleases).labelsHidden().toggleStyle(.switch) }
                 Row(title: L("Look for mod updates on Nexus"), detail: L("For mods installed by hand. Nexus Mods gets their numbers and the fingerprint of the files you install, not who you are."), last: true) { Toggle(L("Look for mod updates on Nexus"), isOn: $model.watchNexus).labelsHidden().toggleStyle(.switch) }
             }
-            if NexusTest.isOn { NexusTestSettings() }
+            if NexusDesk.isOn { NexusSettings() }
             Group2(title: L("Folders")) {
                 Row(title: L("Game and mods"), detail: (model.paths.home.path as NSString).abbreviatingWithTildeInPath) { show(model.paths.home) }
                 Row(title: L("Mods installed by hand")) { show(model.paths.modules) }

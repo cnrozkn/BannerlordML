@@ -31,11 +31,11 @@ struct BannerlordMLApp: App {
     var body: some Scene {
         Window("BannerlordML", id: "main") {
             let model = root.model
-            Group { if model.setup.isReady || NexusTest.isOn { MainView() } else { SetupView(setup: model.setup, paths: model.paths) } }
+            Group { if model.setup.isReady || NexusDesk.isOn { MainView() } else { SetupView(setup: model.setup, paths: model.paths) } }
                 .id(ObjectIdentifier(model)).environment(model).environment(root)
                 .tint(.brass).foregroundStyle(Color.cream).menuStyle(.button).buttonStyle(.bordered).preferredColorScheme(.dark)
                 .frame(minWidth: 900, minHeight: 600)
-                .onOpenURL { url in if url.isFileURL { root.model.install([url]) } else if NexusTest.isOn { NexusTest.open(url, root.model) } }
+                .onOpenURL { url in if url.isFileURL { root.model.install([url]) } else if NexusDesk.isOn { root.model.desk.open(url, root.model) } }
                 .onAppear { delegate.setup = { [root] in root.model.setup }; delegate.leaving = { [root] in root.model.closeOurSteam() } }
                 .task(id: ObjectIdentifier(model)) { await model.watch() }
                 .task(id: ObjectIdentifier(model)) { await model.watchReleases() }

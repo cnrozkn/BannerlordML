@@ -1,3 +1,4 @@
+import AuthenticationServices
 import SwiftUI
 import Translation
 import BannerlordKit
@@ -5,6 +6,7 @@ import BannerlordKit
 struct MainView: View {
     @Environment(AppModel.self) private var model
     @State private var editor: ProfileEditor.Target?
+    @Environment(\.webAuthenticationSession) private var browser
     @State private var dropping = false
 
     var body: some View {
@@ -43,6 +45,7 @@ struct MainView: View {
             case .downloads: Button(L("Show downloads in Steam")) { model.openDownloads() }
             case .report: Button(L("Copy report")) { model.copyReport() }
             case .standard: Button(L("Try the standard engine")) { model.tryStandard() }; Button(L("Copy report")) { model.copyReport() }
+            case .nexus: Button(L("Sign in")) { model.desk.signIn(browser, model) }
             case .quitSteamForMac: Button(L("Quit Steam and play")) { SteamForMac.quit(); model.launchAnyway() }; Button(L("Play anyway")) { model.launchAnyway() }
             case nil: EmptyView()
             }

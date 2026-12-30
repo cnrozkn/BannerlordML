@@ -502,30 +502,57 @@ import Testing
         #expect(NexusDownload(URL(string: "nxm://SkyrimSpecialEdition/mods/1/files/2")!)?.isOurs == false)
         for bad in ["https://mountandblade2bannerlord/mods/1/files/2", "nxm://mountandblade2bannerlord/collections/x/revisions/1", "nxm://mountandblade2bannerlord/mods/../files/2"] { #expect(NexusDownload(URL(string: bad)!) == nil, "\(bad)") }
     }
-    /// From the link to a mod in the list, on a Mac without the game, with a stand-in for Nexus that hands the file out only for the right key.
+    /// Signing in, starting again, and being thrown out: with a stand-in that is as strict as Nexus.
+    @Test(.timeLimit(.minutes(1))) func account() async throws {
+        let nexus = try NexusStandIn(handingOut: URL(filePath: "/dev/null")), drawer = Drawer(), me = NexusAccount(appVersion: "1.2.3", address: nexus.oauth, store: drawer.store)
+        #expect(await me.owner == nil); await #expect(throws: NexusAccount.Failure.signedOut) { _ = try await me.token() }
+        let visit = NexusSignIn(address: nexus.oauth), owner = try await me.signIn(visit, answer: try await nexus.browser(visit)); #expect(owner == .init(name: "TestAccount", isPremium: false, id: 12345))
+        let first = try await me.token(); #expect(try await me.token() == first)
+        let later = NexusAccount(appVersion: "1.2.3", address: nexus.oauth, store: drawer.store); #expect(await later.owner == owner); #expect(try await later.token() == first)      // after a restart
+
+        // Several at once share one renewal: a refresh token works only once.
+        let all = try await withThrowingTaskGroup(of: String.self) { g in for _ in 0..<8 { g.addTask { try await later.token(insteadOf: first) } }; return try await g.reduce(into: Set()) { $0.insert($1) } }
+        #expect(all.count == 1 && !all.contains(first)); #expect(try await nexus.test()["renewals"] == 1); #expect(try await later.token(insteadOf: first) == all.first)       // somebody else had already seen to it
+
+        // A busy server signs nobody out. Nexus saying no does.
+        for busy in ["503", "429", "403"] { try await nexus.test("status=" + busy); await #expect(throws: NexusAccount.Failure.noAnswer) { _ = try await later.token(insteadOf: all.first) }; #expect(await later.owner == owner) }
+        try await nexus.test("status=&forget=all"); await #expect(throws: NexusAccount.Failure.signedOut) { _ = try await later.token(insteadOf: all.first) }
+        #expect(await later.owner == nil && drawer.data == nil)
+
+        // An hour later the token has run out, and the next one comes by itself.
+        try await nexus.test("life=0"); let again = NexusSignIn(address: nexus.oauth); _ = try await later.signIn(again, answer: try await nexus.browser(again))
+        let short = try await later.token(); #expect(try await later.token() != short)
+        await later.signOut(); #expect(await later.owner == nil && drawer.data == nil); #expect(try await nexus.test()["revoked"] == 1)
+    }
+    @Test(.timeLimit(.minutes(1))) func onlyTheAnswerToThisVisit() async throws {
+        let nexus = try NexusStandIn(handingOut: URL(filePath: "/dev/null")), drawer = Drawer(), me = NexusAccount(appVersion: "1.2.3", address: nexus.oauth, store: drawer.store), visit = NexusSignIn(address: nexus.oauth), other = NexusSignIn(address: nexus.oauth)
+        #expect(visit.verifier.count == 43 && visit.verifier != other.verifier && visit.state != other.state); #expect(!visit.page.absoluteString.contains(visit.verifier))
+        let answer = try await nexus.browser(visit)
+        let nameless = URL(string: answer.absoluteString.replacingOccurrences(of: visit.state, with: "x"))!; await #expect(throws: NexusAccount.Failure.noAnswer) { _ = try await me.signIn(visit, answer: nameless) }                   // the right code, but not the answer we asked for
+        await #expect(throws: NexusAccount.Failure.noAnswer) { _ = try await me.signIn(other, answer: answer) }                         // somebody else's answer
+        let stolen = URL(string: answer.absoluteString.replacingOccurrences(of: visit.state, with: other.state))!; await #expect(throws: NexusAccount.Failure.noAnswer) { _ = try await me.signIn(other, answer: stolen) }      // and with the right name on it
+        for bad in ["bannerlordml://nexus/callback", "bannerlordml://nexus/callback?state=\(visit.state)", "bannerlordml://nexus/callback?code=x&state="] { await #expect(throws: NexusAccount.Failure.noAnswer) { _ = try await me.signIn(visit, answer: URL(string: bad)!) } }
+        try await nexus.test("answer=no"); let no = NexusSignIn(address: nexus.oauth), said = try await nexus.browser(no); await #expect(throws: NexusAccount.Failure.refused) { _ = try await me.signIn(no, answer: said) }
+        #expect(await me.owner == nil && drawer.data == nil); #expect(try await nexus.test()["sign-ins"] == 0)
+    }
+    /// From the link to a mod in the list, on a Mac without the game.
     @Test(.timeLimit(.minutes(1))) func fromTheLinkToTheList() async throws {
         let s = Sandbox(), fm = FileManager.default, stage = s.root.appending(path: "stage"), archive = s.root.appending(path: "Better Loot-9953-1-0-1.zip")
         s.module("BetterLoot", in: stage, name: "Better Loot"); try fm.removeItem(at: s.paths.modules)
         let pack = Process(); pack.executableURL = URL(filePath: "/usr/bin/ditto"); pack.arguments = ["-c", "-k", "--keepParent", stage.appending(path: "BetterLoot").path, archive.path]; try pack.run(); pack.waitUntilExit()
-        let nexus = Process(), out = Pipe(); nexus.executableURL = URL(filePath: "/usr/bin/python3"); nexus.standardOutput = out; nexus.standardError = FileHandle.nullDevice
-        nexus.arguments = ["-c", """
-        import http.server, json, sys, urllib.parse as u
-        class H(http.server.BaseHTTPRequestHandler):
-            def do_GET(self):
-                p = u.urlparse(self.path); q = u.parse_qs(p.query); h = self.headers; body = None
-                if p.path == "/v1/games/mountandblade2bannerlord/mods/9953/files/55163/download_link.json" and h["apikey"] == "mine" and h["Application-Name"] == "BannerlordML" and h["Application-Version"] == "1.2.3" and q == {"key": ["aB-_9"], "expires": ["1770099999"]}:
-                    body = json.dumps([{"name": "Nexus CDN", "short_name": "Nexus CDN", "URI": "http://127.0.0.1:%d/files/Better Loot-9953-1-0-1.zip?md5=x&expires=1" % self.server.server_port}]).encode()
-                elif u.unquote(p.path) == "/files/Better Loot-9953-1-0-1.zip": body = open(sys.argv[1], "rb").read()
-                self.send_response(200 if body else 403); self.send_header("Content-Length", str(len(body or b""))); self.end_headers(); self.wfile.write(body or b"")
-        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H); print(server.server_port, flush=True); server.serve_forever()
-        """, archive.path]
-        try nexus.run(); defer { nexus.terminate() }
-        let port = try #require(Int(String(decoding: out.fileHandleForReading.availableData, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines))), address = URL(string: "http://127.0.0.1:\(port)/v1")!
-        let link = try #require(NexusDownload(URL(string: "nxm://mountandblade2bannerlord/mods/9953/files/55163?key=aB-_9&expires=1770099999&user_id=5")!)), folder = s.paths.home.appending(path: "cache/nexus")
-        await #expect(throws: (any Error).self) { _ = try await link.fetch(into: folder, apiKey: "wrong", appVersion: "1.2.3", address: address) }
-        let file = try await link.fetch(into: folder, apiKey: "mine", appVersion: "1.2.3", address: address); #expect(file.lastPathComponent == "Better Loot-9953-1-0-1.zip")
+        let nexus = try NexusStandIn(handingOut: archive), me = NexusAccount(appVersion: "1.2.3", address: nexus.oauth, store: Drawer().store), folder = s.paths.home.appending(path: "cache/nexus")
+        func fetch(_ query: String) async throws -> URL {
+            try await #require(NexusDownload(URL(string: "nxm://mountandblade2bannerlord/mods/9953/files/55163" + query)!)).fetch(into: folder, account: me, appVersion: "1.2.3", address: nexus.root.appending(path: "v1"))
+        }
+        let good = "?key=aB-_9&expires=1770099999&user_id=12345"
+        await #expect(throws: NexusAccount.Failure.signedOut) { _ = try await fetch(good) }
+        let visit = NexusSignIn(address: nexus.oauth); _ = try await me.signIn(visit, answer: try await nexus.browser(visit))
+        for (query, why) in [("?key=aB-_9&expires=1770099999&user_id=5", NexusDownload.Failure.otherAccount), ("?key=other&expires=1&user_id=12345", .otherAccount), ("?key=old&expires=1", .expired), ("", .expired), ("?key=often&expires=1", .tooMany)] { await #expect(throws: why, "\(query)") { _ = try await fetch(query) } }
+        #expect(try await nexus.test("forget=access")["files"] == 0)
+        let file = try await fetch(good); #expect(file.lastPathComponent == "Better Loot-9953-1-0-1.zip"); #expect(try await nexus.test()["renewals"] == 1)       // the old token was turned away, the next one worked
         let mods = try ModInstaller(s.paths, discard: { try FileManager.default.removeItem(at: $0) }).install(file); #expect(mods.map(\.mod.id) == ["BetterLoot"])
         #expect(Library.scan(s.paths).mods.contains { $0.id == "BetterLoot" })
+        try await nexus.test("forget=all"); await #expect(throws: NexusAccount.Failure.signedOut) { _ = try await fetch(good) }
     }
 }
 

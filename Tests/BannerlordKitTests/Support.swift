@@ -40,3 +40,31 @@ final class Sandbox {
         for f in [wine, pgrep] { try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: f.path) }
     }
 }
+
+/// Tests/StandIns/nexus.py, running on a port of its own.
+final class NexusStandIn {
+    private let process = Process()
+    let root: URL
+    init(handingOut archive: URL) throws {
+        let out = Pipe(), script = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appending(path: "StandIns/nexus.py")
+        process.executableURL = URL(filePath: "/usr/bin/python3"); process.arguments = [script.path, archive.path]; process.standardOutput = out; process.standardError = FileHandle.nullDevice; try process.run()
+        root = URL(string: "http://127.0.0.1:" + String(decoding: out.fileHandleForReading.availableData, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines))!
+    }
+    deinit { process.terminate() }
+    var oauth: URL { root.appending(path: "oauth") }
+    /// Changes how it behaves and says what has happened so far.
+    @discardableResult func test(_ how: String = "") async throws -> [String: Int] { try JSONDecoder().decode([String: Int].self, from: try await URLSession(configuration: .ephemeral).data(from: URL(string: root.absoluteString + "/test?" + how)!).0) }
+    /// What the browser does: opens the page and, without following it, takes down where it is sent.
+    func browser(_ visit: NexusSignIn) async throws -> URL {
+        final class Stay: NSObject, URLSessionTaskDelegate { func urlSession(_ s: URLSession, task: URLSessionTask, willPerformHTTPRedirection r: HTTPURLResponse, newRequest: URLRequest) async -> URLRequest? { nil } }
+        let (_, answer) = try await URLSession(configuration: .ephemeral).data(for: URLRequest(url: visit.page), delegate: Stay())
+        return URL(string: (answer as! HTTPURLResponse).value(forHTTPHeaderField: "Location") ?? "about:blank")!
+    }
+}
+
+/// A keychain that is gone after the test.
+final class Drawer: @unchecked Sendable {
+    private let lock = NSLock(); private var kept: Data?
+    var data: Data? { lock.withLock { kept } }
+    var store: NexusAccount.Store { .init(read: { self.data }, write: { d in self.lock.withLock { self.kept = d } }) }
+}
